@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Defs>
+    <ThingDef ParentName="BuildingBase">
+        <defName>DMS2_DataLink_AP_6G</defName>
+        <label>工作在6GHZ频率的无线接入点</label>
+        <description>AP</description>
+
+        <graphicData>
+            <texPath>Things/Building/DMS_CommandArray</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
+            <drawSize>(3,3)</drawSize>
+        </graphicData>
+        <uiIconPath>Things/Building/DMS_CommandArray</uiIconPath>
+        <uiIconScale>0.85</uiIconScale>
+        <size>(1,1)</size>
+
+        <altitudeLayer>Building</altitudeLayer>
+        <drawerType>MapMeshAndRealTime</drawerType>
+        <passability>PassThroughOnly</passability>
+        <fillPercent>0.1</fillPercent>
+        <blockWind>false</blockWind>
+        <rotatable>false</rotatable>
+
+        <statBases>
+            <MaxHitPoints>100</MaxHitPoints>
+            <WorkToBuild>100</WorkToBuild>
+            <Mass>1</Mass>
+            <Flammability>0</Flammability>
+        </statBases>
+
+
+        <costList>
+            <Steel>50</Steel>
+            <ComponentIndustrial>3</ComponentIndustrial>
+        </costList>
+
+        <designationCategory>DMS_Category</designationCategory>
+
+        <comps>
+            <li Class="DMS2_Datalink.CompProperties_CompDataTrader" >
+                <nodeKind>AP6</nodeKind>
+                <RadioRange>4</RadioRange>
+            </li>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+                <basePowerConsumption>10</basePowerConsumption>
+            </li>
+        </comps>
+
+    </ThingDef>
+
+</Defs>

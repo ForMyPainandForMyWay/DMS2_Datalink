@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+    <name>失能机关2-数据链</name>
+    <author>dongyu</author>
+    <packageId>dongyu.dms2.datalink</packageId>
+    <supportedVersions>
+        <li>1.7</li>
+    </supportedVersions>
+    <modVersion>0.1.0</modVersion>
+    <description>失能机关2的数据链拓展</description>
+
+    <modDependencies>
+        <li>
+            <packageId>brrainz.harmony</packageId>
+            <displayName>Harmony</displayName>
+        </li>
+        <li>
+            <packageId>ludeon.rimworld.biotech</packageId>
+            <displayName>Biotech</displayName>
+        </li>
+        <li>
+            <packageId>AOBA.Framework</packageId>
+            <displayName>Fortified Features Framework</displayName>
+        </li>
+        <li>
+            <packageId>Aoba.DeadManSwitch.Core</packageId>
+            <displayName>The Dead Man's Switch</displayName>
+        </li>
+    </modDependencies>
+
+    <loadAfter>
+        <li>brrainz.harmony</li>
+        <li>AOBA.Framework</li>
+        <li>Aoba.DeadManSwitch.Core</li>
+    </loadAfter>
+</ModMetaData>

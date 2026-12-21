@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Defs>
+    <ThingDef ParentName="BuildingBase">
+        <defName>DMS2_DataLink_DataCable</defName>
+        <label>数据线缆</label>
+        <description>数据线缆，用于搭建有线数据链路网络</description>
+
+        <graphicData>
+            <!-- 临时用原版线缆贴图 -->
+            <texPath>Things/Building/Linked/PowerConduit_Atlas</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
+            <linkType>Basic</linkType>
+            <linkFlags>
+                <li>Custom1</li>
+            </linkFlags>
+        </graphicData>
+        <uiIconPath>Things/Building/Linked/PowerConduit_MenuIcon</uiIconPath>
+        <uiIconScale>0.85</uiIconScale>
+        <size>(1,1)</size>
+
+        <altitudeLayer>Conduits</altitudeLayer>
+        <drawerType>MapMeshOnly</drawerType>
+        <passability>Standable</passability>
+        <fillPercent>0</fillPercent>
+        <blockWind>false</blockWind>
+        <rotatable>false</rotatable>
+        <clearBuildingArea>false</clearBuildingArea>
+
+        <building>
+            <isPowerConduit>false</isPowerConduit>  <!-- 不传输电流 -->
+            <isEdifice>false</isEdifice>
+            <isInert>true</isInert>
+            <canConstructInCorner>true</canConstructInCorner>
+            <ai_chillDestination>false</ai_chillDestination>
+        </building>
+        
+        <statBases>
+            <MaxHitPoints>50</MaxHitPoints>
+            <WorkToBuild>10</WorkToBuild>
+            <Mass>0.1</Mass>
+            <Flammability>0</Flammability>
+        </statBases>
+
+
+        <costList>
+            <Steel>3</Steel>
+        </costList>
+
+        <designationCategory>DMS_Category</designationCategory>
+
+        <comps>
+            <li Class="DMS2_Datalink.CompProperties_DataLinkNode" >
+                <nodeKind>Cable</nodeKind>
+            </li>
+        </comps>
+
+    </ThingDef>
+
+</Defs>

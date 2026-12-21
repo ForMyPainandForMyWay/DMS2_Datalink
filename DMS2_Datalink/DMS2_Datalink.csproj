@@ -1,0 +1,46 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <OutputType>Library</OutputType>
+        <AssemblyName>DMS2_Datalink</AssemblyName>
+        <RootNamespace>DMS2_Datalink</RootNamespace>
+        <LangVersion>latest</LangVersion>
+        <Nullable>disable</Nullable>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <OutputPath>../Assemblies/</OutputPath>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <GenerateDependencyFile>false</GenerateDependencyFile>
+        <DebugType>portable</DebugType>
+
+        <RimWorldRoot Condition="'$(RimWorldRoot)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld</RimWorldRoot>
+        <WorkshopRoot Condition="'$(WorkshopRoot)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/workshop/content/294100</WorkshopRoot>
+        <RimWorldManaged>$(RimWorldRoot)/RimWorld.app/Contents/MacOS</RimWorldManaged>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Reference Include="Assembly-CSharp">
+            <HintPath>$(RimWorldManaged)/Assembly-CSharp.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityStubs">
+            <HintPath>$(RimWorldManaged)/UnityStubs.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Waylith">
+            <HintPath>$(RimWorldManaged)/Waylith.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="0Harmony">
+            <HintPath>$(WorkshopRoot)/2009463077/1.7/Assemblies/0Harmony.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="DMS">
+            <HintPath>$(WorkshopRoot)/3819799478/1.7/Assemblies/DMS.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Fortified">
+            <HintPath>$(WorkshopRoot)/3498575851/1.7/Assemblies/Fortified.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+</Project>
