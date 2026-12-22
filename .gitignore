@@ -5,3 +5,11 @@ riderModule.iml
 /_ReSharper.Caches/
 .idea/
 *.DotSettings.user
+ArtSource/
+Docs/
+
+# macOS / Python / Blender local noise
+.DS_Store
+__pycache__/
+*.pyc
+*.blend1

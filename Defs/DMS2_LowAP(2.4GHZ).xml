@@ -37,10 +37,17 @@
 
         <designationCategory>DMS_Category</designationCategory>
 
+        <placeWorkers>
+            <li>DMS2_Datalink.PlaceWorker_ShowDataLinkRange</li>
+        </placeWorkers>
+        
         <comps>
             <li Class="DMS2_Datalink.CompProperties_CompDataTrader" >
                 <nodeKind>AP24</nodeKind>
                 <RadioRange>8</RadioRange>  <!-- 控制台仅有线连接 -->
+                <MaxLinks>2</MaxLinks>
+                <ExtraPowerPerLink>10</ExtraPowerPerLink>
+                <LatencyLevel>3</LatencyLevel>
             </li>
             <li Class="CompProperties_Power">
                 <compClass>CompPowerTrader</compClass>

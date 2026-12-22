@@ -1,54 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <Defs>
-    <ThingDef ParentName="BuildingBase">
+    <ThingDef ParentName="CommsConsole">
         <defName>DMS2_DataLink_Console</defName>
         <label>数据链控制台</label>
-        <description>数据链的控制台。当前是用于验证建筑定义和 MapComponent 登记的最小测试版本。</description>
+        <description>数据链网络的控制台，接入后为网络内机兵提供信号源。</description>
 
-        <graphicData>
-            <!-- 临时用DMS2的军团核心贴图 -->
-            <texPath>Things/Building/DMS_CommandArray</texPath>
-            <graphicClass>Graphic_Single</graphicClass>
-            <drawSize>(3,3)</drawSize>
-        </graphicData>
-        <uiIconPath>Things/Building/DMS_CommandArray</uiIconPath>
-        <uiIconScale>0.7</uiIconScale>
-        <size>(3,3)</size>
-        
-        <altitudeLayer>Building</altitudeLayer>
-        <drawerType>MapMeshAndRealTime</drawerType>
-        <passability>Impassable</passability>
-        <fillPercent>1</fillPercent>
-        <blockWind>false</blockWind>
-        <rotatable>false</rotatable>
-        
-        <statBases>
-            <MaxHitPoints>200</MaxHitPoints>
-            <WorkToBuild>500</WorkToBuild>
-            <Mass>100</Mass>
-            <Flammability>0</Flammability>
-        </statBases>
-        
-        
-        <costList>
-            <Steel>150</Steel>
-            <ComponentIndustrial>4</ComponentIndustrial>
-        </costList>
-
+        <thingClass>DMS2_Datalink.Building_DataLinkConsole</thingClass>
         <designationCategory>DMS_Category</designationCategory>
-
         <comps>
-            <li Class="DMS2_Datalink.CompProperties_CompDataTrader" >
+            <li Class="DMS2_Datalink.CompProperties_CompDataTrader">
                 <nodeKind>Console</nodeKind>
-                <RadioRange>0</RadioRange>  <!-- 控制台仅有线连接 -->
-            </li>
-            <li Class="CompProperties_Power">
-                <compClass>CompPowerTrader</compClass>
-                <basePowerConsumption>80</basePowerConsumption>
+                <RadioRange>0</RadioRange>
             </li>
         </comps>
-        
     </ThingDef>
-    
 </Defs>

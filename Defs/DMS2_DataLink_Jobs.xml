@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <JobDef>
+        <defName>DMS2_UseDataConsole</defName>
+        <driverClass>DMS2_Datalink.JobDriver_UseDataConsole</driverClass>
+        <reportString>正在操作数据链控制台。</reportString>
+        <suspendable>true</suspendable>
+        <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+    </JobDef>
+</Defs>

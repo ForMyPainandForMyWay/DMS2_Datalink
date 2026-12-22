@@ -29,6 +29,6 @@ public static class Patch_InMechanitorCommandRange
         if (!target.IsValid || !target.Cell.InBounds(mech.Map)) return;
         
         DataLinkNetManager manager = mech.Map.GetComponent<DataLinkNetManager>();
-        if (manager != null && manager.HasSigCoverage(mech)) __result = true;
+        if (manager != null && manager.HasSigCoverage(mech, target.Cell)) __result = true;
     }
 }

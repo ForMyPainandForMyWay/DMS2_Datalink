@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><?xml version="1.0" encoding="utf-8"?>
+<Patch>
+    <Operation Class="PatchOperationAdd">
+        <xpath>/Defs/ThingDef[defName="DMS_GestaltEngine"]/comps</xpath>
+        <value>
+            <li Class="DMS2_Datalink.CompProperties_CompDataTrader">
+                <nodeKind>Console</nodeKind>
+                <RadioRange>0</RadioRange>
+            </li>
+        </value>
+    </Operation>
+</Patch>

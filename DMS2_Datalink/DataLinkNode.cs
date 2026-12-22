@@ -1,5 +1,6 @@
 using RimWorld;
 using Verse;
+using Verse.AI;
 using UnityEngine;
 
 namespace DMS2_Datalink;
@@ -27,6 +28,10 @@ public class CompProperties_DataLinkNode : CompProperties
 public class CompProperties_CompDataTrader : CompProperties_DataLinkNode
 {
     public int RadioRange = 10;  // 接入端点的无限电广播范围
+    public int MaxLinks = 0;  // 接入端点的最大链路数量
+    public float ExtraPowerPerLink = 10;  // 每个连接增加的功耗
+    public int LatencyLevel = 1;  // 通信延迟DeBuff水平,越高debuff越强
+    
     public CompProperties_CompDataTrader()
     {
     nodeKind = DataLinkNodeKind.Console; 
@@ -93,6 +98,13 @@ public class CompDataTrader : CompDataNode
 {
     // 广播范围
     public int RadioRange => ((CompProperties_CompDataTrader)props).RadioRange;
+    // 链路数量
+    public int MaxLinks => ((CompProperties_CompDataTrader)props).MaxLinks;
+    // 额外功耗
+    public float ExtraPowerPerLink => ((CompProperties_CompDataTrader)props).ExtraPowerPerLink;
+    // 延迟水平
+    public int LatencyLevel => ((CompProperties_CompDataTrader)props).LatencyLevel;
+    public int ActiveLinkCount = 0;
 
     public override string CompInspectStringExtra()
     {
@@ -101,11 +113,18 @@ public class CompDataTrader : CompDataNode
 
         string srcState;
         if (!dataNet.Hasig) srcState = "子网内没有控制台";
-        else if (dataNet.HasPoweredSig) srcState = "通电控制台在线";
+        // else if (dataNet.HasPoweredSig) srcState = "通电控制台在线";
         else srcState = "控制台未通电";
 
-        return $"数据链节点：{Kind}，{srcState}" +
-               $"（线缆 {dataNet.connectors.Count}，控制台 {dataNet.Signal.Count}，接入点 {dataNet.RadioCount}）";
+        string re = $"数据链节点：{Kind}，{srcState}" +
+                    $"（线缆 {dataNet.connectors.Count}，控制台 {dataNet.Signal.Count}，接入点 {dataNet.RadioCount}）";
+        if (Kind != DataLinkNodeKind.Console)
+        {
+            string m = MaxLinks > 0 ? MaxLinks.ToString() : "0";
+            re += $"\n接入点负载：{ActiveLinkCount}, 最大: {m}";
+        }
+        re += $"\n额外耗电：{ActiveLinkCount * ExtraPowerPerLink:0.#} W";
+        return re;
     }
 
     
@@ -124,8 +143,27 @@ public class CompDataTrader : CompDataNode
         Color color = Color.white;
         if (!IsPowered) color = Color.yellow;  // 黄圈表示没电
         else if (dataNet ==  null) color = Color.gray;  // 灰圈表示没联网
-        else if (!dataNet.HasPoweredSig) color = Color.blue;  // 蓝圈表示网络没信号源
-        else if (dataNet.HasPoweredSig) color = Color.green;  // 绿圈表示正常接入网络信号
+        else if (!dataNet.Hasig) color = Color.blue;  // 蓝圈表示网络没信号发射设施
+        else color = Color.green;  // 网络接入信号发射设施
         GenDraw.DrawRadiusRing(parent.Position, RadioRange, color);
+    }
+    
+    
+    // 计算功耗
+    public void UpdatePowerDraw()
+    {
+        CompPowerTrader power = parent.GetComp<CompPowerTrader>();
+        if (power == null) return;
+        power.PowerOutput = -(power.Props.PowerConsumption +
+                              ActiveLinkCount * ExtraPowerPerLink);
+    }
+
+    
+    // 检查监管者是否在这台设备接入网络
+    public bool IsWorkedBy(Pawn pawn)
+    {
+        Job job = pawn.CurJob;
+        return job != null && job.def == DataLinkDefOf.DMS2_UseDataConsole &&
+               job.targetA.Thing == parent;
     }
 }
