@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using RimWorld;
 using Verse;
 using UnityEngine;
@@ -59,7 +58,7 @@ public class CompDataNode : ThingComp
     {
         base.PostSpawnSetup(respawningAfterLoad);
         if (parent is not Building || parent is Frame) return;
-        if (!respawningAfterLoad) RemoveCables();  // 建筑压住同网管道时先把管道拆掉
+        // if (!respawningAfterLoad) RemoveCables();  // 建筑压住同网管道时先把管道拆掉
         manager = parent.Map.GetComponent<DataLinkNetManager>();
         manager?.Register(this);
     }
@@ -74,24 +73,17 @@ public class CompDataNode : ThingComp
     }
     
     
-    // 删除所处位置线缆
-    private void RemoveCables()
+    // 选中时绘制网络线路
+    //public override void PostDrawExtraSelectionOverlays()
+    //{
+    //    base.PostDrawExtraSelectionOverlays();
+    //    DataLinkNetManager manager =  parent.Map.GetComponent<DataLinkNetManager>();
+    //    manager.DrawNet();
+    //}
+    
+    public void CompPrintForDataGrid(SectionLayer layer)
     {
-        // 线缆本身不用处理
-        if (Kind == DataLinkNodeKind.Cable) return;
-
-        Map map = parent.Map;
-        foreach (var cell in GenAdj.CellsOccupiedBy(parent))
-        {
-            var things = new List<Thing>(cell.GetThingList(map));
-            foreach (var thing in things)
-            {
-                if (thing == parent || thing.Destroyed) continue;
-                var other = thing.TryGetComp<CompDataNode>();
-                if (other != null && other.Kind == DataLinkNodeKind.Cable) 
-                    thing.Destroy(DestroyMode.Deconstruct);
-            }
-        }
+        DataLinkOverlayRenderer.Print(layer, this);
     }
 }
 

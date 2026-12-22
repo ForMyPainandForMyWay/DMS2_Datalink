@@ -48,6 +48,7 @@
         </costList>
 
         <designationCategory>DMS_Category</designationCategory>
+        <drawStyleCategory>Conduits</drawStyleCategory>
 
         <comps>
             <li Class="DMS2_Datalink.CompProperties_DataLinkNode" >

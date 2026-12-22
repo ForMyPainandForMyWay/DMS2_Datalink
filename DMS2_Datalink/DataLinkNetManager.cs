@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
+using RimWorld;
 using Verse;
 
 namespace DMS2_Datalink;
@@ -10,7 +11,7 @@ public class DataLinkNetManager : MapComponent
     public List<DataNet> GetAllNets => allNets; // 获取所有的子网
 
     public DataLinkNetManager(Map map) : base(map) { }
-
+    private bool overlayActive;
     
     // 创建子网并加入all net
     public DataNet MakeNet()
@@ -45,7 +46,7 @@ public class DataLinkNetManager : MapComponent
                 if (other == node ||
                     other.manager != this ||
                     other.dataNet == null ||
-                    !foundNets.Contains(other.dataNet)) continue;
+                    foundNets.Contains(other.dataNet)) continue;
                 foundNets.Add(other.dataNet);
             }
         }
@@ -68,6 +69,7 @@ public class DataLinkNetManager : MapComponent
                 DeleteNet(foundNets[i]); // 删除被合并的子网
             }
         }
+        MarkOverlayDirty(node.parent);  // 注销时所有节点都会自动重新注册,进而也就会自动执行这一句
     }
 
     
@@ -79,6 +81,7 @@ public class DataLinkNetManager : MapComponent
         if (oldNet == null) return;
         
         oldNet.UnRegisterNode(node);
+        MarkOverlayDirty(node.parent);
         RebuildAllNets();  // 这里简单起见直接重新组网
     }
     
@@ -98,7 +101,70 @@ public class DataLinkNetManager : MapComponent
         }
         return false;
     }
+    
+    
+    private void MarkOverlayDirty(Thing thing)
+    {
+        if (thing == null || !thing.Spawned) return;
+        foreach (IntVec3 cell in thing.OccupiedRect().ExpandedBy(1))
+        {
+            if (cell.InBounds(map))
+            {
+                map.mapDrawer.MapMeshDirty(
+                    cell,
+                    MapMeshFlagDefOf.PowerGrid,
+                    true,
+                    false);
+            }
+        }
+    }
+    
+    
+    public override void MapComponentUpdate()
+    {
+        base.MapComponentUpdate();
+        if (Find.CurrentMap != map) return;
+        bool active = false;
+        var selected = Find.Selector.SelectedObjectsListForReading;
+        for (int i = 0; i < selected.Count; i++)
+        {
+            if (selected[i] is Thing t)
+            {
+                CompDataNode node = t.TryGetComp<CompDataNode>();
+                if (node != null)
+                {
+                    active = true;
+                    break;
+                }
+            }
+        }
+        // 选中数据线缆建造按钮时也显示数据网络
+        if (!active && IsBuildingDataCable())
+            active = true;
+        if (active)
+        {
+            DataLinkOverlayState.Activate();
+            if (!overlayActive)
+                map.mapDrawer.WholeMapChanged(MapMeshFlagDefOf.PowerGrid);
+        }
+        overlayActive = active;
+    }
 
+
+    private static bool IsBuildingDataCable()
+    {
+        if (Find.DesignatorManager.SelectedDesignator is not Designator_Build designator) return false;
+        if (designator.PlacingDef is not ThingDef def || def.comps == null) return false;
+
+        for (int i = 0; i < def.comps.Count; i++)
+        {
+            if (def.comps[i] is CompProperties_DataLinkNode props &&
+                props.nodeKind == DataLinkNodeKind.Cable)
+                return true;
+        }
+        return false;
+    }
+    
     
     // 寻找附近节点的things
     private List<Thing> findNeighbourNode(Thing thing)
