@@ -28,7 +28,6 @@ public class CompProperties_DataLinkNode : CompProperties
 public class CompProperties_CompDataTrader : CompProperties_DataLinkNode
 {
     public int RadioRange = 10;  // 接入端点的无限电广播范围
-    public int MaxLinks = 0;  // 接入端点的最大链路数量
     public float ExtraPowerPerLink = 10;  // 每个连接增加的功耗
     public int LatencyLevel = 1;  // 通信延迟DeBuff水平,越高debuff越强
     
@@ -98,8 +97,6 @@ public class CompDataTrader : CompDataNode
 {
     // 广播范围
     public int RadioRange => ((CompProperties_CompDataTrader)props).RadioRange;
-    // 链路数量
-    public int MaxLinks => ((CompProperties_CompDataTrader)props).MaxLinks;
     // 额外功耗
     public float ExtraPowerPerLink => ((CompProperties_CompDataTrader)props).ExtraPowerPerLink;
     // 延迟水平
@@ -120,8 +117,7 @@ public class CompDataTrader : CompDataNode
                     $"（线缆 {dataNet.connectors.Count}，控制台 {dataNet.Signal.Count}，接入点 {dataNet.RadioCount}）";
         if (Kind != DataLinkNodeKind.Console)
         {
-            string m = MaxLinks > 0 ? MaxLinks.ToString() : "0";
-            re += $"\n接入点负载：{ActiveLinkCount}, 最大: {m}";
+            re += $"\n接入点负载：{ActiveLinkCount}";
         }
         re += $"\n额外耗电：{ActiveLinkCount * ExtraPowerPerLink:0.#} W";
         return re;

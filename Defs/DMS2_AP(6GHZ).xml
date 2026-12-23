@@ -45,7 +45,6 @@
             <li Class="DMS2_Datalink.CompProperties_CompDataTrader" >
                 <nodeKind>AP6</nodeKind>
                 <RadioRange>4</RadioRange>
-                <MaxLinks>6</MaxLinks>
                 <ExtraPowerPerLink>10</ExtraPowerPerLink>
                 <LatencyLevel>1</LatencyLevel>
             </li>
