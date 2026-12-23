@@ -12,6 +12,8 @@ public class DataLinkNetManager : MapComponent
     // 管理机兵与所连接入点的连接
     private readonly Dictionary<Pawn, CompDataTrader> mechLinks = new Dictionary<Pawn, CompDataTrader>();
     private const int LinkCheckInterval = 10;  // 连接重建间隔
+    private static readonly Color NetworkRangeColor = new Color(0.25f, 0.65f, 1f, 1f);
+    private readonly HashSet<int> drawnNetworkRadios = new HashSet<int>();
 
     public DataLinkNetManager(Map map) : base(map) { }
     private bool overlayActive;
@@ -109,6 +111,24 @@ public class DataLinkNetManager : MapComponent
     }
     
     
+    // 查询机兵目标位置是否在某个端点范围内，不要求机兵当前已接入
+    public bool TargetInCoverage(Pawn overseer, IntVec3 targetPos)
+    {
+        if (overseer == null) return false;
+        foreach (DataNet net in allNets)
+        {
+            if (!net.HasPoweredSigFor(overseer)) continue;
+            foreach (CompDataTrader radio in net.Radios)
+            {
+                if (!radio.IsPowered || radio.RadioRange <= 0) continue;
+                if (radio.parent.Position.InHorDistOf(targetPos, radio.RadioRange))
+                    return true;
+            }
+        }
+        return false;
+    }
+    
+    
     private void MarkOverlayDirty(Thing thing)
     {
         if (thing == null || !thing.Spawned) return;
@@ -135,7 +155,7 @@ public class DataLinkNetManager : MapComponent
     }
 
     
-    // 重建接入点的连接(AI)
+    // 重建接入点的连接
     private void RebuildLinks()
     {
         mechLinks.Clear();
@@ -150,9 +170,20 @@ public class DataLinkNetManager : MapComponent
             if (mech.Dead || !mech.Drafted) continue;
             var overseer = mech.GetOverseer();
             if (overseer == null || overseer.mechanitor == null) continue;
-            // if (overseer.mechanitor.CanCommandTo(mech.Position)) continue;
-            // 这里不能直接用原版的CanCommandTo，否则军团指挥会被绕过
-            if (MechanitorUtility.InMechanitorCommandRange(mech, mech.Position)) continue;
+            // 判断机兵当前是否仍在监管者指挥范围内
+            // 必须跳过本模组的网络范围补丁，否则站的地方有AP信号会让这里误判为仍在直接指挥范围内，
+            // 导致机兵永远不建立 mechLinks 链接。
+            bool inDirectCommandRange;
+            Patch_InMechanitorCommandRange.skipDataLinkExtension = true;
+            try
+            {
+                inDirectCommandRange = MechanitorUtility.InMechanitorCommandRange(mech, mech.Position);
+            }
+            finally
+            {
+                Patch_InMechanitorCommandRange.skipDataLinkExtension = false;
+            }
+            if (inDirectCommandRange) continue;
             CompDataTrader best = null;
             float bestLatency = float.MaxValue;  // 按照延迟优先选择AP
             foreach (DataNet net in allNets)
@@ -198,6 +229,8 @@ public class DataLinkNetManager : MapComponent
         }
     }
 
+    
+    // 绘制数据网络图层(AI)
     public override void MapComponentUpdate()
     {
         base.MapComponentUpdate();
@@ -226,6 +259,63 @@ public class DataLinkNetManager : MapComponent
                 map.mapDrawer.WholeMapChanged(MapMeshFlagDefOf.PowerGrid);
         }
         overlayActive = active;
+    }
+    
+    
+    // 绘制和接入点机兵的连接线
+    public override void MapComponentDraw()
+    {
+        base.MapComponentDraw();
+        if (Find.CurrentMap != map) return;
+
+        DrawSelectedMechRanges();
+
+        foreach (KeyValuePair<Pawn, CompDataTrader> link in mechLinks)
+        {
+            Pawn mech = link.Key;
+            CompDataTrader radio = link.Value;
+
+            if (mech == null || mech.Dead || !mech.Spawned || mech.Map != map || !mech.Drafted) continue;
+            if (radio == null || radio.parent == null || !radio.parent.Spawned || radio.parent.Map != map) continue;
+
+            DataLinkOverlayRenderer.DrawMechLink(mech, radio.parent);
+        }
+    }
+
+    // 选中已征召的机兵时，把该机兵当前可用的网络信号覆盖范围画成蓝圈(AI)
+    private void DrawSelectedMechRanges()
+    {
+        var selectedPawns = Find.Selector.SelectedPawns;
+        if (selectedPawns == null || selectedPawns.Count == 0) return;
+        drawnNetworkRadios.Clear();
+        for (int i = 0; i < selectedPawns.Count; i++)
+        {
+            Pawn mech = selectedPawns[i];
+            if (mech == null || mech.Dead || !mech.Spawned || mech.Map != map ||
+                !mech.IsColonyMech || !mech.Drafted) continue;
+            Pawn overseer = mech.GetOverseer();
+            if (overseer == null || overseer.Map != map) continue;
+
+            // 可达性只看目标格，因此所有对该监管者有效的 AP 覆盖范围都画出来
+            foreach (DataNet net in allNets)
+                DrawNetRings(net, overseer);
+        }
+    }
+
+    
+    // 绘制可达地区的信号范围(AI)
+    private void DrawNetRings(DataNet net, Pawn overseer)
+    {
+        if (net == null || !net.HasPoweredSigFor(overseer)) return;
+
+        foreach (CompDataTrader radio in net.Radios)
+        {
+            if (radio == null || radio.parent == null || !radio.parent.Spawned || radio.parent.Map != map) continue;
+            if (!radio.IsPowered || radio.RadioRange <= 0) continue;
+            if (!drawnNetworkRadios.Add(radio.parent.thingIDNumber)) continue;
+
+            GenDraw.DrawRadiusRing(radio.parent.Position, radio.RadioRange, NetworkRangeColor);
+        }
     }
 
 

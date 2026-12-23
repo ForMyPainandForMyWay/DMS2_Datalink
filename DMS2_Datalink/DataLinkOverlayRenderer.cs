@@ -14,6 +14,7 @@ internal static class DataLinkOverlayRenderer
         3600);
 
 
+    // (绘制网络信号网格AI)
     public static void Print(SectionLayer layer, CompDataNode node)
     {
         if (node == null ||
@@ -95,5 +96,13 @@ internal static class DataLinkOverlayRenderer
         Printer_Plane.PrintPlane(
             layer, center, new Vector2(0.18f, length), WireMat,
             angle, false, null, null, 0.01f, 0f);
+    }
+    
+    
+    // 绘制机兵到所接入端点的直线
+    public static void DrawMechLink(Thing mech, Thing ap)
+    {
+        if (mech == null || ap == null || !mech.Spawned || !ap.Spawned) return;
+        GenDraw.DrawLineBetween(mech.DrawPos, ap.DrawPos, SimpleColor.Green);
     }
 }

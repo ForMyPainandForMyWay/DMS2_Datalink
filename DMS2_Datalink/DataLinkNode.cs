@@ -112,7 +112,7 @@ public class CompDataTrader : CompDataNode
         if (dataNet == null) return $"数据链节点：{Kind}，未接入网络";
 
         string srcState;
-        if (!dataNet.Hasig) srcState = "子网内没有控制台";
+        if (!dataNet.Hasig) srcState = "子网内没有控制信号";
         // else if (dataNet.HasPoweredSig) srcState = "通电控制台在线";
         else srcState = "控制台未通电";
 

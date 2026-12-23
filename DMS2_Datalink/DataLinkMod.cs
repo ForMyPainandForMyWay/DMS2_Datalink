@@ -1,3 +1,4 @@
+using Fortified;
 using HarmonyLib;
 using Verse;
 
@@ -19,16 +20,25 @@ public static class DataLinkMod
 [HarmonyPatch(typeof(MechanitorUtility), nameof(MechanitorUtility.InMechanitorCommandRange))]
 public static class Patch_InMechanitorCommandRange
 {
+    // 供 RebuildLinks() 判断机兵是否仍在原版直接指挥范围内时跳过本补丁，避免把“当前位置在 AP 覆盖内”误当成“已受指挥”。
+    [System.ThreadStatic]
+    internal static bool skipDataLinkExtension;
+
     [HarmonyPostfix]
     public static void Postfix(Pawn mech, LocalTargetInfo target, ref bool __result)
     {
+        if (skipDataLinkExtension) return;
         if (__result) return;
         if (mech == null || !mech.Spawned || !mech.IsColonyMech || !mech.Drafted) return;
         Pawn overseer = mech.GetOverseer();
         if (overseer == null || mech.Map != overseer.Map) return;
         if (!target.IsValid || !target.Cell.InBounds(mech.Map)) return;
-        
         DataLinkNetManager manager = mech.Map.GetComponent<DataLinkNetManager>();
-        if (manager != null && manager.HasSigCoverage(mech, target.Cell)) __result = true;
+        if (manager == null) return;
+
+        // 与监管者普通指挥范围一样只看目标格：目标在任一有效 AP 的无线电覆盖内即可下达命令。
+        // 机兵实际接入网络仍由 RebuildLinks() 根据当前位置判断。
+        if (manager.TargetInCoverage(overseer, target.Cell))
+            __result = true;
     }
 }

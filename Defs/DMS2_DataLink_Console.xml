@@ -1,17 +1,81 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-    <ThingDef ParentName="CommsConsole">
+    <ThingDef ParentName="BuildingBase">
         <defName>DMS2_DataLink_Console</defName>
         <label>数据链控制台</label>
         <description>数据链网络的控制台，接入后为网络内机兵提供信号源。</description>
-
         <thingClass>DMS2_Datalink.Building_DataLinkConsole</thingClass>
+
+        <graphicData>
+            <texPath>Things/Building/Misc/CommsConsole</texPath>
+            <graphicClass>Graphic_Multi</graphicClass>
+            <drawSize>(5,4)</drawSize>
+        </graphicData>
+
+        <altitudeLayer>Building</altitudeLayer>
+        <passability>PassThroughOnly</passability>
+        <pathCost>50</pathCost>
+        <blockWind>true</blockWind>
+        <castEdgeShadows>false</castEdgeShadows>
+        <fillPercent>0.5</fillPercent>
+        <canOverlapZones>false</canOverlapZones>
+
+        <statBases>
+            <MaxHitPoints>250</MaxHitPoints>
+            <WorkToBuild>2200</WorkToBuild>
+            <Flammability>0.6</Flammability>
+        </statBases>
+
+        <size>(3,2)</size>
+        <building>
+            <destroySound>BuildingDestroyed_Metal_Big</destroySound>
+        </building>
+
+        <costList>
+            <Steel>120</Steel>
+            <ComponentIndustrial>4</ComponentIndustrial>
+        </costList>
+
+        <defaultPlacingRot>South</defaultPlacingRot>
+        <interactionCellOffset>(0,0,2)</interactionCellOffset>
+        <hasInteractionCell>true</hasInteractionCell>
+        <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+
         <designationCategory>DMS_Category</designationCategory>
+
         <comps>
             <li Class="DMS2_Datalink.CompProperties_CompDataTrader">
                 <nodeKind>Console</nodeKind>
                 <RadioRange>0</RadioRange>
             </li>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+                <shortCircuitInRain>true</shortCircuitInRain>
+                <basePowerConsumption>200</basePowerConsumption>
+            </li>
+            <li Class="CompProperties_Flickable"/>
+            <li Class="CompProperties_Breakdownable"/>
+            <li Class="CompProperties_Usable" MayRequire="Ludeon.RimWorld.Biotech">
+                <useJob>TriggerObject</useJob>
+                <useLabel>Summon diabolus threat</useLabel>
+                <useDuration>900</useDuration>
+                <floatMenuOptionPriority>SummonThreat</floatMenuOptionPriority>
+                <floatMenuFactionIcon>Mechanoid</floatMenuFactionIcon>
+                <ignoreOtherReservations>true</ignoreOtherReservations>
+            </li>
+            <li Class="CompProperties_Useable_CallBossgroup" MayRequire="Ludeon.RimWorld.Biotech">
+                <bossgroupDef>Diabolus</bossgroupDef>
+                <spawnLetterLabelKey>LetterLabelCommsConsoleSpawned</spawnLetterLabelKey>
+                <spawnLetterTextKey>LetterCommsConsoleSpawned</spawnLetterTextKey>
+                <effecterDef>CommsConsoleBossgroupSummoned</effecterDef>
+                <delayTicks>120</delayTicks>
+            </li>
         </comps>
+
+        <designationHotKey>Misc3</designationHotKey>
+        <researchPrerequisites>
+            <li>MicroelectronicsBasics</li>
+        </researchPrerequisites>
+        <constructionSkillPrerequisite>5</constructionSkillPrerequisite>
     </ThingDef>
 </Defs>
