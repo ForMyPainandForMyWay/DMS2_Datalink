@@ -171,6 +171,8 @@ public class DataLinkNetManager : MapComponent
 
         // SpawnedColonyMechs 返回的是内部复用列表，只读遍历，不要改动它
         var mechs = map.mapPawns.SpawnedColonyMechs;
+        var relay = Find.World?.GetComponent<OrbitalRelayWorld>();
+        Dictionary<Pawn, (HediffDef Def, float Severity)> orbitalLatencies = null;
         foreach (Pawn mech in mechs)
         {
             if (mech.Dead || !mech.Drafted) continue;
@@ -192,6 +194,19 @@ public class DataLinkNetManager : MapComponent
                 Patch_InMechanitorCommandRange.skipDataLinkExtension = false;
             }
             if (inDirectCommandRange) continue;
+
+            if (relay != null)
+            {
+                Map sourceMap = (overseer.GetOverseerThing() ?? overseer).MapHeld;
+                OrbitalRelayLink orbitalLink = relay.GetUsableLink(mech, overseer, sourceMap, mech.Position,
+                    out float severity);
+                if (orbitalLink != null)
+                {
+                    orbitalLatencies ??= new Dictionary<Pawn, (HediffDef Def, float Severity)>();
+                    orbitalLatencies.Add(mech, (orbitalLink.LatencyDef, severity));
+                    continue;
+                }
+            }
 
             // 信号源只属于一张网络：MLO 的候选端点只能来自这一张网络
             DataNet signalNet = null;
@@ -235,21 +250,66 @@ public class DataLinkNetManager : MapComponent
         // 更新延迟状态
         foreach (Pawn mech in mechs)
         {
-            Hediff h = mech.health.hediffSet.GetFirstHediffOfDef(
-                DataLinkDefOf.DMS2_DataLink_WirelessLatency);
+            if (orbitalLatencies != null && orbitalLatencies.TryGetValue(mech, out var orbitalLatency))
+            {
+                SetLatency(mech, orbitalLatency.Def, orbitalLatency.Severity);
+                continue;
+            }
 
             if (mechLinks.TryGetValue(mech, out List<CompDataTrader> links) &&
                 links != null && links.Count > 0)
             {
-                if (h == null) h = mech.health.AddHediff(DataLinkDefOf.DMS2_DataLink_WirelessLatency);
-                int best = 3;
-                foreach (CompDataTrader ap in links)
-                    best = Mathf.Min(best, ap.LatencyLevel + CountWalls(ap.parent.Position, mech.Position));
+                CompDataTrader bestRadio = links[0];
+                int best = Mathf.Min(3, bestRadio.LatencyLevel + CountWalls(bestRadio.parent.Position, mech.Position));
+                HediffDef latencyDef = links.Count > 1
+                    ? DataLinkDefOf.DMS2_DataLink_WirelessLatency_MLO
+                    : bestRadio.Kind switch
+                    {
+                        DataLinkNodeKind.AP24 => DataLinkDefOf.DMS2_DataLink_WirelessLatency_AP24,
+                        DataLinkNodeKind.AP5 => DataLinkDefOf.DMS2_DataLink_WirelessLatency_AP5,
+                        DataLinkNodeKind.AP6 => DataLinkDefOf.DMS2_DataLink_WirelessLatency_AP6,
+                        _ => DataLinkDefOf.DMS2_DataLink_WirelessLatency
+                    };
                 // 多链路聚合：每多一条链路降 1 档，最低进入 0.5 的 MLO 正向档
-                h.Severity = Mathf.Max(0.5f, best - (links.Count - 1));
+                SetLatency(mech, latencyDef, Mathf.Max(0.5f, best - (links.Count - 1)));
             }
-            else if (h != null) mech.health.RemoveHediff(h);
+            else
+            {
+                SetLatency(mech, null, 0f);
+            }
         }
+    }
+
+    private static void SetLatency(Pawn mech, HediffDef activeDef, float severity)
+    {
+        HediffSet hediffSet = mech.health.hediffSet;
+        BodyPartRecord adapterPart = hediffSet.GetFirstHediffOfDef(DataLinkDefOf.DMS2_DataLink_NetworkAdapter)?.Part;
+        Hediff active = null;
+        var hediffs = hediffSet.hediffs;
+        for (int i = hediffs.Count - 1; i >= 0; i--)
+        {
+            Hediff hediff = hediffs[i];
+            if (active == null && hediff.def == activeDef && adapterPart != null && hediff.Part == adapterPart)
+            {
+                active = hediff;
+            }
+            else if (hediff.def == DataLinkDefOf.DMS2_DataLink_WirelessLatency ||
+                     hediff.def == DataLinkDefOf.DMS2_DataLink_WirelessLatency_AP24 ||
+                     hediff.def == DataLinkDefOf.DMS2_DataLink_WirelessLatency_AP5 ||
+                     hediff.def == DataLinkDefOf.DMS2_DataLink_WirelessLatency_AP6 ||
+                     hediff.def == DataLinkDefOf.DMS2_DataLink_WirelessLatency_MLO ||
+                     hediff.def == DataLinkDefOf.DMS2_DataLink_WirelessLatency_SatelliteHijack ||
+                     hediff.def == DataLinkDefOf.DMS2_DataLink_WirelessLatency_RelayFacility)
+            {
+                mech.health.RemoveHediff(hediff);
+            }
+        }
+
+        if (activeDef == null || adapterPart == null) return;
+
+        active ??= mech.health.AddHediff(activeDef, adapterPart);
+        active.Severity = severity;
+        active.TryGetComp<HediffComp_Disappears>()?.ResetElapsedTicks();
     }
 
     
@@ -382,7 +442,7 @@ public class DataLinkNetManager : MapComponent
 
     
     // 适配器是机兵接入数据链路的硬件前提；拆除后会在下一次重建连接时自动断链。
-    private static bool HasNetworkAdapter(Pawn mech)
+    internal static bool HasNetworkAdapter(Pawn mech)
     {
         return mech?.health?.hediffSet != null &&
                mech.health.hediffSet.GetFirstHediffOfDef(DataLinkDefOf.DMS2_DataLink_NetworkAdapter) != null;

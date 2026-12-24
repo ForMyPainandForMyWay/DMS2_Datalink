@@ -7,8 +7,16 @@ namespace DMS2_Datalink;
 public static class DataLinkDefOf
 {
     public static HediffDef DMS2_DataLink_WirelessLatency;
+    public static HediffDef DMS2_DataLink_WirelessLatency_AP24;
+    public static HediffDef DMS2_DataLink_WirelessLatency_AP5;
+    public static HediffDef DMS2_DataLink_WirelessLatency_AP6;
+    public static HediffDef DMS2_DataLink_WirelessLatency_MLO;
+    public static HediffDef DMS2_DataLink_WirelessLatency_SatelliteHijack;
+    public static HediffDef DMS2_DataLink_WirelessLatency_RelayFacility;
     public static HediffDef DMS2_DataLink_NetworkAdapter;
     public static JobDef DMS2_UseDataConsole;
+    public static GameConditionDef DMS2_DataLink_OrbitalRelay;
+    public static GameConditionDef DMS2_DataLink_OrbitalRelayFacility;
 
     static DataLinkDefOf()
     {

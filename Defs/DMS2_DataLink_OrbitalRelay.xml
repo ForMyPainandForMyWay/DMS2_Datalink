@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <GameConditionDef>
+        <defName>DMS2_DataLink_OrbitalRelay</defName>
+        <conditionClass>DMS2_Datalink.GameCondition_OrbitalRelay</conditionClass>
+        <label>区域性无线网络：轨道卫星劫持</label>
+        <description>一颗被劫持的轨道卫星正在为地面数据链提供跨地区通信窗口。</description>
+        <natural>false</natural>
+    </GameConditionDef>
+
+    <GameConditionDef>
+        <defName>DMS2_DataLink_OrbitalRelayFacility</defName>
+        <conditionClass>DMS2_Datalink.GameCondition_OrbitalRelay</conditionClass>
+        <label>区域性无线网络：轨道中继设施</label>
+        <description>舰队的轨道中继设施正在为地面数据链提供跨地区通信窗口。</description>
+        <natural>false</natural>
+    </GameConditionDef>
+</Defs>

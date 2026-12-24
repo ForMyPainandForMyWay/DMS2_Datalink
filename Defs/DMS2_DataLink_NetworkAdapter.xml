@@ -11,12 +11,11 @@
         <descriptionHyperlinks>
             <HediffDef>DMS2_DataLink_NetworkAdapter</HediffDef>
         </descriptionHyperlinks>
-        <!--
         <graphicData>
-            <texPath>Things/Item/DMS2_DataLink_NetworkAdapter</texPath>
+            <texPath>Things/Item/DMSDataLink/NetworkCard</texPath>
             <graphicClass>Graphic_Single</graphicClass>
         </graphicData>
-         -->
+        <uiIconPath>Things/Item/DMSDataLink/NetworkCard</uiIconPath>
         <statBases>
             <MaxHitPoints>60</MaxHitPoints>
             <MarketValue>150</MarketValue>

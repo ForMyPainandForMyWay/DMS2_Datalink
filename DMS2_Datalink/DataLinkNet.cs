@@ -48,7 +48,7 @@ public class DataNet
     public void RegisterNode(CompDataNode node)
     {
         node.dataNet = this;
-        if (node.Kind == DataLinkNodeKind.Cable)
+        if (node.IsConn)
         {
             if (!connectors.Contains(node)) connectors.Add(node);
         }
@@ -76,7 +76,7 @@ public class DataNet
     // 将节点从当前网络删除
     public void UnRegisterNode(CompDataNode node)
     {
-        if (node.Kind == DataLinkNodeKind.Cable) connectors.Remove(node);
+        if (node.IsConn) connectors.Remove(node);
         else if(node is CompDataTrader trader)
         {
             if (trader.Kind == DataLinkNodeKind.Console)
@@ -94,6 +94,7 @@ public class DataNet
     }
 
 
+    // 合并两个子网
     public void Merge(DataNet net)
     {
         // 将另一个子网合并到当前子网
@@ -116,5 +117,17 @@ public class DataNet
         Hasig = Signal.Count > 0;
         RadioCount = Radios.Count;
         // 由manager删除该子网
+    }
+
+    
+    internal bool HasPoweredUplinkAntenna => connectors.Exists(static node =>
+        node.Kind == DataLinkNodeKind.UplinkAntenna && node.parent.Spawned && node.IsPowered);
+
+    // 查询子网是否支持上行链路
+    public bool CanUpLinkFor(Pawn overseer, bool requiresTelevision)
+    {
+        return HasPoweredSigFor(overseer) && HasPoweredUplinkAntenna &&
+               (!requiresTelevision || connectors.Exists(static node =>
+                   node.Kind == DataLinkNodeKind.Television && node.parent.Spawned && node.IsPowered));
     }
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+    <Operation Class="PatchOperationAdd">
+        <xpath>/Defs/ThingDef[defName="MegascreenTelevision" or defName="FlatscreenTelevision"]/comps</xpath>
+        <value>
+            <li Class="DMS2_Datalink.CompProperties_DataLinkNode">
+                <nodeKind>Television</nodeKind>
+            </li>
+        </value>
+    </Operation>
+</Patch>

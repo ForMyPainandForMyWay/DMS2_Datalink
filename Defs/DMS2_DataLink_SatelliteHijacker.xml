@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="ResourceBase">
+        <defName>DMS2_DataLink_SatelliteHijacker</defName>
+        <label>轨道卫星劫持器</label>
+        <description>一件用于接管轨道卫星并将其用作数据链中继的便携设备。</description>
+
+        <graphicData>
+            <texPath>Things/Item/Equipment/WeaponSpecial/OrbitalTargeterPowerBeam/OrbitalTargeterPowerBeam</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
+            <drawSize>(0.7,0.7)</drawSize>
+        </graphicData>
+
+        <statBases>
+            <MaxHitPoints>60</MaxHitPoints>
+            <Mass>0.5</Mass>
+            <Flammability>0.5</Flammability>
+        </statBases>
+        <thingCategories>
+            <li>Items</li>
+        </thingCategories>
+        <costList>
+            <ComponentIndustrial>2</ComponentIndustrial>
+            <Steel>10</Steel>
+        </costList>
+        <recipeMaker>
+            <workAmount>100</workAmount>
+            <researchPrerequisite>DMS_Automatroid</researchPrerequisite>
+            <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+            <workSkill>Crafting</workSkill>
+            <recipeUsers>
+                <li>DMS_TableMachinePrinter</li>
+            </recipeUsers>
+        </recipeMaker>
+
+        <comps>
+            <li Class="CompProperties_Usable">
+                <useJob>UseArtifact</useJob>
+                <useLabel>使用轨道卫星劫持器</useLabel>
+                <useDuration>132</useDuration>
+            </li>
+            <li Class="DMS2_Datalink.CompProperties_SatelliteHijacker"/>
+        </comps>
+    </ThingDef>
+</Defs>

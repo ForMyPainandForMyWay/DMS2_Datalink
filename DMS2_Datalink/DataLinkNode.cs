@@ -12,7 +12,8 @@ public enum DataLinkNodeKind
     AP24,
     AP5,
     AP6,
-    
+    UplinkAntenna,  // 上行天线
+    Television,  // 巨屏电视
 }
 
 public class CompProperties_DataLinkNode : CompProperties
@@ -46,6 +47,10 @@ public class CompDataNode : ThingComp
     
     // 获取节点类型
     public DataLinkNodeKind Kind => ((CompProperties_DataLinkNode)props).nodeKind;
+    // 是否线缆性
+    public bool IsConn => Kind is DataLinkNodeKind.Cable or 
+        DataLinkNodeKind.Television or 
+        DataLinkNodeKind.UplinkAntenna;
     
     // 检测是否通电
     public bool IsPowered

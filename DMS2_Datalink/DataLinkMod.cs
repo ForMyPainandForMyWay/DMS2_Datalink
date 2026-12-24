@@ -32,14 +32,21 @@ public static class Patch_InMechanitorCommandRange
         if (mech == null || !mech.Spawned || !mech.IsColonyMech || !mech.Drafted) return;
         Pawn overseer = mech.GetOverseer();
         if (overseer == null) return;
-        Thing overseerThing = overseer.GetOverseerThing();
-        if ((overseerThing != null ? overseerThing.Map : overseer.Map) != mech.Map) return;
         if (!target.IsValid || !target.Cell.InBounds(mech.Map)) return;
-        DataLinkNetManager manager = mech.Map.GetComponent<DataLinkNetManager>();
+        Thing overseerThing = overseer.GetOverseerThing();
+        Map sourceMap = (overseerThing ?? overseer).MapHeld;
+        var relay = Find.World.GetComponent<OrbitalRelayWorld>();
+        if (relay != null && relay.HasOrbCoverage(mech, overseer, sourceMap, target.Cell))
+        {
+            __result = true;
+            return;
+        }
+        if (sourceMap != mech.Map) return;
+        var manager = mech.Map.GetComponent<DataLinkNetManager>();
         if (manager == null) return;
 
-        // 机兵实际连上的链路决定它能使用哪些网络的覆盖；多链路会合并多个网络的 AP 覆盖。
-        if (manager.HasSigCoverage(mech, target.Cell))
-            __result = true;
+        __result = target.HasThing
+            ? manager.HasSigCoverage(mech, target.Cell)
+            : DataLinkNetManager.HasNetworkAdapter(mech) && manager.TargetInCoverage(overseer, target.Cell);
     }
 }

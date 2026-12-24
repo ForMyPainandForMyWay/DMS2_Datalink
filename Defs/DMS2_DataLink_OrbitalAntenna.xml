@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="BuildingBase">
+        <defName>DMS2_DataLink_OrbitalAntenna</defName>
+        <label>大型上行天线</label>
+        <description>一座用于向轨道卫星发送数据链信号的大型天线。</description>
+
+        <graphicData>
+            <texPath>Things/Building/DMSDataLink/OrbitalAntenna</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
+            <drawRotated>false</drawRotated>
+            <!-- 等比缩放至底盘贴合 4×4 占地框，并对准占地中心。 -->
+            <drawSize>(9.55,9.55)</drawSize>
+            <drawOffset>(0.27,0,2.59)</drawOffset>
+        </graphicData>
+        <size>(4,4)</size>
+        <altitudeLayer>ItemImportant</altitudeLayer>
+        <tickerType>Normal</tickerType>
+        <rotatable>false</rotatable>
+        <defaultPlacingRot>South</defaultPlacingRot>
+
+        <passability>PassThroughOnly</passability>
+        <pathCost>50</pathCost>
+        <fillPercent>0.4</fillPercent>
+        <canOverlapZones>false</canOverlapZones>
+
+        <statBases>
+            <MaxHitPoints>250</MaxHitPoints>
+            <WorkToBuild>10000</WorkToBuild>
+            <Flammability>0.5</Flammability>
+        </statBases>
+        <costList>
+            <Steel>200</Steel>
+            <ComponentIndustrial>6</ComponentIndustrial>
+            <ComponentStamped>2</ComponentStamped>
+        </costList>
+
+        <building>
+            <destroySound>BuildingDestroyed_Metal_Big</destroySound>
+        </building>
+        <designationCategory>DMS_Category</designationCategory>
+
+
+        <comps>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+                <basePowerConsumption>50</basePowerConsumption>
+            </li>
+            <li Class="DMS2_Datalink.CompProperties_OrbitalAntenna">
+                <activePowerConsumption>700</activePowerConsumption>
+            </li>
+            <li Class="CompProperties_Flickable"/>
+        </comps>
+    </ThingDef>
+</Defs>

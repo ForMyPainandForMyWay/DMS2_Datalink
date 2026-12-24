@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef Name="DMS2_DataLink_BaseStationBase" ParentName="BuildingBase" Abstract="True">
+        <graphicData>
+            <graphicClass>Graphic_Multi</graphicClass>
+            <drawSize>(2,2)</drawSize>
+        </graphicData>
+        <uiIconScale>0.85</uiIconScale>
+        <size>(2,2)</size>
+        <drawerType>MapMeshAndRealTime</drawerType>
+        <passability>PassThroughOnly</passability>
+        <fillPercent>0.1</fillPercent>
+        <blockWind>false</blockWind>
+        <rotatable>false</rotatable>
+        <defaultPlacingRot>North</defaultPlacingRot>
+
+        <statBases>
+            <MaxHitPoints>100</MaxHitPoints>
+            <WorkToBuild>100</WorkToBuild>
+            <Mass>1</Mass>
+            <Flammability>0</Flammability>
+        </statBases>
+        <costList>
+            <Steel>90</Steel>
+            <ComponentIndustrial>6</ComponentIndustrial>
+        </costList>
+        <designationCategory>DMS_Category</designationCategory>
+
+        <placeWorkers>
+            <li>DMS2_Datalink.PlaceWorker_ShowDataLinkRange</li>
+        </placeWorkers>
+
+        <comps>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+                <basePowerConsumption>30</basePowerConsumption>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <ThingDef ParentName="DMS2_DataLink_BaseStationBase">
+        <defName>DMS2_DataLink_BaseStation_2G</defName>
+        <label>2.4 GHz 无线基站</label>
+        <description>工作在 2.4 GHz 频段的大型无线基站，为接入的数据链网络提供广域覆盖。</description>
+        <graphicData>
+            <texPath>Things/Building/Misc/MechbandDish</texPath>
+        </graphicData>
+        <comps>
+            <li Class="DMS2_Datalink.CompProperties_CompDataTrader">
+                <nodeKind>AP24</nodeKind>
+                <RadioRange>16</RadioRange>
+                <ExtraPowerPerLink>20</ExtraPowerPerLink>
+                <LatencyLevel>3</LatencyLevel>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <ThingDef ParentName="DMS2_DataLink_BaseStationBase">
+        <defName>DMS2_DataLink_BaseStation_5G</defName>
+        <label>5 GHz 无线基站</label>
+        <description>工作在 5 GHz 频段的大型无线基站，为接入的数据链网络提供广域覆盖。</description>
+        <graphicData>
+            <texPath>Things/Building/Ship/ShipSensorCluster</texPath>
+        </graphicData>
+        <comps>
+            <li Class="DMS2_Datalink.CompProperties_CompDataTrader">
+                <nodeKind>AP5</nodeKind>
+                <RadioRange>12</RadioRange>
+                <ExtraPowerPerLink>20</ExtraPowerPerLink>
+                <LatencyLevel>2</LatencyLevel>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <ThingDef ParentName="DMS2_DataLink_BaseStationBase">
+        <defName>DMS2_DataLink_BaseStation_6G</defName>
+        <label>6 GHz 无线基站</label>
+        <description>工作在 6 GHz 频段的大型无线基站，为接入的数据链网络提供广域覆盖。</description>
+        <graphicData>
+            <texPath>Things/Building/Ship/ShipComputerCore</texPath>
+        </graphicData>
+        <comps>
+            <li Class="DMS2_Datalink.CompProperties_CompDataTrader">
+                <nodeKind>AP6</nodeKind>
+                <RadioRange>8</RadioRange>
+                <ExtraPowerPerLink>20</ExtraPowerPerLink>
+                <LatencyLevel>1</LatencyLevel>
+            </li>
+        </comps>
+    </ThingDef>
+</Defs>
