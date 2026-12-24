@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <!-- 数据链路网络适配器：机兵接入数据链所需的脑部/处理器改装件。 -->
+    <ThingDef ParentName="BaseModificationItem">
+        <defName>DMS2_DataLink_NetworkAdapter</defName>
+        <label>数据链路网络适配器</label>
+        <description>一块为机兵设计的数据链路网络适配器，俗称网卡。
+            将它安装到脑部的人工大脑或机体的集成处理器后，机兵才能识别殖民地数据链协议并接入数据链路网络。
+            \n\n只有安装了适配器的机兵，才能在脱离机械师直接指挥范围后，通过数据链控制台与无线接入点维持指挥链路。
+            适配器自身不占用指挥带宽，也不会增加能耗。</description>
+        <descriptionHyperlinks>
+            <HediffDef>DMS2_DataLink_NetworkAdapter</HediffDef>
+        </descriptionHyperlinks>
+        <!--
+        <graphicData>
+            <texPath>Things/Item/DMS2_DataLink_NetworkAdapter</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
+        </graphicData>
+         -->
+        <statBases>
+            <MaxHitPoints>60</MaxHitPoints>
+            <MarketValue>150</MarketValue>
+            <Mass>0.5</Mass>
+            <Flammability>0.5</Flammability>
+        </statBases>
+        <costList>
+            <ComponentIndustrial>1</ComponentIndustrial>
+            <Steel>10</Steel>
+        </costList>
+        <recipeMaker>
+            <workAmount>100</workAmount>
+            <researchPrerequisite>DMS_Automatroid</researchPrerequisite>
+            <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+            <workSkill>Crafting</workSkill>
+            <recipeUsers>
+                <li>DMS_TableMachinePrinter</li>
+            </recipeUsers>
+        </recipeMaker>
+        <comps>
+            <li Class="Fortified.CompProperties_AddHediffOnTarget">
+                <compClass>Fortified.CompTargetable_AddHediffOnTarget</compClass>
+                <hediffDef>DMS2_DataLink_NetworkAdapter</hediffDef>
+                <soundDef>DMS_EquipGear</soundDef>
+                <!-- 人形机兵使用人工大脑，一体式机兵使用胸腔内的集成处理器；不限定机型，兼容所有携带这些部位的机兵。 -->
+                <targetBodyPartDefs>
+                    <li>ArtificialBrain</li>
+                    <li>DMS_ChestBrain</li>
+                </targetBodyPartDefs>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <HediffDef>
+        <defName>DMS2_DataLink_NetworkAdapter</defName>
+        <hediffClass>HediffWithComps</hediffClass>
+        <label>数据链路网络适配器</label>
+        <description>已安装于机兵脑部或集成处理器的数据链路网络适配器。
+            该机兵现在可以接入覆盖范围内的数据链路网络，在脱离机械师直接指挥范围后继续通过无线接入点执行命令。
+            \n\n拆除适配器会归还物品，并使机兵失去数据链网络连接能力。</description>
+        <descriptionHyperlinks>
+            <ThingDef>DMS2_DataLink_NetworkAdapter</ThingDef>
+        </descriptionHyperlinks>
+        <defaultLabelColor>(0.4, 0.85, 1)</defaultLabelColor>
+        <isBad>false</isBad>
+        <spawnThingOnRemoved>DMS2_DataLink_NetworkAdapter</spawnThingOnRemoved>
+        <countsAsAddedPartOrImplant>true</countsAsAddedPartOrImplant>
+        <comps>
+            <li Class="Fortified.HediffCompProperties_Modification">
+                <applyJob>FFF_ModificationRemove</applyJob>
+            </li>
+        </comps>
+    </HediffDef>
+</Defs>

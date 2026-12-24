@@ -174,6 +174,8 @@ public class DataLinkNetManager : MapComponent
         foreach (Pawn mech in mechs)
         {
             if (mech.Dead || !mech.Drafted) continue;
+            // 只有安装了数据链路网络适配器的机兵才能接入数据链网络。
+            if (!HasNetworkAdapter(mech)) continue;
             var overseer = mech.GetOverseer();
             if (overseer == null || overseer.mechanitor == null) continue;
             // 判断机兵当前是否仍在监管者指挥范围内
@@ -288,6 +290,7 @@ public class DataLinkNetManager : MapComponent
         if (Find.CurrentMap != map) return;
 
         DrawSelectedMechRanges();
+        DrawSelectedRadioLinks();
 
         foreach (KeyValuePair<Pawn, List<CompDataTrader>> link in mechLinks)
         {
@@ -304,6 +307,29 @@ public class DataLinkNetManager : MapComponent
         }
     }
 
+    // 选中接入点时，画出它当前连接的所有机兵(AI)
+    private void DrawSelectedRadioLinks()
+    {
+        var selected = Find.Selector.SelectedObjectsListForReading;
+        for (int i = 0; i < selected.Count; i++)
+        {
+            if (selected[i] is not Thing t) continue;
+            CompDataTrader radio = t.TryGetComp<CompDataTrader>();
+            if (radio == null || radio.Kind == DataLinkNodeKind.Console || radio.RadioRange <= 0) continue;
+            if (radio.parent == null || !radio.parent.Spawned || radio.parent.Map != map) continue;
+            foreach (KeyValuePair<Pawn, List<CompDataTrader>> link in mechLinks)
+            {
+                Pawn mech = link.Key;
+                List<CompDataTrader> links = link.Value;
+                if (mech == null || mech.Dead || !mech.Spawned || mech.Map != map || !mech.Drafted) continue;
+                if (links == null || !links.Contains(radio)) continue;
+                // 选中机兵时下面原有的逻辑已经会画它的全部链路
+                if (Find.Selector.IsSelected(mech)) continue;
+                DataLinkOverlayRenderer.DrawMechLink(mech, radio.parent);
+            }
+        }
+    }
+
     // 选中已征召的机兵时，把该机兵当前可用的网络信号覆盖范围画成蓝圈(AI)
     private void DrawSelectedMechRanges()
     {
@@ -315,6 +341,7 @@ public class DataLinkNetManager : MapComponent
             Pawn mech = selectedPawns[i];
             if (mech == null || mech.Dead || !mech.Spawned || mech.Map != map ||
                 !mech.IsColonyMech || !mech.Drafted) continue;
+            if (!HasNetworkAdapter(mech)) continue;  // 没有适配器的机兵不处理
             Pawn overseer = mech.GetOverseer();
             if (overseer == null) continue;
             Thing overseerThing = overseer.GetOverseerThing();
@@ -351,6 +378,14 @@ public class DataLinkNetManager : MapComponent
                 return true;
         }
         return false;
+    }
+
+    
+    // 适配器是机兵接入数据链路的硬件前提；拆除后会在下一次重建连接时自动断链。
+    private static bool HasNetworkAdapter(Pawn mech)
+    {
+        return mech?.health?.hediffSet != null &&
+               mech.health.hediffSet.GetFirstHediffOfDef(DataLinkDefOf.DMS2_DataLink_NetworkAdapter) != null;
     }
     
     

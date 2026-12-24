@@ -108,18 +108,12 @@ public class CompDataTrader : CompDataNode
         if (manager == null) return null;
         if (dataNet == null) return $"数据链节点：{Kind}，未接入网络";
 
-        string srcState;
-        if (!dataNet.Hasig) srcState = "子网内没有控制信号";
-        // else if (dataNet.HasPoweredSig) srcState = "通电控制台在线";
-        else srcState = "控制台未通电";
-
-        string re = $"数据链节点：{Kind}，{srcState}" +
-                    $"（线缆 {dataNet.connectors.Count}，控制台 {dataNet.Signal.Count}，接入点 {dataNet.RadioCount}）";
+        string re = $"数据链节点：{Kind}，已接入网络";
         if (Kind != DataLinkNodeKind.Console)
         {
-            re += $"\n接入点负载：{ActiveLinkCount}";
+            re += $"\n已连接机兵：{ActiveLinkCount}";
+            re += $"\n额外耗电：{ActiveLinkCount * ExtraPowerPerLink:0.#} W";
         }
-        re += $"\n额外耗电：{ActiveLinkCount * ExtraPowerPerLink:0.#} W";
         return re;
     }
 
