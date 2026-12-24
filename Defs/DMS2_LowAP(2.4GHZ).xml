@@ -7,11 +7,11 @@
         <description>AP</description>
 
         <graphicData>
-            <texPath>Things/Building/DMS_CommandArray</texPath>
+            <texPath>Things/Building/DMS2_DataLink_AP_2G</texPath>
             <graphicClass>Graphic_Single</graphicClass>
-            <drawSize>(3,3)</drawSize>
+            <drawSize>(1,1)</drawSize>
         </graphicData>
-        <uiIconPath>Things/Building/DMS_CommandArray</uiIconPath>
+        <uiIconPath>Things/Building/DMS2_DataLink_AP_2G</uiIconPath>
         <uiIconScale>0.85</uiIconScale>
         <size>(1,1)</size>
 
