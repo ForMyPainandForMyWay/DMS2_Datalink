@@ -60,17 +60,17 @@
 
     <HediffDef ParentName="DMS2_DataLink_LocalWirelessLatencyBase">
         <defName>DMS2_DataLink_WirelessLatency_AP24</defName>
-        <label>无线延迟：2.4 G网络</label>
+        <label>无线延迟：2.4G网络</label>
     </HediffDef>
 
     <HediffDef ParentName="DMS2_DataLink_LocalWirelessLatencyBase">
         <defName>DMS2_DataLink_WirelessLatency_AP5</defName>
-        <label>无线延迟：5 G网络</label>
+        <label>无线延迟：5G网络</label>
     </HediffDef>
 
     <HediffDef ParentName="DMS2_DataLink_LocalWirelessLatencyBase">
         <defName>DMS2_DataLink_WirelessLatency_AP6</defName>
-        <label>无线延迟：6 G网络</label>
+        <label>无线延迟：6G网络</label>
     </HediffDef>
 
     <HediffDef ParentName="DMS2_DataLink_LocalWirelessLatencyBase">

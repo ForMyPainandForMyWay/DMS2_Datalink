@@ -177,7 +177,8 @@ public class DataLinkNetManager : MapComponent
         {
             if (mech.Dead || !mech.Drafted) continue;
             // 只有安装了数据链路网络适配器的机兵才能接入数据链网络。
-            if (!HasNetworkAdapter(mech)) continue;
+            Hediff adapter = GetNetworkAdapter(mech);
+            if (adapter == null) continue;
             var overseer = mech.GetOverseer();
             if (overseer == null || overseer.mechanitor == null) continue;
             // 判断机兵当前是否仍在监管者指挥范围内
@@ -218,7 +219,8 @@ public class DataLinkNetManager : MapComponent
             }
             if (signalNet == null) continue;
 
-            // MLO：在该网络的可用无线端点内按有效延迟排序；每种节点类型只取最优的一台
+            // 按有效延迟排序；MLO 可连接每种节点类型中最优的一台。
+            bool supportsMlo = adapter.def == DataLinkDefOf.DMS2_DataLink_NetworkAdapter_MLO;
             var candidates = new List<CompDataTrader>();
             foreach (CompDataTrader radio in signalNet.Radios)
             {
@@ -242,6 +244,7 @@ public class DataLinkNetManager : MapComponent
                 if (!usedKinds.Add(radio.Kind)) continue;
                 links.Add(radio);
                 radio.ActiveLinkCount++;
+                if (!supportsMlo) break;
             }
             mechLinks[mech] = links;
         }
@@ -283,7 +286,7 @@ public class DataLinkNetManager : MapComponent
     private static void SetLatency(Pawn mech, HediffDef activeDef, float severity)
     {
         HediffSet hediffSet = mech.health.hediffSet;
-        BodyPartRecord adapterPart = hediffSet.GetFirstHediffOfDef(DataLinkDefOf.DMS2_DataLink_NetworkAdapter)?.Part;
+        BodyPartRecord adapterPart = GetNetworkAdapter(mech)?.Part;
         Hediff active = null;
         var hediffs = hediffSet.hediffs;
         for (int i = hediffs.Count - 1; i >= 0; i--)
@@ -442,10 +445,13 @@ public class DataLinkNetManager : MapComponent
 
     
     // 适配器是机兵接入数据链路的硬件前提；拆除后会在下一次重建连接时自动断链。
-    internal static bool HasNetworkAdapter(Pawn mech)
+    internal static bool HasNetworkAdapter(Pawn mech) => GetNetworkAdapter(mech) != null;
+
+    private static Hediff GetNetworkAdapter(Pawn mech)
     {
-        return mech?.health?.hediffSet != null &&
-               mech.health.hediffSet.GetFirstHediffOfDef(DataLinkDefOf.DMS2_DataLink_NetworkAdapter) != null;
+        HediffSet hediffSet = mech?.health?.hediffSet;
+        return hediffSet?.GetFirstHediffOfDef(DataLinkDefOf.DMS2_DataLink_NetworkAdapter_MLO) ??
+               hediffSet?.GetFirstHediffOfDef(DataLinkDefOf.DMS2_DataLink_NetworkAdapter);
     }
     
     

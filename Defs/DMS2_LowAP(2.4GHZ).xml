@@ -3,8 +3,8 @@
 <Defs>
     <ThingDef ParentName="BuildingBase">
         <defName>DMS2_DataLink_AP_2G</defName>
-        <label>工作在2.4GHZ的无线接入点</label>
-        <description>AP</description>
+        <label>无线接入点(2.4G)</label>
+        <description>工作在2.4GHZ的无线接入点(AP)</description>
 
         <graphicData>
             <texPath>Things/Building/DMS2_DataLink_AP_2G</texPath>
