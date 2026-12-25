@@ -1,5 +1,6 @@
 using Fortified;
 using HarmonyLib;
+using RimWorld;
 using Verse;
 
 namespace DMS2_Datalink;
@@ -13,6 +14,9 @@ public static class DataLinkMod
     static DataLinkMod()
     {
         new Harmony(HarmonyId).PatchAll(typeof(DataLinkMod).Assembly);
+        // Static startup occurs after the first implied-def pass. Also register
+        // here so existing CE turret defs receive their ports on this startup.
+        Patch_RegisterTurretModifications.Postfix();
     }
 }
 
@@ -27,14 +31,22 @@ public static class Patch_InMechanitorCommandRange
     [HarmonyPostfix]
     public static void Postfix(Pawn mech, LocalTargetInfo target, ref bool __result)
     {
-        if (skipDataLinkExtension) return;
         if (__result) return;
         if (mech == null || !mech.Spawned || !mech.IsColonyMech || !mech.Drafted) return;
         Pawn overseer = mech.GetOverseer();
         if (overseer == null) return;
-        if (!target.IsValid || !target.Cell.InBounds(mech.Map)) return;
-        Thing overseerThing = overseer.GetOverseerThing();
-        Map sourceMap = (overseerThing ?? overseer).MapHeld;
+        Map map = mech.Map;
+        if (!target.IsValid || !target.Cell.InBounds(map)) return;
+
+        if (DataLinkNetManager.CommandSourceThing(overseer) is Pawn commander &&
+            CompMaintenanceCabinetDataLink.InDockedDirectRange(commander, map, target.Cell))
+        {
+            __result = true;
+            return;
+        }
+        if (skipDataLinkExtension) return;
+
+        Map sourceMap = DataLinkNetManager.CommandSourceMap(overseer);
         var relay = Find.World.GetComponent<OrbitalRelayWorld>();
         if (relay != null && relay.HasOrbCoverage(mech, overseer, sourceMap, target.Cell))
         {
@@ -48,5 +60,44 @@ public static class Patch_InMechanitorCommandRange
         __result = target.HasThing
             ? manager.HasSigCoverage(mech, target.Cell)
             : DataLinkNetManager.HasNetworkAdapter(mech) && manager.TargetInCoverage(overseer, target.Cell);
+    }
+}
+
+// The game uses the same acceptance check for both sides of the draft toggle.
+// Releasing a mech must still be possible after its commander goes offline.
+[HarmonyPatch(typeof(MechanitorUtility), nameof(MechanitorUtility.CanDraftMech))]
+internal static class Patch_AllowUndraftWithoutSignal
+{
+    internal static void Postfix(Pawn mech, ref AcceptanceReport __result)
+    {
+        if (!__result.Accepted && mech is { Spawned: true, Drafted: true, IsColonyMech: true })
+            __result = AcceptanceReport.WasAccepted;
+    }
+}
+
+[HarmonyPatch(typeof(Pawn_DraftController), nameof(Pawn_DraftController.ShowDraftGizmo), MethodType.Getter)]
+internal static class Patch_ShowUndraftWithoutGroup
+{
+    internal static void Postfix(Pawn_DraftController __instance, ref bool __result)
+    {
+        if (!__result && __instance.pawn is { Spawned: true, Drafted: true, IsColonyMech: true })
+            __result = true;
+    }
+}
+
+// 指挥机兵驻屯在维护柜内时，Fortified 的监管者仍在，但原本的
+// CanControlMechs 会因 dummy pawn 不在场而拒绝征召/编组。安装了
+// 数据链组件并接入网络后，允许通过数据链继续指挥其下属。
+[HarmonyPatch(typeof(Pawn_MechanitorTracker), nameof(Pawn_MechanitorTracker.CanControlMechs), MethodType.Getter)]
+public static class Patch_CanControlMechs_DockedCommand
+{
+    [HarmonyPostfix]
+    public static void Postfix(Pawn_MechanitorTracker __instance, ref AcceptanceReport __result)
+    {
+        if (__result.Accepted) return;
+        Pawn dummy = __instance?.Pawn;
+        if (dummy?.GetOverseerThing() is not Pawn commander) return;
+        if (CompMaintenanceCabinetDataLink.IsDockedCommandActive(commander))
+            __result = AcceptanceReport.WasAccepted;
     }
 }

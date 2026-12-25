@@ -71,17 +71,17 @@ internal static class DataLinkOverlayRenderer
     }
 
 
-    private static void PrintNode(SectionLayer layer, IntVec3 cell)
+    internal static void PrintNode(SectionLayer layer, IntVec3 cell, Material material = null)
     {
         Vector3 pos = cell.ToVector3ShiftedWithAltitude(AltitudeLayer.MapDataOverlay);
 
         Printer_Plane.PrintPlane(
-            layer, pos, new Vector2(0.3f, 0.3f), WireMat, 0f,
+            layer, pos, new Vector2(0.3f, 0.3f), material ?? WireMat, 0f,
             false, null, null, 0.01f, 0f);
     }
 
 
-    private static void PrintWire(SectionLayer layer, IntVec3 a, IntVec3 b)
+    internal static void PrintWire(SectionLayer layer, IntVec3 a, IntVec3 b, Material material = null)
     {
         Vector3 va = a.ToVector3ShiftedWithAltitude(AltitudeLayer.MapDataOverlay);
         Vector3 vb = b.ToVector3ShiftedWithAltitude(AltitudeLayer.MapDataOverlay);
@@ -94,7 +94,7 @@ internal static class DataLinkOverlayRenderer
         float angle = Vector3Utility.AngleFlat(diff);
 
         Printer_Plane.PrintPlane(
-            layer, center, new Vector2(0.18f, length), WireMat,
+            layer, center, new Vector2(0.18f, length), material ?? WireMat,
             angle, false, null, null, 0.01f, 0f);
     }
     

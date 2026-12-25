@@ -7,7 +7,7 @@ riderModule.iml
 *.DotSettings.user
 ArtSource/
 Docs/
-
+Tests/
 # macOS / Python / Blender local noise
 .DS_Store
 __pycache__/

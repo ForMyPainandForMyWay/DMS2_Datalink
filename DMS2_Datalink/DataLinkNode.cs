@@ -1,3 +1,4 @@
+using Fortified;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -14,6 +15,7 @@ public enum DataLinkNodeKind
     AP6,
     UplinkAntenna,  // 上行天线
     Television,  // 巨屏电视
+    MaintenanceCabinet,  // 维护柜驻屯指挥接入
 }
 
 public class CompProperties_DataLinkNode : CompProperties
@@ -54,14 +56,26 @@ public class CompDataNode : ThingComp
         DataLinkNodeKind.UplinkAntenna;
     
     // 检测是否通电
-    public bool IsPowered
+    public virtual bool IsPowered
     {
         get{
             CompPowerTrader powerComp = parent.GetComp<CompPowerTrader>();
             return powerComp != null && powerComp.PowerOn;
         }
     }
-    
+
+    // 是否有资格加入数据链网络。禁用的节点不注册，也不桥接两侧数据线。
+    public virtual bool NetworkEligible => true;
+
+    // 安装/卸载数据链组件等状态变化后，同步节点的网络注册状态。
+    public void RefreshNetworkEligibility()
+    {
+        if (manager == null) return;
+        bool shouldRegister = NetworkEligible;
+        if (shouldRegister == (dataNet != null)) return;
+        if (shouldRegister) manager.Register(this);
+        else manager.Unregister(this);
+    }
     
     // 向manager注册节点
     public override void PostSpawnSetup(bool respawningAfterLoad)
@@ -70,7 +84,7 @@ public class CompDataNode : ThingComp
         if (parent is not Building || parent is Frame) return;
         // if (!respawningAfterLoad) RemoveCables();  // 建筑压住同网管道时先把管道拆掉
         manager = parent.Map.GetComponent<DataLinkNetManager>();
-        manager?.Register(this);
+        if (NetworkEligible) manager?.Register(this);
     }
     
     
@@ -110,6 +124,19 @@ public class CompDataTrader : CompDataNode
     // 延迟判定是否计入穿墙数量
     public bool WallLatencyPenalty => ((CompProperties_CompDataTrader)props).WallLatencyPenalty;
     public int ActiveLinkCount = 0;
+
+    // 信号源和无线接入点是两类节点；维护柜只作为有线指挥信号源。
+    public virtual bool IsSignalSource => Kind == DataLinkNodeKind.Console;
+
+    // 该信号源是否可以为指定监管者提供信号。控制台沿用原有判断，
+    // 维护柜等其它信号源可以覆盖此方法。
+    public virtual bool ProvidesSignalFor(Pawn overseer)
+    {
+        if (overseer == null) return false;
+        if (IsWorkedBy(overseer)) return true;
+        Thing overseerThing = overseer.GetOverseerThing();
+        return overseerThing != null && parent == overseerThing;
+    }
 
     public override string CompInspectStringExtra()
     {

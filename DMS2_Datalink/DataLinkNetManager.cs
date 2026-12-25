@@ -39,6 +39,7 @@ public class DataLinkNetManager : MapComponent
     // 地图登记节点
     public void Register(CompDataNode node)
     {
+        if (!node.NetworkEligible) return;
 
         // 寻找相邻位置的设施
         var things = findNeighbourNode(node.parent);
@@ -198,7 +199,7 @@ public class DataLinkNetManager : MapComponent
 
             if (relay != null)
             {
-                Map sourceMap = (overseer.GetOverseerThing() ?? overseer).MapHeld;
+                Map sourceMap = CommandSourceMap(overseer);
                 OrbitalRelayLink orbitalLink = relay.GetUsableLink(mech, overseer, sourceMap, mech.Position,
                     out float severity);
                 if (orbitalLink != null)
@@ -322,21 +323,15 @@ public class DataLinkNetManager : MapComponent
         base.MapComponentUpdate();
         if (Find.CurrentMap != map) return;
         bool active = false;
-        var selected = Find.Selector.SelectedObjectsListForReading;
-        for (int i = 0; i < selected.Count; i++)
+        foreach (object selected in Find.Selector.SelectedObjectsListForReading)
         {
-            if (selected[i] is Thing t)
+            if (selected is Building building && building.Map == map &&
+                building.TryGetComp<CompDataNode>() is { Kind: DataLinkNodeKind.Cable })
             {
-                CompDataNode node = t.TryGetComp<CompDataNode>();
-                if (node != null)
-                {
-                    active = true;
-                    break;
-                }
+                active = true;
+                break;
             }
         }
-        // 选中数据线缆建造按钮时也显示数据网络
-        if (!active && IsBuildingDataCable()) active = true;
         if (active)
         {
             DataLinkOverlayState.Activate();
@@ -407,8 +402,7 @@ public class DataLinkNetManager : MapComponent
             if (!HasNetworkAdapter(mech)) continue;  // 没有适配器的机兵不处理
             Pawn overseer = mech.GetOverseer();
             if (overseer == null) continue;
-            Thing overseerThing = overseer.GetOverseerThing();
-            if ((overseerThing != null ? overseerThing.Map : overseer.Map) != map) continue;
+            if (CommandSourceMap(overseer) != map) continue;
             // 可达性只看目标格，因此所有对该监管者有效的 AP 覆盖范围都画出来
             foreach (DataNet net in allNets)
                 DrawNetRings(net, overseer);
@@ -430,20 +424,6 @@ public class DataLinkNetManager : MapComponent
     }
 
 
-    private static bool IsBuildingDataCable()
-    {
-        if (Find.DesignatorManager.SelectedDesignator is not Designator_Build designator) return false;
-        if (designator.PlacingDef is not ThingDef def || def.comps == null) return false;
-        for (int i = 0; i < def.comps.Count; i++)
-        {
-            if (def.comps[i] is CompProperties_DataLinkNode props &&
-                props.nodeKind == DataLinkNodeKind.Cable)
-                return true;
-        }
-        return false;
-    }
-
-    
     // 适配器是机兵接入数据链路的硬件前提；拆除后会在下一次重建连接时自动断链。
     internal static bool HasNetworkAdapter(Pawn mech) => GetNetworkAdapter(mech) != null;
 
@@ -453,8 +433,28 @@ public class DataLinkNetManager : MapComponent
         return hediffSet?.GetFirstHediffOfDef(DataLinkDefOf.DMS2_DataLink_NetworkAdapter_MLO) ??
                hediffSet?.GetFirstHediffOfDef(DataLinkDefOf.DMS2_DataLink_NetworkAdapter);
     }
-    
-    
+
+    // 指挥源可能是一个 Fortified 代理监管者（dummy pawn），其 OverseerThing
+    // 才是真正的指挥建筑或机兵。MapHeld / PositionHeld 会沿持有链解析，
+    // 因而柜内驻屯的指挥机兵仍以维护柜所在位置作为指挥源。
+    internal static Thing CommandSourceThing(Pawn overseer)
+    {
+        if (overseer == null) return null;
+        return overseer.GetOverseerThing() ?? overseer;
+    }
+
+    // 柜内驻屯的指挥机兵没有 Spawned，MapHeld 也找不到包含它的建筑
+    // （建筑的 IThingHolder.ParentHolder 并不指向 Map）。沿持有链取
+    // 最近的已生成持有者，才能得到柜体所在的真实地图。
+    internal static Map CommandSourceMap(Pawn overseer)
+    {
+        Thing source = CommandSourceThing(overseer);
+        if (source == null) return null;
+        if (source.Spawned) return source.Map;
+        return ThingOwnerUtility.SpawnedParentOrMe(source.ParentHolder)?.Map ?? source.MapHeld;
+    }
+
+
     // 寻找附近节点的things
     private List<Thing> findNeighbourNode(Thing thing)
     {

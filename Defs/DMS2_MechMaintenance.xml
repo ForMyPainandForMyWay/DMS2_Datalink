@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="BuildingBase">
+        <defName>DMS2_MechMaintenanceCabinet</defName>
+        <label>机兵维护柜</label>
+        <description>可指定给一名机兵的驻屯设施。提供基础充电与保养；自动维护模式下的机兵会在未征召时返回自己的维护柜。\n\n保养一天后获得整装待发，可主动使用一次战场投放：一小时内移动速度提高20%，近战命中率和射击精度提高10%。未完成的保养在离柜或断电时每小时衰减10个百分点。\n\n点击部署后，机兵出柜到操作点并自动征召。\n\n安装数据链组件并接入数据网络后，柜内指挥型机兵的下属可通过现有无线接入点继续接受指挥。</description>
+        <thingClass>DMS2_Datalink.Building_MechMaintenanceCabinet</thingClass>
+        <tickerType>Normal</tickerType>
+        <graphicData>
+            <texPath>Things/Building/Production/StandardRecharger</texPath>
+            <graphicClass>Graphic_Multi</graphicClass>
+            <drawSize>(1.3333,1.3333)</drawSize>
+        </graphicData>
+        <size>(1,1)</size>
+        <altitudeLayer>Building</altitudeLayer>
+        <drawerType>MapMeshAndRealTime</drawerType>
+        <passability>PassThroughOnly</passability>
+        <fillPercent>0.5</fillPercent>
+        <blockWind>true</blockWind>
+        <canOverlapZones>false</canOverlapZones>
+        <containedPawnsSelectable>true</containedPawnsSelectable>
+        <hasInteractionCell>true</hasInteractionCell>
+        <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+        <defaultPlacingRot>North</defaultPlacingRot>
+        <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+        <designationCategory>DMS_Category</designationCategory>
+        <statBases>
+            <MaxHitPoints>300</MaxHitPoints>
+            <WorkToBuild>4000</WorkToBuild>
+            <Flammability>0.3</Flammability>
+            <Mass>40</Mass>
+        </statBases>
+        <costList>
+            <Steel>180</Steel>
+            <ComponentIndustrial>6</ComponentIndustrial>
+        </costList>
+        <researchPrerequisites><li>BasicMechtech</li></researchPrerequisites>
+        <constructionSkillPrerequisite>5</constructionSkillPrerequisite>
+        <building><destroySound>BuildingDestroyed_Metal_Big</destroySound></building>
+        <inspectorTabs><li>DMS2_Datalink.ITab_BuildingModifications</li></inspectorTabs>
+        <comps>
+            <li Class="DMS2_Datalink.CompProperties_BuildingModifications" />
+            <li Class="DMS2_Datalink.CompProperties_MaintenanceCabinetDataLink">
+                <nodeKind>MaintenanceCabinet</nodeKind>
+                <RadioRange>0</RadioRange>
+            </li>
+            <li Class="CompProperties_AssignableToPawn">
+                <compClass>DMS2_Datalink.CompAssignableToPawn_MechCabinet</compClass>
+                <maxAssignedPawnsCount>1</maxAssignedPawnsCount>
+                <drawAssignmentOverlay>true</drawAssignmentOverlay>
+                <drawUnownedAssignmentOverlay>true</drawUnownedAssignmentOverlay>
+            </li>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+                <basePowerConsumption>50</basePowerConsumption>
+                <shortCircuitInRain>false</shortCircuitInRain>
+            </li>
+            <li Class="CompProperties_Flickable" />
+            <li Class="CompProperties_Breakdownable" />
+        </comps>
+        <modExtensions>
+            <li Class="DMS2_Datalink.MaintenanceCabinetExtension">
+                <chargePerDay>50</chargePerDay>
+                <occupiedPowerConsumption>500</occupiedPowerConsumption>
+            </li>
+        </modExtensions>
+        <placeWorkers><li>PlaceWorker_PreventInteractionSpotOverlap</li></placeWorkers>
+    </ThingDef>
+
+    <MechWorkModeDef>
+        <defName>DMS2_AutoMaintenance</defName>
+        <label>自动维护</label>
+        <description>未被征召时返回指定维护柜，充电、保养并驻屯待命。使用维护柜的部署按钮可在操作点部署并自动征召。</description>
+        <iconPath>UI/Icons/WorkMode/Recharge</iconPath>
+        <uiOrder>500</uiOrder>
+    </MechWorkModeDef>
+
+    <JobDef>
+        <defName>DMS2_EnterMaintenanceCabinet</defName>
+        <driverClass>DMS2_Datalink.JobDriver_EnterMaintenanceCabinet</driverClass>
+        <reportString>正在返回机兵维护柜。</reportString>
+        <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+        <suspendable>false</suspendable>
+    </JobDef>
+
+    <HediffDef>
+        <defName>DMS2_MechMaintenance</defName>
+        <label>机兵保养</label>
+        <description>正在积累保养进度。通电维护柜内一天达到100%，转换为整装待发；离柜或柜体断电时每小时降低10个百分点，返柜后继续积累。</description>
+        <hediffClass>DMS2_Datalink.Hediff_MechMaintenance</hediffClass>
+        <isBad>false</isBad>
+        <initialSeverity>0</initialSeverity>
+        <maxSeverity>1</maxSeverity>
+        <scenarioCanAdd>false</scenarioCanAdd>
+        <stages><li><becomeVisible>true</becomeVisible></li></stages>
+    </HediffDef>
+
+    <HediffDef>
+        <defName>DMS2_MechReady</defName>
+        <label>整装待发</label>
+        <description>保养完成，可主动使用一次战场投放。此状态保留至技能成功激活，返柜不会重复积累保养。</description>
+        <hediffClass>Hediff</hediffClass>
+        <isBad>false</isBad>
+        <initialSeverity>1</initialSeverity>
+        <maxSeverity>1</maxSeverity>
+        <scenarioCanAdd>false</scenarioCanAdd>
+        <abilities><li>DMS2_BattlefieldDeployment</li></abilities>
+    </HediffDef>
+
+    <HediffDef>
+        <defName>DMS2_BattlefieldDeploymentBoost</defName>
+        <label>战场投放</label>
+        <description>机兵进入高效战斗状态：移动速度提高20%，近战命中率和射击精度提高10%，持续一个游戏小时。</description>
+        <hediffClass>HediffWithComps</hediffClass>
+        <isBad>false</isBad>
+        <initialSeverity>1</initialSeverity>
+        <maxSeverity>1</maxSeverity>
+        <scenarioCanAdd>false</scenarioCanAdd>
+        <comps>
+            <li Class="HediffCompProperties_Disappears">
+                <disappearsAfterTicks>2500</disappearsAfterTicks>
+            </li>
+        </comps>
+        <stages>
+            <li>
+                <statFactors>
+                    <MoveSpeed>1.2</MoveSpeed>
+                    <MeleeHitChance>1.1</MeleeHitChance>
+                    <ShootingAccuracyPawn>1.1</ShootingAccuracyPawn>
+                </statFactors>
+            </li>
+        </stages>
+    </HediffDef>
+
+    <AbilityDef>
+        <defName>DMS2_BattlefieldDeployment</defName>
+        <label>战场投放</label>
+        <description>消耗整装待发状态，一小时内移动速度提高20%，近战命中率和射击精度提高10%。需要再次完成保养才能重新获得此技能。</description>
+        <iconPath>UI/Commands/Draft</iconPath>
+        <targetRequired>false</targetRequired>
+        <hostile>false</hostile>
+        <aiCanUse>false</aiCanUse>
+        <displayGizmoWhileUndrafted>true</displayGizmoWhileUndrafted>
+        <disableGizmoWhileUndrafted>false</disableGizmoWhileUndrafted>
+        <casterMustBeCapableOfViolence>false</casterMustBeCapableOfViolence>
+        <verbProperties>
+            <verbClass>Verb_CastAbility</verbClass>
+            <range>-1</range>
+            <warmupTime>0</warmupTime>
+            <targetParams>
+                <canTargetSelf>true</canTargetSelf>
+                <canTargetMechs>true</canTargetMechs>
+            </targetParams>
+        </verbProperties>
+        <comps><li Class="DMS2_Datalink.CompProperties_AbilityBattlefieldDeployment" /></comps>
+    </AbilityDef>
+</Defs>

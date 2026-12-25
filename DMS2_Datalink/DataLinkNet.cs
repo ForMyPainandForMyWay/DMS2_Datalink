@@ -20,21 +20,10 @@ public class DataNet
     public bool HasPoweredSigFor(Pawn overseer)
     {
         if (overseer == null || !Hasig) return false;
-        Thing overseerThing = overseer.GetOverseerThing();
         foreach (var sig in Signal)
         {
             if (!sig.parent.Spawned || !sig.IsPowered) continue;
-            // 常规监管者接入数据控制台
-            if (sig.IsWorkedBy(overseer)) return true;
-            // 中央司令核心在线(考虑到目前只有司令核心加了CompDataTrader，目前还不会误判其他指挥中枢)
-            if (overseerThing != null && sig.parent == overseerThing) return true;
-            // 下面这段是用来指定司令核心的，当出现其他指挥中枢时使用
-            /*
-            if (overseerThing != null &&
-                overseerThing.def.defName == "DMS_GestaltEngine" &&
-                sig.parent == overseerThing)
-                return true;
-            */
+            if (sig.ProvidesSignalFor(overseer)) return true;
         }
         return false;
     }
@@ -54,7 +43,7 @@ public class DataNet
         }
         else if (node is CompDataTrader trader)
         {
-            if (trader.Kind == DataLinkNodeKind.Console)
+            if (trader.IsSignalSource)
             {
                 if (!Signal.Contains(trader))
                 {
@@ -79,7 +68,7 @@ public class DataNet
         if (node.IsConn) connectors.Remove(node);
         else if(node is CompDataTrader trader)
         {
-            if (trader.Kind == DataLinkNodeKind.Console)
+            if (trader.IsSignalSource)
             {
                 Signal.Remove(trader);
                 Hasig = Signal.Count > 0;
