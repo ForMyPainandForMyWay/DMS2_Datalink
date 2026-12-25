@@ -23,8 +23,8 @@
             <Flammability>0</Flammability>
         </statBases>
         <costList>
-            <Steel>90</Steel>
-            <ComponentIndustrial>6</ComponentIndustrial>
+            <Steel>75</Steel>
+            <ComponentIndustrial>5</ComponentIndustrial>
         </costList>
         <designationCategory>DMS_Category</designationCategory>
 
@@ -42,8 +42,11 @@
 
     <ThingDef ParentName="DMS2_DataLink_BaseStationBase">
         <defName>DMS2_DataLink_BaseStation_2G</defName>
-        <label>2.4 GHz 无线基站</label>
-        <description>工作在 2.4 GHz 频段的大型无线基站，为接入的数据链网络提供更大范围的信号覆盖。</description>
+        <label>2.4GHz无线基站</label>
+        <description>
+            工作在2.4GHz频段的大型无线基站，为接入的数据链网络提供更大范围的信号覆盖。
+            \n由于其高度比AP更高，因此将无视与机兵之间的墙体造成的延迟。
+        </description>
         <graphicData>
             <texPath>Things/Building/DMSDataLink/DMS_BaseStationTowerFrame</texPath>
         </graphicData>
@@ -53,14 +56,18 @@
                 <RadioRange>20</RadioRange>
                 <ExtraPowerPerLink>20</ExtraPowerPerLink>
                 <LatencyLevel>3</LatencyLevel>
+                <WallLatencyPenalty>false</WallLatencyPenalty>
             </li>
         </comps>
     </ThingDef>
 
     <ThingDef ParentName="DMS2_DataLink_BaseStationBase">
         <defName>DMS2_DataLink_BaseStation_5G</defName>
-        <label>5 GHz 无线基站</label>
-        <description>工作在 5 GHz 频段的大型无线基站，为接入的数据链网络提供更大范围的信号覆盖。</description>
+        <label>5GHz无线基站</label>
+        <description>
+            工作在5GHz频段的大型无线基站，为接入的数据链网络提供更大范围的信号覆盖。
+            \n由于其高度比AP更高，因此将无视与机兵之间的墙体造成的延迟。
+        </description>
         <graphicData>
             <texPath>Things/Building/DMSDataLink/UndisguisedBaseStation_DMS_Tower_PalePanels</texPath>
         </graphicData>
@@ -70,14 +77,18 @@
                 <RadioRange>15</RadioRange>
                 <ExtraPowerPerLink>20</ExtraPowerPerLink>
                 <LatencyLevel>2</LatencyLevel>
+                <WallLatencyPenalty>false</WallLatencyPenalty>
             </li>
         </comps>
     </ThingDef>
 
     <ThingDef ParentName="DMS2_DataLink_BaseStationBase">
         <defName>DMS2_DataLink_BaseStation_6G</defName>
-        <label>6 GHz 无线基站</label>
-        <description>工作在 6 GHz 频段的大型无线基站，为接入的数据链网络提供更大范围的信号覆盖。</description>
+        <label>6GHz无线基站</label>
+        <description>
+            工作在6GHz 频段的大型无线基站，为接入的数据链网络提供更大范围的信号覆盖。
+            \n由于其高度比AP更高，因此将无视与机兵之间的墙体造成的延迟。
+        </description>
         <graphicData>
             <texPath>Things/Building/DMSDataLink/UndisguisedBaseStation_DMS_Tower_ControlTowerPanelFit</texPath>
         </graphicData>
@@ -87,6 +98,7 @@
                 <RadioRange>10</RadioRange>
                 <ExtraPowerPerLink>20</ExtraPowerPerLink>
                 <LatencyLevel>1</LatencyLevel>
+                <WallLatencyPenalty>false</WallLatencyPenalty>
             </li>
         </comps>
     </ThingDef>

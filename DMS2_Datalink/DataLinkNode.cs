@@ -31,6 +31,7 @@ public class CompProperties_CompDataTrader : CompProperties_DataLinkNode
     public int RadioRange = 10;  // 接入端点的无限电广播范围
     public float ExtraPowerPerLink = 10;  // 每个连接增加的功耗
     public int LatencyLevel = 1;  // 通信延迟DeBuff水平,越高debuff越强
+    public bool WallLatencyPenalty = true;  // 延迟判定是否计入路径上穿过的墙的数量
     
     public CompProperties_CompDataTrader()
     {
@@ -106,6 +107,8 @@ public class CompDataTrader : CompDataNode
     public float ExtraPowerPerLink => ((CompProperties_CompDataTrader)props).ExtraPowerPerLink;
     // 延迟水平
     public int LatencyLevel => ((CompProperties_CompDataTrader)props).LatencyLevel;
+    // 延迟判定是否计入穿墙数量
+    public bool WallLatencyPenalty => ((CompProperties_CompDataTrader)props).WallLatencyPenalty;
     public int ActiveLinkCount = 0;
 
     public override string CompInspectStringExtra()

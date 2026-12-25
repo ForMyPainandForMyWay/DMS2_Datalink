@@ -3,7 +3,10 @@
     <RoyalTitlePermitDef MayRequire="Ludeon.RimWorld.Royalty">
         <defName>DMS2_DataLink_CallFleetRelay</defName>
         <label>轨道中继设施</label>
-        <description>请求武装殖民舰队为指定地区提供 5 天的轨道数据链中继。发起地需要通电的上行天线。舰队的信号可覆盖厚岩顶下的机兵，但延迟更高。</description>
+        <description>
+            请求武装殖民舰队为指定地区提供 5 天的轨道数据链中继。发起地需要通电的上行天线。
+            \n舰队的信号延迟更小，并且可覆盖厚岩顶下的机兵。
+        </description>
         <workerClass>DMS2_Datalink.RoyalTitlePermitWorker_FleetRelay</workerClass>
         <faction>DMS_Army</faction>
         <minTitle>DMS_Corporal</minTitle>

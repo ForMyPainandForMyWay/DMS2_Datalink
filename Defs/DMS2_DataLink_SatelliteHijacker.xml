@@ -3,7 +3,11 @@
     <ThingDef ParentName="ResourceBase">
         <defName>DMS2_DataLink_SatelliteHijacker</defName>
         <label>轨道卫星劫持器</label>
-        <description>一件用于接管轨道卫星并将其用作数据链中继的便携设备。</description>
+        <description>一件用于临时征调轨道卫星并将其用作数据链中继设施的便携设备。
+            \n其向为娱乐电视提供信号的遥远古代卫星发送伪装数据包，使得卫星在殖民地和目标地图之间打开一条全双工的虚电路信道。
+            \n进而可以使得配备了大型上行天线，并接入液晶电视(或巨屏电视)的数据链路网络像目标地图广播全图无线信号
+            \n\n然而，由于该卫星原本用于娱乐用途，因此信号的延迟水平较高，并且无法穿透厚岩顶。
+        </description>
 
         <graphicData>
             <texPath>Things/Item/Equipment/WeaponSpecial/OrbitalTargeterPowerBeam/OrbitalTargeterPowerBeam</texPath>

@@ -231,8 +231,8 @@ public class DataLinkNetManager : MapComponent
             if (candidates.Count == 0) continue;
             candidates.Sort((a, b) =>
             {
-                int la = CountWalls(a.parent.Position, mech.Position) + a.LatencyLevel;
-                int lb = CountWalls(b.parent.Position, mech.Position) + b.LatencyLevel;
+                int la = EffectiveLatency(a, mech.Position);
+                int lb = EffectiveLatency(b, mech.Position);
                 if (la != lb) return la.CompareTo(lb);
                 return a.parent.Position.DistanceToSquared(mech.Position)
                     .CompareTo(b.parent.Position.DistanceToSquared(mech.Position));
@@ -263,7 +263,7 @@ public class DataLinkNetManager : MapComponent
                 links != null && links.Count > 0)
             {
                 CompDataTrader bestRadio = links[0];
-                int best = Mathf.Min(3, bestRadio.LatencyLevel + CountWalls(bestRadio.parent.Position, mech.Position));
+                int best = Mathf.Min(3, EffectiveLatency(bestRadio, mech.Position));
                 HediffDef latencyDef = links.Count > 1
                     ? DataLinkDefOf.DMS2_DataLink_WirelessLatency_MLO
                     : bestRadio.Kind switch
@@ -535,5 +535,13 @@ public class DataLinkNetManager : MapComponent
             if (edi != null && edi.def.IsWall && counted.Add(edi)) walls++;
         }
         return walls;
+    }
+
+    // 端点对机兵的有效延迟：基站等不计穿墙惩罚的端点只使用自身延迟等级
+    private int EffectiveLatency(CompDataTrader radio, IntVec3 mechPosition)
+    {
+        int latency = radio.LatencyLevel;
+        if (radio.WallLatencyPenalty) latency += CountWalls(radio.parent.Position, mechPosition);
+        return latency;
     }
 }
