@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="ResourceBase" Name="DMS2_RetrofitModuleBase" Abstract="True">
+        <graphicData>
+            <graphicClass>Graphic_Single</graphicClass>
+        </graphicData>
+        <stackLimit>10</stackLimit>
+        <statBases>
+            <MaxHitPoints>100</MaxHitPoints>
+            <Mass>4</Mass>
+            <Flammability>0.3</Flammability>
+        </statBases>
+        <thingCategories><li>Manufactured</li></thingCategories>
+        <recipeMaker>
+            <recipeUsers><li>TableMachining</li></recipeUsers>
+            <workSkill>Crafting</workSkill>
+            <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+            <researchPrerequisite>StandardMechtech</researchPrerequisite>
+            <skillRequirements><Crafting>5</Crafting></skillRequirements>
+        </recipeMaker>
+    </ThingDef>
+
+    <ThingDef ParentName="DMS2_RetrofitModuleBase">
+        <defName>DMS2_AutoRepairModule</defName>
+        <label>自动维修组件</label>
+        <description>由建造员安装到机兵维护柜上。维护柜通电时，自动修复驻屯机兵的非永久伤损和穿戴护甲。卸载会返还组件。</description>
+        <graphicData><texPath>Things/Item/DMSDataLink/AutoRepairModule</texPath></graphicData>
+        <statBases><WorkToMake>4500</WorkToMake></statBases>
+        <costList><Steel>40</Steel><ComponentIndustrial>4</ComponentIndustrial></costList>
+    </ThingDef>
+
+    <DMS2_Datalink.BuildingModificationDef>
+        <defName>DMS2_AutoRepairModification</defName>
+        <label>自动维修组件</label>
+        <description>通电时先处理机兵伤损，再恢复穿戴护甲耐久。机体与护甲共用维修速率。</description>
+        <installationItem>DMS2_AutoRepairModule</installationItem>
+        <onMaintenanceCabinets>true</onMaintenanceCabinets>
+        <enablesRepairs>true</enablesRepairs>
+    </DMS2_Datalink.BuildingModificationDef>
+</Defs>

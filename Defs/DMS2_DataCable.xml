@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <Defs>
-    <ThingDef ParentName="BuildingBase">
+    <ThingDef ParentName="BuildingBase" Name="DMS2_DataLink_DataCable">
         <defName>DMS2_DataLink_DataCable</defName>
         <label>数据线缆</label>
         <description>数据线缆，用于搭建有线数据链路网络</description>
@@ -10,6 +10,7 @@
             <!-- 临时用原版线缆贴图 -->
             <texPath>Things/Building/Linked/PowerConduit_Atlas</texPath>
             <graphicClass>Graphic_Single</graphicClass>
+            <color>(0.45,0.82,1)</color>
             <linkType>Basic</linkType>
             <linkFlags>
                 <li>Custom1</li>
@@ -44,7 +45,8 @@
 
 
         <costList>
-            <Steel>3</Steel>
+            <Steel>2</Steel>
+            <Polyester>1</Polyester>
         </costList>
 
         <designationCategory>DMS_Category</designationCategory>
@@ -56,6 +58,38 @@
             </li>
         </comps>
 
+    </ThingDef>
+
+    <ThingDef ParentName="DMS2_DataLink_DataCable">
+        <defName>DMS2_DataLink_HiddenDataCable</defName>
+        <label>地下数据线缆</label>
+        <description>埋入地下的数据线缆，可在墙体、地板及其他建筑下方铺设并组成数据链路网络。地下线缆外观不可见，不会被攻击破坏，也不会影响通行。\n\n比普通数据线缆更坚固，但建造更慢、造价更高；选中时会显示黄色的数据链网络。</description>
+        <graphicData>
+            <color>(0,0,0,0)</color>
+            <shaderType>Transparent</shaderType>
+        </graphicData>
+        <uiIconPath>Things/Building/Linked/HiddenConduit_MenuIcon</uiIconPath>
+        <statBases>
+            <MaxHitPoints>100</MaxHitPoints>
+            <WorkToBuild>80</WorkToBuild>
+            <Flammability>0</Flammability>
+        </statBases>
+        <costList>
+            <Steel>3</Steel>
+            <Polyester>1</Polyester>
+        </costList>
+        <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+        <resourcesFractionWhenDeconstructed>0</resourcesFractionWhenDeconstructed>
+        <constructEffect>ConstructDirt</constructEffect>
+        <building>
+            <ai_neverTrashThis>true</ai_neverTrashThis>
+            <isTargetable>false</isTargetable>
+            <expandHomeArea>false</expandHomeArea>
+            <canBeDamagedByAttacks>false</canBeDamagedByAttacks>
+            <blueprintGraphicData>
+                <texPath>Things/Building/Linked/PowerConduit_Blueprint_Atlas</texPath>
+            </blueprintGraphicData>
+        </building>
     </ThingDef>
 
 </Defs>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+    <!-- 原版通讯台同时充当数据链网络的信号源，不再另设数据链控制台。 -->
+    <Operation Class="PatchOperationAdd">
+        <xpath>/Defs/ThingDef[defName="CommsConsole"]/comps</xpath>
+        <value>
+            <li Class="DMS2_Datalink.CompProperties_CompDataTrader">
+                <nodeKind>Console</nodeKind>
+                <RadioRange>0</RadioRange>
+            </li>
+        </value>
+    </Operation>
+</Patch>

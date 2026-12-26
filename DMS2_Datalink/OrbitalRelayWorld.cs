@@ -16,14 +16,6 @@ public sealed class GameCondition_OrbitalRelay : GameCondition
 {
     public override string TooltipString =>
         $"{LabelCap}\n{"TimeLeft".Translate().CapitalizeFirst()} {Math.Max(0, TicksLeft).ToStringTicksToPeriod()}\n\n{Description}";
-
-    internal static bool IsActiveOn(Map map)
-    {
-        var manager = map?.gameConditionManager;
-        return manager != null &&
-               (manager.GetActiveCondition(DataLinkDefOf.DMS2_DataLink_OrbitalRelay) is { Expired: false } ||
-                manager.GetActiveCondition(DataLinkDefOf.DMS2_DataLink_OrbitalRelayFacility) is { Expired: false });
-    }
 }
 
 // 跨地图的连接记录(AI)
@@ -139,28 +131,26 @@ public sealed class OrbitalRelayWorld : WorldComponent
         }
     }
 
-    public bool HasOrbCoverage(Pawn mech, Pawn overseer, Map sourceMap, IntVec3 targetCell)
-    {
-        return GetUsableLink(mech, overseer, sourceMap, targetCell, out _) != null;
-    }
-
+    // Both callers have checked the adapter. Only the scheduled link refresh
+    // commits the selected antenna, never targeting previews.
     internal OrbitalRelayLink GetUsableLink(Pawn mech, Pawn overseer, Map sourceMap, IntVec3 targetCell,
-        out float severity)
+        out float severity, out CompOrbitalAntenna uplink)
     {
         severity = 0f;
+        uplink = null;
         Map targetMap = mech.Map;
         if (links.Count == 0 || sourceMap == null || targetMap == null ||
             !sourceMap.Tile.Valid || !targetMap.Tile.Valid ||
             sourceMap.IsPocketMap || targetMap.IsPocketMap ||
-            !targetCell.InBounds(targetMap) ||
-            !DataLinkNetManager.HasNetworkAdapter(mech))
+            !targetCell.InBounds(targetMap))
             return null;
 
         var manager = sourceMap.GetComponent<DataLinkNetManager>();
         if (manager == null) return null;
 
         bool coveredMech = targetMap.roofGrid.RoofAt(mech.Position)?.isThickRoof == true;
-        bool coveredTarget = targetMap.roofGrid.RoofAt(targetCell)?.isThickRoof == true;
+        bool coveredTarget = targetCell == mech.Position ? coveredMech :
+            targetMap.roofGrid.RoofAt(targetCell)?.isThickRoof == true;
         int now = Find.TickManager.TicksGame;
         OrbitalRelayLink bestLink = null;
         foreach (OrbitalRelayLink link in links)
@@ -173,11 +163,15 @@ public sealed class OrbitalRelayWorld : WorldComponent
 
             float linkSeverity = link.LatencySeverity(coveredMech);
             if (bestLink != null && linkSeverity >= severity) continue;
-            if (!manager.GetAllNets.Exists(net => net.CanUpLinkFor(overseer, requiresTelevision: hijacked)))
-                continue;
-
-            bestLink = link;
-            severity = linkSeverity;
+            foreach (var net in manager.GetAllNets)
+            {
+                var provider = net.UplinkFor(overseer, requiresTelevision: hijacked);
+                if (provider == null) continue;
+                bestLink = link;
+                severity = linkSeverity;
+                uplink = provider;
+                break;
+            }
         }
         return bestLink;
     }

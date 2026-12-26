@@ -11,7 +11,8 @@ public sealed class Hediff_MechMaintenance : Hediff
     private bool completed;
 
     public override bool ShouldRemove => completed || (!receivingMaintenance && progress <= 0d);
-    public override string SeverityLabel => ((float)progress).ToStringPercent();
+    internal float Progress => (float)progress;
+    public override string SeverityLabel => Progress.ToStringPercent();
 
     public void SetReceivingMaintenance(bool value)
     {
@@ -94,7 +95,7 @@ public sealed class CompAbilityEffect_BattlefieldDeployment : CompAbilityEffect
         if (!pawn.Spawned || pawn.Dead || pawn.Downed ||
             !pawn.health.hediffSet.HasHediff(MaintenanceDefOf.DMS2_MechReady))
         {
-            reason = "机兵需要出柜且处于整装待发状态。";
+            reason = "DMS2_DeploymentRequiresReadyMech".Translate();
             return true;
         }
         reason = null;

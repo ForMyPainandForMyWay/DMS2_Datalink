@@ -1,122 +1,95 @@
 using System.Collections.Generic;
-using Fortified;
 using Verse;
 
 namespace DMS2_Datalink;
 
 public class DataNet
 {
-    public DataLinkNetManager manager;
+    internal readonly List<CompDataNode> Nodes = new();
+    public readonly List<CompDataTrader> Signal = new();
+    public readonly List<CompDataTrader> Radios = new();
+    private readonly List<CompOrbitalAntenna> antennas = new();
+    private readonly List<CompDataNode> televisions = new();
+    public bool Hasig => Signal.Count != 0;
 
-    public List<CompDataNode> connectors = new List<CompDataNode>();  // 子网物理线缆等
-    
-    public List<CompDataTrader> Signal = new List<CompDataTrader>();  // 子网信号源设施
-    public bool Hasig = false;  // 子网是否接入数据源的缓存
-    
-    public List<CompDataTrader> Radios = new List<CompDataTrader>();  // 子网无线设施
-    public int RadioCount = 0;  // 子网无线设施数量
+    // Small networks are cheaper to scan. Large networks index the bounding
+    // square of every radio by 16x16 cells, then test the real circle live.
+    private const int BucketShift = 4;
+    private const int IndexThreshold = 16;
+    private Dictionary<(int x, int z), List<CompDataTrader>> radioBuckets;
+    private static readonly List<CompDataTrader> NoRadios = new(0);
 
-    // 是否有通电的监管者信号源
-    public bool HasPoweredSigFor(Pawn overseer)
-    {
-        if (overseer == null || !Hasig) return false;
-        foreach (var sig in Signal)
-        {
-            if (!sig.parent.Spawned || !sig.IsPowered) continue;
-            if (sig.ProvidesSignalFor(overseer)) return true;
-        }
-        return false;
-    }
-    
-    public DataNet(DataLinkNetManager manager)
-    {
-        this.manager = manager;
-    }
-
-    // 将节点加入到当前网络
-    public void RegisterNode(CompDataNode node)
+    internal void RegisterNode(CompDataNode node)
     {
         node.dataNet = this;
-        if (node.IsConn)
-        {
-            if (!connectors.Contains(node)) connectors.Add(node);
-        }
+        Nodes.Add(node);
+        if (node is CompOrbitalAntenna antenna) antennas.Add(antenna);
+        else if (node.Kind == DataLinkNodeKind.Television) televisions.Add(node);
         else if (node is CompDataTrader trader)
         {
-            if (trader.IsSignalSource)
-            {
-                if (!Signal.Contains(trader))
-                {
-                    Signal.Add(trader);
-                    Hasig = true;
-                }
-            }
+            if (trader.IsSignalSource) Signal.Add(trader);
             else
             {
-                if (!Radios.Contains(trader))
+                Radios.Add(trader);
+                if (radioBuckets != null) IndexRadio(trader);
+                else if (Radios.Count == IndexThreshold)
                 {
-                    Radios.Add(trader);
-                    RadioCount++;
+                    radioBuckets = new();
+                    foreach (var radio in Radios) IndexRadio(radio);
                 }
             }
         }
     }
 
-    // 将节点从当前网络删除
-    public void UnRegisterNode(CompDataNode node)
+    private void IndexRadio(CompDataTrader radio)
     {
-        if (node.IsConn) connectors.Remove(node);
-        else if(node is CompDataTrader trader)
+        IntVec3 center = radio.parent.Position;
+        int r = radio.RadioRange;
+        for (int x = (center.x - r) >> BucketShift; x <= (center.x + r) >> BucketShift; x++)
+        for (int z = (center.z - r) >> BucketShift; z <= (center.z + r) >> BucketShift; z++)
         {
-            if (trader.IsSignalSource)
-            {
-                Signal.Remove(trader);
-                Hasig = Signal.Count > 0;
-            }
-            else
-            {
-                Radios.Remove(trader);
-                RadioCount--;
-            }
+            if (!radioBuckets.TryGetValue((x, z), out var bucket))
+                radioBuckets.Add((x, z), bucket = new());
+            bucket.Add(radio);
         }
-        if (node.dataNet == this) node.dataNet = null;
     }
 
+    internal List<CompDataTrader> RadiosNear(IntVec3 cell) => radioBuckets == null
+        ? Radios
+        : radioBuckets.GetValueOrDefault((cell.x >> BucketShift, cell.z >> BucketShift), NoRadios);
 
-    // 合并两个子网
-    public void Merge(DataNet net)
+    internal bool Covers(IntVec3 cell)
     {
-        // 将另一个子网合并到当前子网
-        if (net == null || net == this) return;
-        foreach (var node in net.connectors)
-        {
-            if (!connectors.Contains(node)) connectors.Add(node);
-            node.dataNet = this;
-        }
-        foreach (var sig in net.Signal)
-        {
-            if (!Signal.Contains(sig)) Signal.Add(sig);
-            sig.dataNet = this;
-        }
-        foreach (var radio in net.Radios)
-        {
-            if (!Radios.Contains(radio)) Radios.Add(radio);
-            radio.dataNet = this;
-        }
-        Hasig = Signal.Count > 0;
-        RadioCount = Radios.Count;
-        // 由manager删除该子网
+        foreach (var radio in RadiosNear(cell))
+            if (radio.Covers(cell)) return true;
+        return false;
     }
 
-    
-    internal bool HasPoweredUplinkAntenna => connectors.Exists(static node =>
-        node.Kind == DataLinkNodeKind.UplinkAntenna && node.parent.Spawned && node.IsPowered);
-
-    // 查询子网是否支持上行链路
-    public bool CanUpLinkFor(Pawn overseer, bool requiresTelevision)
+    public bool HasPoweredSigFor(Pawn overseer)
     {
-        return HasPoweredSigFor(overseer) && HasPoweredUplinkAntenna &&
-               (!requiresTelevision || connectors.Exists(static node =>
-                   node.Kind == DataLinkNodeKind.Television && node.parent.Spawned && node.IsPowered));
+        if (overseer == null) return false;
+        foreach (var sig in Signal)
+            if (sig.parent.Spawned && sig.IsPowered && sig.ProvidesSignalFor(overseer)) return true;
+        return false;
+    }
+
+    internal bool HasPoweredUplinkAntenna => PoweredAntenna() != null;
+
+    private CompOrbitalAntenna PoweredAntenna()
+    {
+        CompOrbitalAntenna selected = null;
+        foreach (var antenna in antennas)
+            if (antenna.parent.Spawned && antenna.IsPowered &&
+                (selected == null || antenna.parent.thingIDNumber < selected.parent.thingIDNumber))
+                selected = antenna;
+        return selected;
+    }
+
+    internal CompOrbitalAntenna UplinkFor(Pawn overseer, bool requiresTelevision)
+    {
+        if (antennas.Count == 0 || !HasPoweredSigFor(overseer)) return null;
+        if (requiresTelevision && !televisions.Exists(static tv => tv.parent.Spawned && tv.IsPowered))
+            return null;
+        return PoweredAntenna();
     }
 }

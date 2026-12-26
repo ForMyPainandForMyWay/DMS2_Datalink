@@ -15,8 +15,8 @@ public static class DataLinkMod
     {
         new Harmony(HarmonyId).PatchAll(typeof(DataLinkMod).Assembly);
         // Static startup occurs after the first implied-def pass. Also register
-        // here so existing CE turret defs receive their ports on this startup.
-        Patch_RegisterTurretModifications.Postfix();
+        // here so existing retrofit targets receive their components on this startup.
+        Patch_RegisterRetrofitTargets.Postfix();
     }
 }
 
@@ -45,10 +45,11 @@ public static class Patch_InMechanitorCommandRange
             return;
         }
         if (skipDataLinkExtension) return;
+        if (!DataLinkNetManager.HasNetworkAdapter(mech)) return;
 
         Map sourceMap = DataLinkNetManager.CommandSourceMap(overseer);
-        var relay = Find.World.GetComponent<OrbitalRelayWorld>();
-        if (relay != null && relay.HasOrbCoverage(mech, overseer, sourceMap, target.Cell))
+        var relay = Find.World?.GetComponent<OrbitalRelayWorld>();
+        if (relay != null && relay.GetUsableLink(mech, overseer, sourceMap, target.Cell, out _, out _) != null)
         {
             __result = true;
             return;
@@ -57,9 +58,19 @@ public static class Patch_InMechanitorCommandRange
         var manager = mech.Map.GetComponent<DataLinkNetManager>();
         if (manager == null) return;
 
-        __result = target.HasThing
-            ? manager.HasSigCoverage(mech, target.Cell)
-            : DataLinkNetManager.HasNetworkAdapter(mech) && manager.TargetInCoverage(overseer, target.Cell);
+        __result = manager.HasSigCoverage(overseer, mech.Position, target.Cell);
+    }
+}
+
+// Despawned mechs leave SpawnedColonyMechs immediately. In a container or
+// caravan their health ticks may pause, so a timed expiry alone is insufficient.
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.DeSpawn))]
+internal static class Patch_ClearWirelessLatencyOnDespawn
+{
+    private static void Postfix(Pawn __instance)
+    {
+        if (!__instance.Spawned && __instance.def?.race?.IsMechanoid == true)
+            DataLinkNetManager.ClearLatency(__instance);
     }
 }
 

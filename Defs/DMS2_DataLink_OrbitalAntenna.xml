@@ -3,17 +3,17 @@
     <ThingDef ParentName="BuildingBase">
         <defName>DMS2_DataLink_OrbitalAntenna</defName>
         <label>大型上行天线</label>
-        <description>一座用于向轨道卫星发送数据链信号的大型天线。</description>
+        <description>向轨道卫星或舰队中继设施发送数据链信号。待机耗电 50 W，实际指挥机兵时耗电 700 W。同一子网有多座天线时只启用一座传输，其余天线待机备用。</description>
 
         <graphicData>
             <texPath>Things/Building/DMSDataLink/OrbitalAntenna</texPath>
             <graphicClass>Graphic_Single</graphicClass>
             <drawRotated>false</drawRotated>
-            <!-- 等比缩放至底盘贴合 4×4 占地框，并对准占地中心。 -->
+            <!-- 保留天线原有比例，仅将贴图底盘收至 322 像素，贴合 3×3 占地。 -->
             <drawSize>(9.55,9.55)</drawSize>
             <drawOffset>(0.27,0,2.59)</drawOffset>
         </graphicData>
-        <size>(4,4)</size>
+        <size>(3,3)</size>
         <altitudeLayer>ItemImportant</altitudeLayer>
         <tickerType>Normal</tickerType>
         <rotatable>false</rotatable>

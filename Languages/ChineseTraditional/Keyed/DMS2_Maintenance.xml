@@ -1,4 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
     <DMS2_Modifications>改裝</DMS2_Modifications>
+    <DMS2_Module>模組</DMS2_Module>
+    <DMS2_InstallModule>安裝</DMS2_InstallModule>
+    <DMS2_ModuleInstalled>已安裝</DMS2_ModuleInstalled>
+    <DMS2_ModuleNotInstalled>未安裝</DMS2_ModuleNotInstalled>
+    <DMS2_ModulePendingInstall>等待安裝</DMS2_ModulePendingInstall>
+    <DMS2_ModulePendingRemoval>等待拆卸</DMS2_ModulePendingRemoval>
+    <DMS2_ModuleRequiresCE>需要 Combat Extended</DMS2_ModuleRequiresCE>
+    <DMS2_MaintenanceTab>維護</DMS2_MaintenanceTab>
+    <DMS2_MaintenanceStatusLine>{0}：{1}</DMS2_MaintenanceStatusLine>
+    <DMS2_CabinetBayName>{0} 號位</DMS2_CabinetBayName>
+    <DMS2_CabinetUnassigned>未指定歸屬機兵</DMS2_CabinetUnassigned>
+    <DMS2_CabinetOccupied>駐屯中</DMS2_CabinetOccupied>
+    <DMS2_CabinetEmpty>櫃內為空</DMS2_CabinetEmpty>
+    <DMS2_CabinetOnline>運作中</DMS2_CabinetOnline>
+    <DMS2_CabinetPaused>已暫停</DMS2_CabinetPaused>
+    <DMS2_CabinetHeaderStatus>{0}  ·  {1}</DMS2_CabinetHeaderStatus>
+    <DMS2_CabinetEnergy>能量</DMS2_CabinetEnergy>
+    <DMS2_CabinetService>機兵保養</DMS2_CabinetService>
+    <DMS2_CabinetMechReady>整裝待發，可使用戰場投放</DMS2_CabinetMechReady>
+    <DMS2_CabinetServiceTip>保養滿一天後，機兵可使用戰場投放。</DMS2_CabinetServiceTip>
+    <DMS2_CabinetServicePaused>維護櫃停止運作時，未完成的保養進度會衰減。</DMS2_CabinetServicePaused>
+    <DMS2_CabinetAutoRepair>自動維修</DMS2_CabinetAutoRepair>
+    <DMS2_CabinetWaitingForMech>等待可用機兵</DMS2_CabinetWaitingForMech>
+    <DMS2_CabinetRepairing>{0}（{1}）</DMS2_CabinetRepairing>
+    <DMS2_CabinetRepairingArmor>{0}耐久：{1}/{2}</DMS2_CabinetRepairingArmor>
+    <DMS2_CabinetNoRepairs>無需維修</DMS2_CabinetNoRepairs>
+    <DMS2_CabinetCommand>駐屯指揮</DMS2_CabinetCommand>
+    <DMS2_CabinetDataLinkDisconnected>未接入資料鏈網路</DMS2_CabinetDataLinkDisconnected>
+    <DMS2_CabinetNoCommander>無可用指揮機兵</DMS2_CabinetNoCommander>
+    <DMS2_CabinetDataLinkConnected>已接入資料鏈網路</DMS2_CabinetDataLinkConnected>
+    <DMS2_CabinetAmmoSupply>自動供彈</DMS2_CabinetAmmoSupply>
+    <DMS2_CabinetNoAmmoTerminal>未連接維護終端</DMS2_CabinetNoAmmoTerminal>
+    <DMS2_CabinetAmmoTerminalOffline>連接的維護終端未運作</DMS2_CabinetAmmoTerminalOffline>
+    <DMS2_AmmoLoaded>已裝填</DMS2_AmmoLoaded>
+    <DMS2_AmmoLoadFailed>缺少指定彈種或背包空間</DMS2_AmmoLoadFailed>
+    <DMS2_AmmoLoading>裝填中</DMS2_AmmoLoading>
+    <DMS2_AmmoWaitingForCombatEnd>等待脫離戰鬥</DMS2_AmmoWaitingForCombatEnd>
+    <DMS2_AmmoUnavailable>缺少指定彈種</DMS2_AmmoUnavailable>
+    <DMS2_AmmoStandby>待命</DMS2_AmmoStandby>
+    <DMS2_AmmoError>彈藥介面異常</DMS2_AmmoError>
+    <DMS2_CargoPlan>彈藥貨運計畫</DMS2_CargoPlan>
+    <DMS2_AdjustCargoPlan>調整彈藥貨運計畫</DMS2_AdjustCargoPlan>
+    <DMS2_CargoAmmo>彈藥</DMS2_CargoAmmo>
+    <DMS2_CargoColonyStock>殖民地庫存</DMS2_CargoColonyStock>
+    <DMS2_CargoTerminalStock>終端庫存</DMS2_CargoTerminalStock>
+    <DMS2_CargoTransfer>取出 / 存入</DMS2_CargoTransfer>
+    <DMS2_CargoTransferTip>填負數從終端取出彈藥，填正數從殖民地存入彈藥。</DMS2_CargoTransferTip>
+    <DMS2_CargoEmpty>暫無可存取的彈藥。</DMS2_CargoEmpty>
+    <DMS2_CabinetBindingTitle>三聯機兵維護櫃：號位綁定</DMS2_CabinetBindingTitle>
+    <DMS2_CabinetBindingHint>每名機兵對應一個號位；新指定時自動分配到空閒號位。</DMS2_CabinetBindingHint>
+    <DMS2_CabinetBindingRow>{0}：{1}</DMS2_CabinetBindingRow>
+    <DMS2_CabinetBayUnbound>未綁定</DMS2_CabinetBayUnbound>
+    <DMS2_CabinetAssignableMechs>可指定機兵</DMS2_CabinetAssignableMechs>
+    <DMS2_CabinetNoAssignableMechs>目前沒有可指定的機兵。</DMS2_CabinetNoAssignableMechs>
+    <DMS2_CabinetBaysFull>三個號位均已綁定。</DMS2_CabinetBaysFull>
+    <DMS2_DeploymentRequiresReadyMech>機兵需要出櫃、未倒地且處於整裝待發狀態。</DMS2_DeploymentRequiresReadyMech>
 </LanguageData>

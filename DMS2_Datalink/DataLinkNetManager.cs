@@ -8,137 +8,109 @@ namespace DMS2_Datalink;
 
 public class DataLinkNetManager : MapComponent
 {
-    private List<DataNet> allNets = new List<DataNet>(); // 管理地图所有子网
-    public List<DataNet> GetAllNets => allNets; // 获取所有的子网
-    // 管理机兵与所连接入点的连接
-    private readonly Dictionary<Pawn, List<CompDataTrader>> mechLinks = new Dictionary<Pawn, List<CompDataTrader>>();
-    private const int LinkCheckInterval = 10;  // 连接重建间隔
+    internal const int LinkCheckInterval = 10;
+    private readonly List<DataNet> allNets = new();
+    public List<DataNet> GetAllNets
+    {
+        get { FlushTopology(); return allNets; }
+    }
+
+    private bool firstRefresh = true;
+    private Dictionary<Pawn, RadioLinks> mechLinks = new();
+    private Dictionary<Pawn, RadioLinks> previousLinks = new();
+    private readonly Dictionary<Pawn, DataNet> signalNets = new();
     private static readonly Color NetworkRangeColor = new Color(0.25f, 0.65f, 1f, 1f);
-    private readonly HashSet<int> drawnNetworkRadios = new HashSet<int>();
+    private readonly HashSet<DataNet> drawnNetworks = new();
 
-    public DataLinkNetManager(Map map) : base(map) { }
+    public DataLinkNetManager(Map map) : base(map) => visitWall = VisitWall;
     private bool overlayActive;
-    
-    // 创建子网并加入all net
-    public DataNet MakeNet()
-    {
-        DataNet net = new DataNet(this);
-        allNets.Add(net);
-        return net;
-    }
 
-    
-    // 删除子网
-    private void DeleteNet(DataNet net)
-    {
-        net.manager = null;
-        if (allNets.Contains(net)) allNets.Remove(net);
-    }
-    
+    // Additions join adjacent networks immediately. On the first removal,
+    // detach just that subnet so no query can route through a severed cable.
+    // Further removals in the same batch only have to leave the pending set.
+    private readonly HashSet<CompDataNode> pending = new();
 
-    // 地图登记节点
+    internal bool IsRegistered(CompDataNode node) => node.dataNet != null || pending.Contains(node);
+
     public void Register(CompDataNode node)
     {
-        if (!node.NetworkEligible) return;
-
-        // 寻找相邻位置的设施
-        var things = findNeighbourNode(node.parent);
-        var foundNets = new List<DataNet>(); // 相邻子网
-        // 收集相邻子网
-        foreach (var thing in things)
-        {
-            if (thing is not ThingWithComps twc) continue;
-            foreach (CompDataNode other in twc.GetComps<CompDataNode>())
-            {
-                if (other == node ||
-                    other.manager != this ||
-                    other.dataNet == null ||
-                    foundNets.Contains(other.dataNet)) continue;
-                foundNets.Add(other.dataNet);
-            }
-        }
-        // 根据子网数量决定接入方式
-        if (foundNets.Count == 0)
-        {
-            // 创建新的子网,加入all并加入node
-            DataNet newNet = MakeNet();
-            newNet.RegisterNode(node);
-        }
-        else if (foundNets.Count == 1)
-        {
-            foundNets[0].RegisterNode(node); // 加入现有网
-        }
-        else
-        {
-            foundNets[0].RegisterNode(node); // 加入第一张
-            for (int i = 1; i < foundNets.Count; i++){
-                foundNets[0].Merge(foundNets[i]); // 合并其余网
-                DeleteNet(foundNets[i]); // 删除被合并的子网
-            }
-        }
-        MarkOverlayDirty(node.parent);  // 注销时所有节点都会自动重新注册,进而也就会自动执行这一句
+        if (!node.NetworkEligible || IsRegistered(node)) return;
+        Attach(node);
+        MarkOverlayDirty(node.parent);
     }
 
-    
-    // 地图注销节点
+    private void Attach(CompDataNode node)
+    {
+        DataNet net = null;
+        CellRect rect = node.parent.OccupiedRect();
+        foreach (IntVec3 cell in rect.ExpandedBy(1))
+        {
+            // Exclude the four diagonal corners, but include overlapping cells.
+            if ((cell.x < rect.minX || cell.x > rect.maxX) &&
+                (cell.z < rect.minZ || cell.z > rect.maxZ)) continue;
+            if (!cell.InBounds(map)) continue;
+            foreach (Thing thing in map.thingGrid.ThingsListAt(cell))
+            {
+                if (thing is not ThingWithComps building || building.AllComps == null) continue;
+                foreach (var comp in building.AllComps)
+                {
+                    if (comp is not CompDataNode other || other.manager != this) continue;
+                    DataNet adjacent = other.dataNet;
+                    if (adjacent == null || adjacent == net) continue;
+                    if (net == null) { net = adjacent; continue; }
+
+                    // Only move the smaller, disjoint set. Subsequent encounters
+                    // with any of its cells now see the merged network.
+                    if (net.Nodes.Count < adjacent.Nodes.Count) (net, adjacent) = (adjacent, net);
+                    foreach (var member in adjacent.Nodes) net.RegisterNode(member);
+                    allNets.Remove(adjacent);
+                }
+            }
+        }
+        if (net == null) allNets.Add(net = new DataNet());
+        net.RegisterNode(node);
+    }
+
     public void Unregister(CompDataNode node)
     {
-        // 这里要考虑拆除子网的情况
-        DataNet oldNet = node.dataNet;
-        if (oldNet == null) return;
-        
-        oldNet.UnRegisterNode(node);
-        MarkOverlayDirty(node.parent);
-        RebuildAllNets();  // 这里简单起见直接重新组网
-    }
-    
-    
-    // 查询机兵是否已连接到某个网络，并且目的地是否处于网络信号覆盖区
-    public bool HasSigCoverage(Pawn mech, IntVec3 targetPos)
-    {
-        if (mech == null || !mech.Spawned || mech.Map != map ||
-            !mechLinks.TryGetValue(mech, out List<CompDataTrader> links) ||
-            links == null || links.Count == 0) return false;
-
-        Pawn overseer = mech.GetOverseer();
-        if (overseer == null) return false;
-
-        foreach (CompDataTrader ap in links)
+        DataNet old = node.dataNet;
+        if (old != null)
         {
-            DataNet net = ap.dataNet;
-            if (net == null || !net.HasPoweredSigFor(overseer)) continue;
-            foreach (var radio in net.Radios)
+            allNets.Remove(old);
+            foreach (var member in old.Nodes)
             {
-                if (!radio.IsPowered || radio.RadioRange <= 0) continue;
-                if (radio.parent.Position.InHorDistOf(targetPos, radio.RadioRange))
-                    return true;
+                member.dataNet = null;
+                if (member != node) pending.Add(member);
             }
         }
-        return false;
+        else if (!pending.Remove(node)) return;
+        MarkOverlayDirty(node.parent);
     }
-    
-    
-    // 查询机兵目标位置是否在某个端点范围内，不要求机兵当前已接入
-    public bool TargetInCoverage(Pawn overseer, IntVec3 targetPos)
+
+    private void FlushTopology()
     {
-        if (overseer == null) return false;
-        foreach (DataNet net in allNets)
+        if (pending.Count == 0) return;
+        foreach (var node in pending)
+            if (node.manager == this && node.parent.Spawned && node.NetworkEligible)
+                Attach(node);
+        pending.Clear();
+    }
+
+    // Check both positions live. They may use different radios on the same
+    // subnet. A command preview never establishes a link or charges power.
+    internal bool HasSigCoverage(Pawn overseer, IntVec3 current, IntVec3 target)
+    {
+        foreach (DataNet net in GetAllNets)
         {
             if (!net.HasPoweredSigFor(overseer)) continue;
-            foreach (CompDataTrader radio in net.Radios)
-            {
-                if (!radio.IsPowered || radio.RadioRange <= 0) continue;
-                if (radio.parent.Position.InHorDistOf(targetPos, radio.RadioRange))
-                    return true;
-            }
+            if (net.Covers(current) && (current == target || net.Covers(target))) return true;
         }
         return false;
     }
-    
-    
+
     private void MarkOverlayDirty(Thing thing)
     {
-        if (thing == null || !thing.Spawned) return;
+        if (thing == null || map.mapDrawer == null) return;
         foreach (IntVec3 cell in thing.OccupiedRect().ExpandedBy(1))
         {
             if (cell.InBounds(map))
@@ -152,142 +124,127 @@ public class DataLinkNetManager : MapComponent
         }
     }
 
-
     // 每10tick重建连接
     public override void MapComponentTick()
     {
         base.MapComponentTick();
+        FlushTopology();
         if (Find.TickManager.TicksGame % LinkCheckInterval != 0) return;
         RebuildLinks();
     }
 
-    
-    // 重建接入点的连接(AI)
     private void RebuildLinks()
     {
+        (mechLinks, previousLinks) = (previousLinks, mechLinks);
         mechLinks.Clear();
+        signalNets.Clear();
         foreach (DataNet net in allNets)
         foreach (CompDataTrader radio in net.Radios)
             radio.ActiveLinkCount = 0;
 
-        // SpawnedColonyMechs 返回的是内部复用列表，只读遍历，不要改动它
-        var mechs = map.mapPawns.SpawnedColonyMechs;
         var relay = Find.World?.GetComponent<OrbitalRelayWorld>();
-        Dictionary<Pawn, (HediffDef Def, float Severity)> orbitalLatencies = null;
-        foreach (Pawn mech in mechs)
+        if (relay?.Links.Count == 0) relay = null;
+        if (!firstRefresh && previousLinks.Count == 0 && allNets.Count == 0 && relay == null) return;
+        foreach (Pawn mech in map.mapPawns.SpawnedColonyMechs)
         {
-            if (mech.Dead || !mech.Drafted) continue;
-            // 只有安装了数据链路网络适配器的机兵才能接入数据链网络。
-            Hediff adapter = GetNetworkAdapter(mech);
-            if (adapter == null) continue;
-            var overseer = mech.GetOverseer();
-            if (overseer == null || overseer.mechanitor == null) continue;
-            // 判断机兵当前是否仍在监管者指挥范围内
-            // 必须跳过本模组的网络范围补丁，否则站的地方有AP信号会让这里误判为仍在直接指挥范围内，
-            // 导致机兵永远不建立 mechLinks 链接。
-            bool inDirectCommandRange;
-            Patch_InMechanitorCommandRange.skipDataLinkExtension = true;
-            try
-            {
-                inDirectCommandRange = MechanitorUtility.InMechanitorCommandRange(mech, mech.Position);
-            }
-            finally
-            {
-                Patch_InMechanitorCommandRange.skipDataLinkExtension = false;
-            }
-            if (inDirectCommandRange) continue;
-
-            if (relay != null)
-            {
-                Map sourceMap = CommandSourceMap(overseer);
-                OrbitalRelayLink orbitalLink = relay.GetUsableLink(mech, overseer, sourceMap, mech.Position,
-                    out float severity);
-                if (orbitalLink != null)
-                {
-                    orbitalLatencies ??= new Dictionary<Pawn, (HediffDef Def, float Severity)>();
-                    orbitalLatencies.Add(mech, (orbitalLink.LatencyDef, severity));
-                    continue;
-                }
-            }
-
-            // 信号源只属于一张网络：MLO 的候选端点只能来自这一张网络
-            DataNet signalNet = null;
-            foreach (DataNet net in allNets)
-            {
-                if (!net.HasPoweredSigFor(overseer)) continue;
-                signalNet = net; 
-                break;
-            }
-            if (signalNet == null) continue;
-
-            // 按有效延迟排序；MLO 可连接每种节点类型中最优的一台。
-            bool supportsMlo = adapter.def == DataLinkDefOf.DMS2_DataLink_NetworkAdapter_MLO;
-            var candidates = new List<CompDataTrader>();
-            foreach (CompDataTrader radio in signalNet.Radios)
-            {
-                if (!radio.IsPowered) continue;
-                if (!radio.parent.Position.InHorDistOf(mech.Position, radio.RadioRange)) continue;
-                candidates.Add(radio);
-            }
-            if (candidates.Count == 0) continue;
-            candidates.Sort((a, b) =>
-            {
-                int la = EffectiveLatency(a, mech.Position);
-                int lb = EffectiveLatency(b, mech.Position);
-                if (la != lb) return la.CompareTo(lb);
-                return a.parent.Position.DistanceToSquared(mech.Position)
-                    .CompareTo(b.parent.Position.DistanceToSquared(mech.Position));
-            });
-            var links = new List<CompDataTrader>();
-            var usedKinds = new HashSet<DataLinkNodeKind>();
-            foreach (CompDataTrader radio in candidates)
-            {
-                if (!usedKinds.Add(radio.Kind)) continue;
-                links.Add(radio);
-                radio.ActiveLinkCount++;
-                if (!supportsMlo) break;
-            }
-            mechLinks[mech] = links;
+            if (mech.Drafted && !mech.Dead && TryConnect(mech, relay, out var links))
+                mechLinks.Add(mech, links);
+            else if (firstRefresh)
+                ClearLatency(mech); // Includes stale effects in old saves.
         }
+        firstRefresh = false;
+
+        // A pawn leaving the colony can disappear from SpawnedColonyMechs.
+        // Never clear a link established by a different map after transfer.
+        foreach (Pawn mech in previousLinks.Keys)
+            if (!mechLinks.ContainsKey(mech) && mech.Spawned && mech.Map == map)
+                ClearLatency(mech);
         foreach (DataNet net in allNets)
-            foreach (CompDataTrader radio in net.Radios) radio.UpdatePowerDraw();  // 更新功耗
-        // 更新延迟状态
-        foreach (Pawn mech in mechs)
-        {
-            if (orbitalLatencies != null && orbitalLatencies.TryGetValue(mech, out var orbitalLatency))
-            {
-                SetLatency(mech, orbitalLatency.Def, orbitalLatency.Severity);
-                continue;
-            }
-
-            if (mechLinks.TryGetValue(mech, out List<CompDataTrader> links) &&
-                links != null && links.Count > 0)
-            {
-                CompDataTrader bestRadio = links[0];
-                int best = Mathf.Min(3, EffectiveLatency(bestRadio, mech.Position));
-                HediffDef latencyDef = links.Count > 1
-                    ? DataLinkDefOf.DMS2_DataLink_WirelessLatency_MLO
-                    : bestRadio.Kind switch
-                    {
-                        DataLinkNodeKind.AP24 => DataLinkDefOf.DMS2_DataLink_WirelessLatency_AP24,
-                        DataLinkNodeKind.AP5 => DataLinkDefOf.DMS2_DataLink_WirelessLatency_AP5,
-                        DataLinkNodeKind.AP6 => DataLinkDefOf.DMS2_DataLink_WirelessLatency_AP6,
-                        _ => DataLinkDefOf.DMS2_DataLink_WirelessLatency
-                    };
-                // 多链路聚合：每多一条链路降 1 档，最低进入 0.5 的 MLO 正向档
-                SetLatency(mech, latencyDef, Mathf.Max(0.5f, best - (links.Count - 1)));
-            }
-            else
-            {
-                SetLatency(mech, null, 0f);
-            }
-        }
+        foreach (CompDataTrader radio in net.Radios)
+            radio.UpdatePowerDraw();
     }
 
-    private static void SetLatency(Pawn mech, HediffDef activeDef, float severity)
+    private bool TryConnect(Pawn mech, OrbitalRelayWorld relay, out RadioLinks links)
+    {
+        links = default;
+        Hediff adapter = GetNetworkAdapter(mech);
+        if (adapter?.Part == null) return false;
+        Pawn overseer = mech.GetOverseer();
+        if (overseer?.mechanitor == null) return false;
+
+        // Hide only the network extension while checking the vanilla/docked range.
+        bool previous = Patch_InMechanitorCommandRange.skipDataLinkExtension;
+        Patch_InMechanitorCommandRange.skipDataLinkExtension = true;
+        try
+        {
+            if (MechanitorUtility.InMechanitorCommandRange(mech, mech.Position)) return false;
+        }
+        finally
+        {
+            Patch_InMechanitorCommandRange.skipDataLinkExtension = previous;
+        }
+
+        if (relay != null)
+        {
+            var orbital = relay.GetUsableLink(mech, overseer, CommandSourceMap(overseer), mech.Position,
+                out float severity, out var uplink);
+            if (orbital != null)
+            {
+                uplink.NotifyTransmitting(Find.TickManager.TicksGame);
+                SetLatency(mech, orbital.LatencyDef, severity, adapter.Part);
+                return true;
+            }
+        }
+
+        // A console, command core or docked commander belongs to one subnet.
+        // Share its lookup only within this refresh, including negative results.
+        if (!signalNets.TryGetValue(overseer, out var net))
+        {
+            foreach (var candidate in allNets)
+                if (candidate.HasPoweredSigFor(overseer)) { net = candidate; break; }
+            signalNets.Add(overseer, net);
+        }
+        if (net == null) return false;
+        links = SelectRadios(net, mech.Position, adapter.def == DataLinkDefOf.DMS2_DataLink_NetworkAdapter_MLO);
+        if (links.Count == 0) return false;
+        for (int i = 0; i < links.Count; i++) links[i].ActiveLinkCount++;
+        SetLatency(mech, links.LatencyDef, links.Severity, adapter.Part);
+        return true;
+    }
+
+    internal RadioLinks SelectRadios(DataNet net, IntVec3 position, bool mlo)
+    {
+        RadioCandidate low = default, mid = default, high = default;
+        foreach (var radio in net.RadiosNear(position))
+        {
+            if (!radio.Covers(position)) continue;
+            // Ordinary adapters use a single slot across all frequencies.
+            ref RadioCandidate winner = ref low;
+            if (mlo && radio.Kind == DataLinkNodeKind.AP5) winner = ref mid;
+            else if (mlo && radio.Kind == DataLinkNodeKind.AP6) winner = ref high;
+
+            var candidate = new RadioCandidate(radio, position);
+            // A wall can only increase latency. Skip the trace if even an
+            // unobstructed line cannot beat the current winner.
+            if (!candidate.Beats(winner)) continue;
+            if (radio.WallLatencyPenalty)
+            {
+                candidate.Latency += CountWalls(radio.parent.Position, position);
+                if (!candidate.Beats(winner)) continue;
+            }
+            winner = candidate;
+        }
+        return new RadioLinks(low, mid, high);
+    }
+
+    internal static void ClearLatency(Pawn mech)
+    {
+        if (mech.health?.hediffSet?.hediffs.Count > 0) SetLatency(mech, null, 0f, null);
+    }
+
+    private static void SetLatency(Pawn mech, HediffDef activeDef, float severity, BodyPartRecord adapterPart)
     {
         HediffSet hediffSet = mech.health.hediffSet;
-        BodyPartRecord adapterPart = GetNetworkAdapter(mech)?.Part;
         Hediff active = null;
         var hediffs = hediffSet.hediffs;
         for (int i = hediffs.Count - 1; i >= 0; i--)
@@ -312,15 +269,15 @@ public class DataLinkNetManager : MapComponent
         if (activeDef == null || adapterPart == null) return;
 
         active ??= mech.health.AddHediff(activeDef, adapterPart);
-        active.Severity = severity;
+        if (active.Severity != severity) active.Severity = severity;
         active.TryGetComp<HediffComp_Disappears>()?.ResetElapsedTicks();
     }
 
-    
     // 绘制数据网络图层(AI)
     public override void MapComponentUpdate()
     {
         base.MapComponentUpdate();
+        FlushTopology();
         if (Find.CurrentMap != map) return;
         bool active = false;
         foreach (object selected in Find.Selector.SelectedObjectsListForReading)
@@ -332,6 +289,10 @@ public class DataLinkNetManager : MapComponent
                 break;
             }
         }
+        if (!active &&
+            NetworkOverlayUtility.SelectedBuildDef()?.GetCompProperties<CompProperties_DataLinkNode>()?.nodeKind ==
+            DataLinkNodeKind.Cable)
+            active = true;
         if (active)
         {
             DataLinkOverlayState.Activate();
@@ -339,30 +300,15 @@ public class DataLinkNetManager : MapComponent
         }
         overlayActive = active;
     }
-    
-    
+
     // 绘制和接入点机兵的连接线
     public override void MapComponentDraw()
     {
         base.MapComponentDraw();
         if (Find.CurrentMap != map) return;
 
-        DrawSelectedMechRanges();
         DrawSelectedRadioLinks();
-
-        foreach (KeyValuePair<Pawn, List<CompDataTrader>> link in mechLinks)
-        {
-            Pawn mech = link.Key;
-            List<CompDataTrader> links = link.Value;
-            if (mech == null || mech.Dead || !mech.Spawned || mech.Map != map || !mech.Drafted) continue;
-            if (!Find.Selector.IsSelected(mech)) continue;
-            if (links == null) continue;
-            foreach (CompDataTrader radio in links)
-            {
-                if (radio == null || radio.parent == null || !radio.parent.Spawned || radio.parent.Map != map) continue;
-                DataLinkOverlayRenderer.DrawMechLink(mech, radio.parent);
-            }
-        }
+        DrawSelectedMechRanges();
     }
 
     // 选中接入点时，画出它当前连接的所有机兵(AI)
@@ -375,12 +321,12 @@ public class DataLinkNetManager : MapComponent
             CompDataTrader radio = t.TryGetComp<CompDataTrader>();
             if (radio == null || radio.Kind == DataLinkNodeKind.Console || radio.RadioRange <= 0) continue;
             if (radio.parent == null || !radio.parent.Spawned || radio.parent.Map != map) continue;
-            foreach (KeyValuePair<Pawn, List<CompDataTrader>> link in mechLinks)
+            foreach (var link in mechLinks)
             {
                 Pawn mech = link.Key;
-                List<CompDataTrader> links = link.Value;
+                RadioLinks links = link.Value;
                 if (mech == null || mech.Dead || !mech.Spawned || mech.Map != map || !mech.Drafted) continue;
-                if (links == null || !links.Contains(radio)) continue;
+                if (!links.Contains(radio)) continue;
                 // 选中机兵时下面原有的逻辑已经会画它的全部链路
                 if (Find.Selector.IsSelected(mech)) continue;
                 DataLinkOverlayRenderer.DrawMechLink(mech, radio.parent);
@@ -393,36 +339,45 @@ public class DataLinkNetManager : MapComponent
     {
         var selectedPawns = Find.Selector.SelectedPawns;
         if (selectedPawns == null || selectedPawns.Count == 0) return;
-        drawnNetworkRadios.Clear();
         for (int i = 0; i < selectedPawns.Count; i++)
         {
             Pawn mech = selectedPawns[i];
             if (mech == null || mech.Dead || !mech.Spawned || mech.Map != map ||
                 !mech.IsColonyMech || !mech.Drafted) continue;
             if (!HasNetworkAdapter(mech)) continue;  // 没有适配器的机兵不处理
+            if (mechLinks.TryGetValue(mech, out var links))
+            {
+                for (int j = 0; j < links.Count; j++)
+                {
+                    var radio = links[j];
+                    if (radio.parent.Spawned && radio.parent.Map == map)
+                        DataLinkOverlayRenderer.DrawMechLink(mech, radio.parent);
+                }
+            }
             Pawn overseer = mech.GetOverseer();
             if (overseer == null) continue;
             if (CommandSourceMap(overseer) != map) continue;
-            // 可达性只看目标格，因此所有对该监管者有效的 AP 覆盖范围都画出来
+            // 仅显示当前位置能够接入的子网。
             foreach (DataNet net in allNets)
-                DrawNetRings(net, overseer);
+            {
+                if (drawnNetworks.Contains(net) || !net.HasPoweredSigFor(overseer) || !net.Covers(mech.Position)) continue;
+                drawnNetworks.Add(net);
+                DrawNetRings(net);
+            }
         }
+        drawnNetworks.Clear();
     }
 
-    
     // 绘制可达地区的信号范围(AI)
-    private void DrawNetRings(DataNet net, Pawn overseer)
+    private void DrawNetRings(DataNet net)
     {
-        if (net == null || !net.HasPoweredSigFor(overseer)) return;
         foreach (CompDataTrader radio in net.Radios)
         {
             if (radio == null || radio.parent == null || !radio.parent.Spawned || radio.parent.Map != map) continue;
             if (!radio.IsPowered || radio.RadioRange <= 0) continue;
-            if (!drawnNetworkRadios.Add(radio.parent.thingIDNumber)) continue;
             GenDraw.DrawRadiusRing(radio.parent.Position, radio.RadioRange, NetworkRangeColor);
         }
     }
-
 
     // 适配器是机兵接入数据链路的硬件前提；拆除后会在下一次重建连接时自动断链。
     internal static bool HasNetworkAdapter(Pawn mech) => GetNetworkAdapter(mech) != null;
@@ -454,94 +409,26 @@ public class DataLinkNetManager : MapComponent
         return ThingOwnerUtility.SpawnedParentOrMe(source.ParentHolder)?.Map ?? source.MapHeld;
     }
 
+    // One reusable visitor per map. GenSight's callback avoids allocating
+    // an iterator on each line. Count a multi-cell wall only once.
+    private readonly HashSet<Building> walls = new();
+    private readonly System.Action<IntVec3> visitWall;
+    private IntVec3 lineStart, lineEnd;
 
-    // 寻找附近节点的things
-    private List<Thing> findNeighbourNode(Thing thing)
-    {
-        List<Thing> things = new List<Thing>();
-        // 收集节点所在矩形外圈坐标
-        var adjCells = GenAdjFast.AdjacentCellsCardinal(thing);
-        for (int i = 0; i < adjCells.Count; i++)
-        {
-            var adj = adjCells[i];
-            if (adj.InBounds(map))
-            {
-                // 取出该位置所有的thing
-                var thingsAt = map.thingGrid.ThingsListAt(adj);
-                for (int j = 0; j < thingsAt.Count; j++)
-                {
-                    var t = thingsAt[j];
-                    if (!things.Contains(t))
-                        things.Add(t);
-                }
-            }
-        }
-        // 收集节点自身所在的矩形区域
-        var rect = thing.OccupiedRect();
-        for (var z = rect.minZ; z <= rect.maxZ; z++)
-        {
-            for (var x = rect.minX; x <= rect.maxX; x++)
-            {
-                var cell = new IntVec3(x, 0, z);
-                if (cell.InBounds(map))
-                {
-                    var thingsAt = map.thingGrid.ThingsListAt(cell);
-                    for (int i = 0; i < thingsAt.Count; i++)
-                    {
-                        var t = thingsAt[i];
-                        if (!things.Contains(t)) things.Add(t);
-                    }
-                }
-            }
-        }
-        return things;
-    }
-
-    
-    // 重新组网
-    private void RebuildAllNets()
-    {
-        var allNodes = new HashSet<CompDataNode>();
-
-        foreach (DataNet net in allNets)
-        {
-            allNodes.UnionWith(net.connectors);
-            allNodes.UnionWith(net.Signal);
-            allNodes.UnionWith(net.Radios);
-        }
-        allNets.Clear();  // 清空旧网
-        foreach (CompDataNode node in allNodes) node.dataNet = null;
-        foreach (CompDataNode node in allNodes) Register(node);  // 所有节点重新注册组网
-    }
-    
-    
-    // 检查网络接入点是否可连接
-    // private bool IsLinkUsable(CompDataTrader trader)
-    // {
-    //     return trader != null && trader.parent.Spawned && trader.parent.Map == map && 
-    //            trader.IsPowered && trader.dataNet != null && trader.dataNet.HasPoweredSig;
-    // }
-    
-    
-    // 计算端点到机兵的墙壁数量
     private int CountWalls(IntVec3 from, IntVec3 to)
     {
-        int walls = 0;
-        var counted = new HashSet<Building>();
-        foreach (IntVec3 cell in GenSight.PointsOnLineOfSight(from, to))
-        {
-            if (cell == from || cell == to) continue;
-            Building edi = cell.GetEdifice(map);
-            if (edi != null && edi.def.IsWall && counted.Add(edi)) walls++;
-        }
-        return walls;
+        lineStart = from;
+        lineEnd = to;
+        GenSight.PointsOnLineOfSight(from, to, visitWall);
+        int count = walls.Count;
+        walls.Clear();
+        return count;
     }
 
-    // 端点对机兵的有效延迟：基站等不计穿墙惩罚的端点只使用自身延迟等级
-    private int EffectiveLatency(CompDataTrader radio, IntVec3 mechPosition)
+    private void VisitWall(IntVec3 cell)
     {
-        int latency = radio.LatencyLevel;
-        if (radio.WallLatencyPenalty) latency += CountWalls(radio.parent.Position, mechPosition);
-        return latency;
+        if (cell == lineStart || cell == lineEnd) return;
+        Building edifice = cell.GetEdifice(map);
+        if (edifice != null && edifice.def.IsWall) walls.Add(edifice);
     }
 }

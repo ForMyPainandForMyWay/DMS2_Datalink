@@ -1,4 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
     <DMS2_Modifications>Modify</DMS2_Modifications>
+    <DMS2_Module>Module</DMS2_Module>
+    <DMS2_InstallModule>Install</DMS2_InstallModule>
+    <DMS2_ModuleInstalled>Installed</DMS2_ModuleInstalled>
+    <DMS2_ModuleNotInstalled>Not installed</DMS2_ModuleNotInstalled>
+    <DMS2_ModulePendingInstall>Awaiting installation</DMS2_ModulePendingInstall>
+    <DMS2_ModulePendingRemoval>Awaiting removal</DMS2_ModulePendingRemoval>
+    <DMS2_ModuleRequiresCE>Requires Combat Extended</DMS2_ModuleRequiresCE>
+    <DMS2_MaintenanceTab>Maintenance</DMS2_MaintenanceTab>
+    <DMS2_MaintenanceStatusLine>{0}: {1}</DMS2_MaintenanceStatusLine>
+    <DMS2_CabinetBayName>Bay {0}</DMS2_CabinetBayName>
+    <DMS2_CabinetUnassigned>Unassigned</DMS2_CabinetUnassigned>
+    <DMS2_CabinetOccupied>Occupied</DMS2_CabinetOccupied>
+    <DMS2_CabinetEmpty>Empty</DMS2_CabinetEmpty>
+    <DMS2_CabinetOnline>Operational</DMS2_CabinetOnline>
+    <DMS2_CabinetPaused>Paused</DMS2_CabinetPaused>
+    <DMS2_CabinetHeaderStatus>{0}  •  {1}</DMS2_CabinetHeaderStatus>
+    <DMS2_CabinetEnergy>Energy</DMS2_CabinetEnergy>
+    <DMS2_CabinetService>Servicing</DMS2_CabinetService>
+    <DMS2_CabinetMechReady>Battlefield deployment ready</DMS2_CabinetMechReady>
+    <DMS2_CabinetServiceTip>A full day of servicing prepares the mech for battlefield deployment.</DMS2_CabinetServiceTip>
+    <DMS2_CabinetServicePaused>Servicing progress decays while the cabinet is offline.</DMS2_CabinetServicePaused>
+    <DMS2_CabinetAutoRepair>Auto-repair</DMS2_CabinetAutoRepair>
+    <DMS2_CabinetWaitingForMech>Waiting for a mech</DMS2_CabinetWaitingForMech>
+    <DMS2_CabinetRepairing>{0} ({1})</DMS2_CabinetRepairing>
+    <DMS2_CabinetRepairingArmor>{0}: {1}/{2}</DMS2_CabinetRepairingArmor>
+    <DMS2_CabinetNoRepairs>No repairs needed</DMS2_CabinetNoRepairs>
+    <DMS2_CabinetCommand>Docked command</DMS2_CabinetCommand>
+    <DMS2_CabinetDataLinkDisconnected>Disconnected from the data network</DMS2_CabinetDataLinkDisconnected>
+    <DMS2_CabinetNoCommander>No active commander mech</DMS2_CabinetNoCommander>
+    <DMS2_CabinetDataLinkConnected>Connected to the data network</DMS2_CabinetDataLinkConnected>
+    <DMS2_CabinetAmmoSupply>Ammo supply</DMS2_CabinetAmmoSupply>
+    <DMS2_CabinetNoAmmoTerminal>No terminal on the maintenance network</DMS2_CabinetNoAmmoTerminal>
+    <DMS2_CabinetAmmoTerminalOffline>Maintenance terminals offline</DMS2_CabinetAmmoTerminalOffline>
+    <DMS2_AmmoLoaded>Loaded</DMS2_AmmoLoaded>
+    <DMS2_AmmoLoadFailed>Missing ammo or inventory space</DMS2_AmmoLoadFailed>
+    <DMS2_AmmoLoading>Reloading</DMS2_AmmoLoading>
+    <DMS2_AmmoWaitingForCombatEnd>Waiting for combat to end</DMS2_AmmoWaitingForCombatEnd>
+    <DMS2_AmmoUnavailable>Required ammo unavailable</DMS2_AmmoUnavailable>
+    <DMS2_AmmoStandby>Standing by</DMS2_AmmoStandby>
+    <DMS2_AmmoError>Ammo interface error</DMS2_AmmoError>
+    <DMS2_CargoPlan>Ammo cargo plan</DMS2_CargoPlan>
+    <DMS2_AdjustCargoPlan>Adjust ammo cargo plan</DMS2_AdjustCargoPlan>
+    <DMS2_CargoAmmo>Ammo</DMS2_CargoAmmo>
+    <DMS2_CargoColonyStock>Colony stock</DMS2_CargoColonyStock>
+    <DMS2_CargoTerminalStock>Terminal stock</DMS2_CargoTerminalStock>
+    <DMS2_CargoTransfer>Withdraw / Deposit</DMS2_CargoTransfer>
+    <DMS2_CargoTransferTip>Enter a negative count to withdraw from the terminal or a positive count to deposit from the colony.</DMS2_CargoTransferTip>
+    <DMS2_CargoEmpty>No ammo available to transfer.</DMS2_CargoEmpty>
+    <DMS2_CabinetBindingTitle>Triple mech maintenance cabinet: bay assignments</DMS2_CabinetBindingTitle>
+    <DMS2_CabinetBindingHint>Each mech is bound to one bay. A newly assigned mech takes a free bay automatically.</DMS2_CabinetBindingHint>
+    <DMS2_CabinetBindingRow>{0}: {1}</DMS2_CabinetBindingRow>
+    <DMS2_CabinetBayUnbound>Unbound</DMS2_CabinetBayUnbound>
+    <DMS2_CabinetAssignableMechs>Assignable mechs</DMS2_CabinetAssignableMechs>
+    <DMS2_CabinetNoAssignableMechs>No mechs are available to assign.</DMS2_CabinetNoAssignableMechs>
+    <DMS2_CabinetBaysFull>All three bays are bound.</DMS2_CabinetBaysFull>
+    <DMS2_DeploymentRequiresReadyMech>Requires a standing, battle-ready mech outside the maintenance cabinet.</DMS2_DeploymentRequiresReadyMech>
 </LanguageData>

@@ -15,7 +15,7 @@ public static class DataLinkDefOf
     public static HediffDef DMS2_DataLink_WirelessLatency_RelayFacility;
     public static HediffDef DMS2_DataLink_NetworkAdapter;
     public static HediffDef DMS2_DataLink_NetworkAdapter_MLO;
-    public static JobDef DMS2_UseDataConsole;
+    public static JobDef DMS2_UseCommsConsoleDataLink;
     public static GameConditionDef DMS2_DataLink_OrbitalRelay;
     public static GameConditionDef DMS2_DataLink_OrbitalRelayFacility;
 

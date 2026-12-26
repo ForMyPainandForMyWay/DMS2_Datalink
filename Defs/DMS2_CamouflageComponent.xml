@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="DMS2_RetrofitModuleBase">
+        <defName>DMS2_CamouflageModule</defName>
+        <label>伪装组件</label>
+        <description>用 50 份木头扎制的伪装组件，可由建造员安装到任意频段的无线接入点或无线基站上。安装后，建筑切换为对应频段的灌木或针叶树伪装贴图，不再被敌对者选作袭击或破墙目标，也不会增加耗电；安装时已经锁定该建筑的敌对者会中断当前攻击。\n\n伪装不是无敌：爆炸、火焰等范围伤害仍可伤及建筑。取消勾选会卸载并返还伪装组件，恢复普通外观。</description>
+        <graphicData>
+            <texPath>Things/Item/Resource/ComponentIndustrial</texPath>
+            <graphicClass>Graphic_StackCount</graphicClass>
+            <color>(0.58,0.72,0.42)</color>
+        </graphicData>
+        <statBases><WorkToMake>1800</WorkToMake></statBases>
+        <costList><WoodLog>50</WoodLog></costList>
+    </ThingDef>
+
+    <DMS2_Datalink.BuildingModificationDef>
+        <defName>DMS2_CamouflageModification</defName>
+        <label>伪装组件</label>
+        <description>为无线接入点或无线基站加装对应频段的植被伪装贴图，不增加耗电。安装后不再被敌对者选作袭击、破坏或破墙目标，已经以该建筑为目标的敌对者会中断当前攻击。爆炸、火焰等范围伤害仍可伤及建筑。仅适用于六款无线接入点与无线基站。</description>
+        <installationItem>DMS2_CamouflageModule</installationItem>
+        <enablesCamouflage>true</enablesCamouflage>
+    </DMS2_Datalink.BuildingModificationDef>
+
+    <DMS2_Datalink.BuildingCamouflageDef>
+        <defName>DMS2_Camouflage_AP_2G</defName>
+        <building>DMS2_DataLink_AP_2G</building>
+        <texPath>Things/Building/DMSDataLink/DisguisedAP_2G</texPath>
+    </DMS2_Datalink.BuildingCamouflageDef>
+
+    <DMS2_Datalink.BuildingCamouflageDef>
+        <defName>DMS2_Camouflage_AP_5G</defName>
+        <building>DMS2_DataLink_AP_5G</building>
+        <texPath>Things/Building/DMSDataLink/DisguisedAP_5G</texPath>
+    </DMS2_Datalink.BuildingCamouflageDef>
+
+    <DMS2_Datalink.BuildingCamouflageDef>
+        <defName>DMS2_Camouflage_AP_6G</defName>
+        <building>DMS2_DataLink_AP_6G</building>
+        <texPath>Things/Building/DMSDataLink/DisguisedAP_6G</texPath>
+    </DMS2_Datalink.BuildingCamouflageDef>
+
+    <DMS2_Datalink.BuildingCamouflageDef>
+        <defName>DMS2_Camouflage_BaseStation_2G</defName>
+        <building>DMS2_DataLink_BaseStation_2G</building>
+        <texPath>Things/Building/DMSDataLink/DisguisedBaseStation_2G</texPath>
+    </DMS2_Datalink.BuildingCamouflageDef>
+
+    <DMS2_Datalink.BuildingCamouflageDef>
+        <defName>DMS2_Camouflage_BaseStation_5G</defName>
+        <building>DMS2_DataLink_BaseStation_5G</building>
+        <texPath>Things/Building/DMSDataLink/DisguisedBaseStation_5G</texPath>
+    </DMS2_Datalink.BuildingCamouflageDef>
+
+    <DMS2_Datalink.BuildingCamouflageDef>
+        <defName>DMS2_Camouflage_BaseStation_6G</defName>
+        <building>DMS2_DataLink_BaseStation_6G</building>
+        <texPath>Things/Building/DMSDataLink/DisguisedBaseStation_6G</texPath>
+    </DMS2_Datalink.BuildingCamouflageDef>
+</Defs>

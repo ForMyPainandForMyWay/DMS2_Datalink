@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-    <ThingDef ParentName="BuildingBase">
-        <defName>DMS2_MechMaintenanceCabinet</defName>
-        <label>机兵维护柜</label>
-        <description>可指定给一名机兵的驻屯设施。提供基础充电与保养；自动维护模式下的机兵会在未征召时返回自己的维护柜。\n\n保养一天后获得整装待发，可主动使用一次战场投放：一小时内移动速度提高20%，近战命中率和射击精度提高10%。未完成的保养在离柜或断电时每小时衰减10个百分点。\n\n点击部署后，机兵出柜到操作点并自动征召。\n\n安装数据链组件并接入数据网络后，柜内指挥型机兵的下属可通过现有无线接入点继续接受指挥。</description>
+    <ThingDef Name="DMS2_CabinetBase" ParentName="BuildingBase" Abstract="True">
         <thingClass>DMS2_Datalink.Building_MechMaintenanceCabinet</thingClass>
         <tickerType>Normal</tickerType>
         <graphicData>
-            <texPath>Things/Building/Production/StandardRecharger</texPath>
+            <texPath>Things/Building/DMSDataLink/MechMaintenanceCabinet_SquareFrame</texPath>
             <graphicClass>Graphic_Multi</graphicClass>
-            <drawSize>(1.3333,1.3333)</drawSize>
+            <drawSize>(2,2)</drawSize>
+            <drawOffset>(0,0,0.4)</drawOffset>
         </graphicData>
+        <uiIconPath>Things/Building/DMSDataLink/MechMaintenanceCabinet_SquareFrame_north</uiIconPath>
         <size>(1,1)</size>
         <altitudeLayer>Building</altitudeLayer>
         <drawerType>MapMeshAndRealTime</drawerType>
@@ -37,7 +36,10 @@
         <researchPrerequisites><li>BasicMechtech</li></researchPrerequisites>
         <constructionSkillPrerequisite>5</constructionSkillPrerequisite>
         <building><destroySound>BuildingDestroyed_Metal_Big</destroySound></building>
-        <inspectorTabs><li>DMS2_Datalink.ITab_BuildingModifications</li></inspectorTabs>
+        <inspectorTabs>
+            <li>DMS2_Datalink.ITab_MechMaintenance</li>
+            <li>DMS2_Datalink.ITab_BuildingModifications</li>
+        </inspectorTabs>
         <comps>
             <li Class="DMS2_Datalink.CompProperties_BuildingModifications" />
             <li Class="DMS2_Datalink.CompProperties_MaintenanceCabinetDataLink">
@@ -61,17 +63,119 @@
         <modExtensions>
             <li Class="DMS2_Datalink.MaintenanceCabinetExtension">
                 <chargePerDay>50</chargePerDay>
-                <occupiedPowerConsumption>500</occupiedPowerConsumption>
+                <occupiedPowerConsumption>100</occupiedPowerConsumption>
             </li>
         </modExtensions>
         <placeWorkers><li>PlaceWorker_PreventInteractionSpotOverlap</li></placeWorkers>
     </ThingDef>
 
+
+    <ThingDef ParentName="DMS2_CabinetBase">
+        <defName>DMS2_MechMaintenanceCabinet</defName>
+        <label>机兵维护柜</label>
+        <description>仅限轻型或中型机兵使用。可指定给一名机兵的驻屯设施。提供基础充电与保养；自动维护模式下的机兵会在未征召时返回自己的维护柜。未绑定时会自动认领附近可达、通电且尺寸合适的空柜。\n\n保养一天后获得整装待发，可主动使用一次战场投放：一小时内移动速度提高20%，近战命中率和射击精度提高10%。未完成的保养在离柜或断电时每小时衰减10个百分点。\n\n机械师可右键维护柜，在柜旁维修柜内机兵。\n\n点击部署后，机兵出柜到操作点并自动征召。\n\n安装数据链组件并接入数据网络后，柜内指挥型机兵的下属可通过现有无线接入点继续接受指挥。\n\n充电时会按机兵的原版垃圾产出属性产生有毒垃圾包并放在柜旁；安装环保组件可避免。</description>
+    </ThingDef>
+
+    <ThingDef ParentName="DMS2_CabinetBase">
+        <defName>DMS2_MechMaintenanceCabinetMedium</defName>
+        <label>中型机兵维护柜</label>
+        <description>仅限重型机兵使用。可指定给一名机兵的驻屯设施。提供基础充电与保养；自动维护模式下的机兵会在未征召时返回自己的维护柜。未绑定时会自动认领附近可达、通电且尺寸合适的空柜。\n\n保养一天后获得整装待发，可主动使用一次战场投放：一小时内移动速度提高20%，近战命中率和射击精度提高10%。未完成的保养在离柜或断电时每小时衰减10个百分点。\n\n机械师可右键维护柜，在柜旁维修柜内机兵。\n\n点击部署后，机兵出柜到操作点并自动征召。\n\n安装数据链组件并接入数据网络后，柜内指挥型机兵的下属可通过现有无线接入点继续接受指挥。\n\n充电时会按机兵的原版垃圾产出属性产生有毒垃圾包并放在柜旁；安装环保组件可避免。</description>
+        <size>(2,2)</size>
+        <graphicData>
+            <texPath>Things/Building/DMSDataLink/MechMaintenanceCabinet_MediumFrame</texPath>
+            <drawSize>(4,4)</drawSize>
+            <drawOffset>(0,0,0.8)</drawOffset>
+        </graphicData>
+        <uiIconPath>Things/Building/DMSDataLink/MechMaintenanceCabinet_MediumFrame_north</uiIconPath>
+        <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+        <costList>
+            <Steel>360</Steel>
+            <ComponentIndustrial>12</ComponentIndustrial>
+        </costList>
+        <statBases>
+            <MaxHitPoints>600</MaxHitPoints>
+            <WorkToBuild>8000</WorkToBuild>
+            <Mass>80</Mass>
+        </statBases>
+    </ThingDef>
+
+    <ThingDef ParentName="DMS2_CabinetBase">
+        <defName>DMS2_MechMaintenanceCabinetLarge</defName>
+        <label>大型机兵维护柜</label>
+        <description>仅限超重型机兵使用。可指定给一名机兵的驻屯设施。提供基础充电与保养；自动维护模式下的机兵会在未征召时返回自己的维护柜。未绑定时会自动认领附近可达、通电且尺寸合适的空柜。\n\n保养一天后获得整装待发，可主动使用一次战场投放：一小时内移动速度提高20%，近战命中率和射击精度提高10%。未完成的保养在离柜或断电时每小时衰减10个百分点。\n\n机械师可右键维护柜，在柜旁维修柜内机兵。\n\n点击部署后，机兵出柜到操作点并自动征召。\n\n安装数据链组件并接入数据网络后，柜内指挥型机兵的下属可通过现有无线接入点继续接受指挥。\n\n充电时会按机兵的原版垃圾产出属性产生有毒垃圾包并放在柜旁；安装环保组件可避免。</description>
+        <size>(3,3)</size>
+        <graphicData>
+            <texPath>Things/Building/DMSDataLink/MechMaintenanceCabinet_LargeFrame</texPath>
+            <drawSize>(6,6)</drawSize>
+            <drawOffset>(0,0,1.2)</drawOffset>
+        </graphicData>
+        <uiIconPath>Things/Building/DMSDataLink/MechMaintenanceCabinet_LargeFrame_north</uiIconPath>
+        <interactionCellOffset>(0,0,-2)</interactionCellOffset>
+        <costList>
+            <Steel>540</Steel>
+            <ComponentIndustrial>18</ComponentIndustrial>
+        </costList>
+        <statBases>
+            <MaxHitPoints>900</MaxHitPoints>
+            <WorkToBuild>12000</WorkToBuild>
+            <Mass>120</Mass>
+        </statBases>
+    </ThingDef>
+
+    <ThingDef ParentName="DMS2_CabinetBase">
+        <defName>DMS2_MechMaintenanceCabinetRow</defName>
+        <label>三联机兵维护柜</label>
+        <description>共用顶棚和底座的三机位维护柜，可同时容纳三台轻型或中型机兵。整柜共用电源和改装件，各机位可分别指派、充电、保养和部署。自动维护模式下，机兵会返回自己的机位。请在柜前留出三个操作点。\n\n充电时各机位会按驻屯机兵的原版垃圾产出属性产生有毒垃圾包并放在柜旁；整柜安装一个环保组件即可避免新增污染。</description>
+        <thingClass>DMS2_Datalink.Building_MaintenanceCabinetRow</thingClass>
+        <graphicData>
+            <texPath>Things/Building/DMSDataLink/MechMaintenanceCabinet_Row</texPath>
+            <drawRotated>false</drawRotated>
+            <drawSize>(4,4)</drawSize>
+        </graphicData>
+        <uiIconPath>UI/Icons/DMSDataLink/MechMaintenanceCabinetRow</uiIconPath>
+        <size>(1,3)</size>
+        <defaultPlacingRot>West</defaultPlacingRot>
+        <hasInteractionCell>false</hasInteractionCell>
+        <interactionCellOffset>(-1,0,0)</interactionCellOffset>
+        <multipleInteractionCellOffsets>
+            <li>(-1,0,0)</li>
+            <li>(-1,0,1)</li>
+            <li>(-1,0,-1)</li>
+        </multipleInteractionCellOffsets>
+        <statBases>
+            <MaxHitPoints>900</MaxHitPoints>
+            <WorkToBuild>12000</WorkToBuild>
+            <Mass>120</Mass>
+        </statBases>
+        <costList>
+            <Steel>540</Steel>
+            <ComponentIndustrial>18</ComponentIndustrial>
+        </costList>
+        <comps Inherit="False">
+            <li Class="DMS2_Datalink.CompProperties_BuildingModifications" />
+            <li Class="DMS2_Datalink.CompProperties_MaintenanceCabinetDataLink" />
+            <li Class="CompProperties_AssignableToPawn">
+                <compClass>DMS2_Datalink.CompAssignableToPawn_MechCabinet</compClass>
+                <maxAssignedPawnsCount>3</maxAssignedPawnsCount>
+                <drawAssignmentOverlay>true</drawAssignmentOverlay>
+                <drawUnownedAssignmentOverlay>true</drawUnownedAssignmentOverlay>
+            </li>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+                <basePowerConsumption>150</basePowerConsumption>
+                <shortCircuitInRain>false</shortCircuitInRain>
+            </li>
+            <li Class="CompProperties_Flickable" />
+            <li Class="CompProperties_Breakdownable" />
+        </comps>
+        <placeWorkers Inherit="False"><li>DMS2_Datalink.PlaceWorker_MaintenanceCabinetRow</li></placeWorkers>
+    </ThingDef>
+
     <MechWorkModeDef>
         <defName>DMS2_AutoMaintenance</defName>
         <label>自动维护</label>
-        <description>未被征召时返回指定维护柜，充电、保养并驻屯待命。使用维护柜的部署按钮可在操作点部署并自动征召。</description>
-        <iconPath>UI/Icons/WorkMode/Recharge</iconPath>
+        <description>未绑定的机兵会自动认领尺寸合适的通电空柜。机兵未征召时自动返回归属维护柜，充电、保养并驻屯。保养完成后，机兵出柜即可使用一次战场投放。</description>
+        <iconPath>UI/Icons/DMSDataLink/MaintenanceWorkMode</iconPath>
         <uiOrder>500</uiOrder>
     </MechWorkModeDef>
 
@@ -81,6 +185,13 @@
         <reportString>正在返回机兵维护柜。</reportString>
         <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
         <suspendable>false</suspendable>
+    </JobDef>
+
+    <JobDef>
+        <defName>DMS2_RepairCabinetMech</defName>
+        <driverClass>DMS2_Datalink.JobDriver_RepairCabinetMech</driverClass>
+        <reportString>正在维修柜内机兵TargetB。</reportString>
+        <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
     </JobDef>
 
     <HediffDef>
@@ -119,6 +230,7 @@
         <comps>
             <li Class="HediffCompProperties_Disappears">
                 <disappearsAfterTicks>2500</disappearsAfterTicks>
+                <showRemainingTime>true</showRemainingTime>
             </li>
         </comps>
         <stages>
@@ -135,8 +247,8 @@
     <AbilityDef>
         <defName>DMS2_BattlefieldDeployment</defName>
         <label>战场投放</label>
-        <description>消耗整装待发状态，一小时内移动速度提高20%，近战命中率和射击精度提高10%。需要再次完成保养才能重新获得此技能。</description>
-        <iconPath>UI/Commands/Draft</iconPath>
+        <description>机兵出柜后可主动激活。消耗整装待发状态，使自身移动速度提高20%，近战命中率和射击精度提高10%，持续一个游戏小时。再次完成保养后可重新获得此技能。</description>
+        <iconPath>UI/Icons/DMSDataLink/BattlefieldDeploymentAbility</iconPath>
         <targetRequired>false</targetRequired>
         <hostile>false</hostile>
         <aiCanUse>false</aiCanUse>

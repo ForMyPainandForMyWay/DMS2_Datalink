@@ -63,26 +63,39 @@ public sealed class Dialog_MaintenanceCargo : Window
     public override void DoWindowContents(Rect rect)
     {
         Text.Font = GameFont.Medium;
-        Widgets.Label(new Rect(0, 0, rect.width, 32), "弹药货运计划");
-        Text.Font = GameFont.Small;
+        Widgets.Label(new Rect(0, 0, rect.width, 32),
+            (adjusting ? "DMS2_AdjustCargoPlan" : "DMS2_CargoPlan").Translate());
         float width = rect.width - 18;
         float middle = width - 390;
-        Widgets.Label(new Rect(32, 44, middle - 32, 26), "弹药");
-        Widgets.Label(new Rect(middle, 44, 72, 26), "殖民地");
-        Widgets.Label(new Rect(middle + 137, 44, 153, 26), "取出 / 存入");
-        Widgets.Label(new Rect(width - 72, 44, 72, 26), "维护终端");
+        Text.Font = GameFont.Tiny;
+        using (new TextBlock(ColoredText.SubtleGrayColor))
+        {
+            Widgets.Label(new Rect(32, 46, middle - 32, 22), "DMS2_CargoAmmo".Translate());
+            Widgets.Label(new Rect(middle, 46, 72, 22), "DMS2_CargoColonyStock".Translate());
+            Rect transferHeader = new(middle + 96, 46, 210, 22);
+            using (new TextBlock(TextAnchor.MiddleCenter))
+                Widgets.Label(transferHeader, "DMS2_CargoTransfer".Translate());
+            TooltipHandler.TipRegion(transferHeader, "DMS2_CargoTransferTip".Translate());
+            Widgets.Label(new Rect(width - 72, 46, 72, 22), "DMS2_CargoTerminalStock".Translate());
+        }
+        Widgets.DrawLineHorizontal(0, 69, width);
+        Text.Font = GameFont.Small;
         Rect outer = new(0, 72, rect.width, rect.height - 124);
         Rect view = new(0, 0, width, Mathf.Max(outer.height, rows.Count * 32f));
         Widgets.BeginScrollView(outer, ref scroll, view);
-        if (rows.Count == 0) Widgets.Label(new Rect(0, 0, width, 32), "暂无可存取的弹药");
+        if (rows.Count == 0) Widgets.Label(new Rect(0, 6, width, 32), "DMS2_CargoEmpty".Translate());
         for (int i = 0; i < rows.Count; i++)
             if ((i + 1) * 32f >= scroll.y && i * 32f <= scroll.y + outer.height)
                 DrawRow(rows[i], i, width, middle);
         Widgets.EndScrollView();
 
-        if (Widgets.ButtonText(new Rect(rect.width - 222, rect.height - 38, 104, 34), "取消"))
+        Widgets.DrawLineHorizontal(0, rect.height - 48, rect.width);
+        if (Widgets.ButtonText(new Rect(0, rect.height - 38, 120, 34), "CancelButton".Translate()))
+        {
             Close();
-        if (Widgets.ButtonText(new Rect(rect.width - 108, rect.height - 38, 108, 34), "确定"))
+            return;
+        }
+        if (Widgets.ButtonText(new Rect(rect.width - 120, rect.height - 38, 120, 34), "AcceptButton".Translate()))
         {
             AcceptanceReport report = adjusting ? terminal.AdjustCargoPlan(EditedPlan()) : terminal.ConfirmDraft();
             if (report.Accepted) Close();

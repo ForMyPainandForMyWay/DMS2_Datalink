@@ -12,7 +12,8 @@ public sealed class AmmoSupplySession : IExposable
     private int lastEnemyTick;
     private bool ownsTurretReload;
     private Effecter reloadEffecter;
-    public string status;
+    private string statusKey;
+    internal string Status => statusKey?.Translate().ToString();
 
     public void Cancel(Thing building)
     {
@@ -20,7 +21,7 @@ public sealed class AmmoSupplySession : IExposable
         ownsTurretReload = false;
         reloadingWeapon = null;
         finishTick = 0;
-        status = null;
+        statusKey = null;
         ClearReloadEffect();
     }
 
@@ -43,16 +44,15 @@ public sealed class AmmoSupplySession : IExposable
         bar.mote.alwaysShow = false;
     }
 
-    public void Tick(CompBuildingModifications consumer, int now)
+    public void Tick(CompBuildingModifications consumer, int now, Pawn pawn = null)
     {
         Thing building = consumer.parent;
-        if (!CeAmmoAdapter.Available) { status = "自动供弹：需要 Combat Extended"; return; }
-        Pawn pawn = (building as Building_MechMaintenanceCabinet)?.Occupant;
+        if (!CeAmmoAdapter.Available) { statusKey = "DMS2_ModuleRequiresCE"; return; }
         if (building is Building_MechMaintenanceCabinet && pawn == null)
-        { Cancel(building); status = "自动供弹：等待机兵入柜"; return; }
+        { Cancel(building); statusKey = "DMS2_CabinetWaitingForMech"; return; }
         try
         {
-            if (reloadingWeapon == null) { status = null; ClearReloadEffect(); }
+            if (reloadingWeapon == null) { statusKey = null; ClearReloadEffect(); }
             if (pawn != null) CeAmmoAdapter.RecoverWeapon(pawn);
             Thing[] weapons = pawn != null ? CeAmmoAdapter.Weapons(pawn).ToArray() : new[] { CeAmmoAdapter.TurretGun(building) };
             if (building is Building_Turret turret)
@@ -69,11 +69,11 @@ public sealed class AmmoSupplySession : IExposable
                     ThingComp ammo = CeAmmoAdapter.Ammo(reloadingWeapon);
                     bool loaded = ammo != null && CeAmmoAdapter.Load(pawn, ammo, consumer.net);
                     Cancel(building);
-                    status = loaded ? "自动供弹：已装填" : "自动供弹：缺少指定弹种或背包空间";
+                    statusKey = loaded ? "DMS2_AmmoLoaded" : "DMS2_AmmoLoadFailed";
                 }
                 else
                 {
-                    status = "自动供弹：装填中";
+                    statusKey = "DMS2_AmmoLoading";
                     UpdateReloadProgress(building, now);
                 }
             }
@@ -88,23 +88,23 @@ public sealed class AmmoSupplySession : IExposable
                 if (pawn == null && (CeAmmoAdapter.Bool(building, "isReloading") ||
                     building.Map.reservationManager.IsReserved(building) || building is Building_Turret { AttackVerb.Bursting: true })) continue;
                 if (pawn == null && CeAmmoAdapter.Loaded(ammo) > 0 && now - lastEnemyTick < CeAmmoAdapter.PeaceTicks(ammo))
-                { status = "自动供弹：等待脱离战斗"; continue; }
+                { statusKey = "DMS2_AmmoWaitingForCombatEnd"; continue; }
                 if (!CeAmmoAdapter.CanSupply(pawn, ammo, consumer.net))
-                { status = "自动供弹：缺少指定弹种"; continue; }
+                { statusKey = "DMS2_AmmoUnavailable"; continue; }
                 reloadingWeapon = weapon;
                 finishTick = now + CeAmmoAdapter.ReloadTicks(ammo);
                 ownsTurretReload = building is Building_Turret;
                 if (ownsTurretReload) CeAmmoAdapter.SetReloading(building, true);
-                status = "自动供弹：装填中";
+                statusKey = "DMS2_AmmoLoading";
                 UpdateReloadProgress(building, now);
                 return;
             }
-            status ??= "自动供弹：待命";
+            statusKey ??= "DMS2_AmmoStandby";
         }
         catch (Exception error)
         {
             Cancel(building);
-            status = "自动供弹：弹药接口异常";
+            statusKey = "DMS2_AmmoError";
             Log.ErrorOnce("[DMS2] 自动供弹失败：" + error, building.thingIDNumber ^ 0xADF1);
         }
     }

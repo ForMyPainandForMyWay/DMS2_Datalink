@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Fortified;
 using RimWorld;
 using Verse;
@@ -72,7 +73,7 @@ public class CompDataNode : ThingComp
     {
         if (manager == null) return;
         bool shouldRegister = NetworkEligible;
-        if (shouldRegister == (dataNet != null)) return;
+        if (shouldRegister == manager.IsRegistered(this)) return;
         if (shouldRegister) manager.Register(this);
         else manager.Unregister(this);
     }
@@ -125,6 +126,9 @@ public class CompDataTrader : CompDataNode
     public bool WallLatencyPenalty => ((CompProperties_CompDataTrader)props).WallLatencyPenalty;
     public int ActiveLinkCount = 0;
 
+    internal bool Covers(IntVec3 cell) =>
+        parent.Spawned && RadioRange > 0 && parent.Position.InHorDistOf(cell, RadioRange) && IsPowered;
+
     // 信号源和无线接入点是两类节点；维护柜只作为有线指挥信号源。
     public virtual bool IsSignalSource => Kind == DataLinkNodeKind.Console;
 
@@ -138,6 +142,34 @@ public class CompDataTrader : CompDataNode
         return overseerThing != null && parent == overseerThing;
     }
 
+    // 原版通讯台挂载本组件后，机械师可以通过右键菜单接入数据链网络。
+    // 原版通讯台在常规通讯不可用时只会返回一条禁用提示，因此由 Harmony
+    // 补丁在完整枚举原版选项后再追加本项，避免数据链接入随通讯失败一起消失。
+    internal IEnumerable<FloatMenuOption> GetCommsConsoleFloatMenuOptions(Pawn selPawn)
+    {
+        if (Kind != DataLinkNodeKind.Console || parent is not Building_CommsConsole) yield break;
+        if (selPawn == null || !MechanitorUtility.IsMechanitor(selPawn)) yield break;
+
+        CompPowerTrader power = parent.GetComp<CompPowerTrader>();
+        if (power == null || !power.PowerOn)
+        {
+            yield return new FloatMenuOption("通讯台未通电", null);
+            yield break;
+        }
+        if (!selPawn.CanReach(parent, PathEndMode.InteractionCell, Danger.Deadly))
+        {
+            yield return new FloatMenuOption("无法到达通讯台", null);
+            yield break;
+        }
+
+        Thing target = parent;
+        yield return new FloatMenuOption("接入数据链网络", () =>
+        {
+            Job job = JobMaker.MakeJob(DataLinkDefOf.DMS2_UseCommsConsoleDataLink, target);
+            selPawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+        });
+    }
+
     public override string CompInspectStringExtra()
     {
         if (manager == null) return null;
@@ -147,7 +179,9 @@ public class CompDataTrader : CompDataNode
         if (Kind != DataLinkNodeKind.Console)
         {
             re += $"\n已连接机兵：{ActiveLinkCount}";
-            re += $"\n额外耗电：{ActiveLinkCount * ExtraPowerPerLink:0.#} W";
+            float extraDraw = ActiveLinkCount * ExtraPowerPerLink;
+            if (parent.TryGetComp<CompBuildingModifications>()?.HasPowerSaving == true) extraDraw *= 0.5f;
+            re += $"\n额外耗电：{extraDraw:0.#} W";
         }
         return re;
     }
@@ -187,8 +221,7 @@ public class CompDataTrader : CompDataNode
     // 检查监管者是否在这台设备接入网络
     public bool IsWorkedBy(Pawn pawn)
     {
-        Job job = pawn.CurJob;
-        return job != null && job.def == DataLinkDefOf.DMS2_UseDataConsole &&
-               job.targetA.Thing == parent;
+        return pawn?.jobs?.curDriver is JobDriver_UseCommsConsoleDataLink driver &&
+               driver.IsOperating(parent);
     }
 }

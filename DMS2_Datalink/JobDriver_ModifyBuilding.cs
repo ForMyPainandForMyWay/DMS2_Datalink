@@ -13,11 +13,33 @@ public sealed class WorkGiver_ModifyBuilding : WorkGiver_Scanner
     public override bool HasJobOnThing(Pawn pawn, Thing thing, bool forced = false)
     {
         CompBuildingModifications comp = thing.TryGetComp<CompBuildingModifications>();
-        BuildingModificationDef modification = comp?.Pending;
-        if (modification == null || thing.Faction != pawn.Faction || thing.IsForbidden(pawn) || thing.IsBurning() ||
-            (pawn.skills?.GetSkill(SkillDefOf.Construction).Level ?? pawn.RaceProps.mechFixedSkillLevel) < modification.constructionSkill ||
+        if (comp == null || thing.Faction != pawn.Faction || thing.IsForbidden(pawn) || thing.IsBurning() ||
             !pawn.CanReserveAndReach(thing, PathEndMode.Touch, Danger.Some)) return false;
-        return !comp.Desired(modification) || FindItem(pawn, modification) != null;
+        return TryFindPending(pawn, comp, out _, out _);
+    }
+
+    internal static bool TryFindPending(Pawn pawn, CompBuildingModifications comp,
+        out BuildingModificationDef modification, out Thing item)
+    {
+        modification = null;
+        item = null;
+        foreach (BuildingModificationDef def in comp.Available)
+        {
+            if (comp.Installed(def) == comp.Desired(def) ||
+                (pawn.skills?.GetSkill(SkillDefOf.Construction).Level ?? pawn.RaceProps.mechFixedSkillLevel) < def.constructionSkill)
+                continue;
+            if (!comp.Desired(def))
+            {
+                modification = def;
+                return true;
+            }
+            Thing found = FindItem(pawn, def);
+            if (found == null) continue;
+            modification = def;
+            item = found;
+            return true;
+        }
+        return false;
     }
 
     internal static Thing FindItem(Pawn pawn, BuildingModificationDef modification) =>
@@ -28,10 +50,9 @@ public sealed class WorkGiver_ModifyBuilding : WorkGiver_Scanner
     public override Job JobOnThing(Pawn pawn, Thing thing, bool forced = false)
     {
         CompBuildingModifications comp = thing.TryGetComp<CompBuildingModifications>();
-        BuildingModificationDef modification = comp?.Pending;
-        if (modification == null) return null;
-        Thing item = comp.Desired(modification) ? FindItem(pawn, modification) : null;
-        if (comp.Desired(modification) && item == null) return null;
+        if (comp == null || thing.Faction != pawn.Faction || thing.IsForbidden(pawn) || thing.IsBurning() ||
+            !pawn.CanReserveAndReach(thing, PathEndMode.Touch, Danger.Some) ||
+            !TryFindPending(pawn, comp, out _, out Thing item)) return null;
         Job job = JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed("DMS2_ModifyBuilding"), thing, item);
         job.count = 1;
         return job;
@@ -47,9 +68,11 @@ public sealed class JobDriver_ModifyBuilding : JobDriver
 
     public override bool TryMakePreToilReservations(bool errorOnFailed)
     {
-        modification = Comp?.Pending;
+        CompBuildingModifications comp = Comp;
+        if (comp == null) return false;
+        installing = job.targetB.Thing != null;
+        modification = installing ? comp.PendingInstallFor(job.targetB.Thing) : comp.PendingUninstall();
         if (modification == null) return false;
-        installing = Comp.Desired(modification);
         return pawn.Reserve(job.targetA, job, 1, -1, null, errorOnFailed) &&
             (!installing || pawn.Reserve(job.targetB, job, 1, 1, null, errorOnFailed));
     }

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="DMS2_RetrofitModuleBase">
+        <defName>DMS2_EcoModule</defName>
+        <label>环保组件</label>
+        <description>由建造员安装到机兵维护柜或机械体充电台上。安装后，充电时不再产生新的有毒垃圾包，并额外耗电 100 W。已经产生或储存在设备中的有毒垃圾不会消失。\n\n在检查面板上方的改装标签中勾选安装，取消勾选则卸载并返还环保组件。</description>
+        <graphicData>
+            <texPath>Things/Item/DMSDataLink/EcoModule</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
+        </graphicData>
+        <statBases><WorkToMake>4500</WorkToMake></statBases>
+        <costList><Steel>20</Steel><ComponentIndustrial>1</ComponentIndustrial><NanostructuringChip>1</NanostructuringChip></costList>
+    </ThingDef>
+
+    <ThingDef ParentName="DMS2_RetrofitModuleBase">
+        <defName>DMS2_PowerSavingModule</defName>
+        <label>节能组件</label>
+        <description>由建造员安装到任意用电器上。安装后，该建筑的总耗电降低 50%，包含其他改装件附加的耗电；与太阳能组件同时安装时，先减半耗电，再结算太阳能供电。\n\n在检查面板上方的改装标签中勾选安装，取消勾选则卸载并返还节能组件。</description>
+        <graphicData>
+            <texPath>Things/Item/DMSDataLink/PowerSavingModule</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
+        </graphicData>
+        <statBases><WorkToMake>4500</WorkToMake></statBases>
+        <costList><Steel>20</Steel><ComponentIndustrial>1</ComponentIndustrial><ComponentSpacer>1</ComponentSpacer></costList>
+    </ThingDef>
+
+    <ThingDef ParentName="DMS2_RetrofitModuleBase">
+        <defName>DMS2_SolarModule</defName>
+        <label>太阳能组件</label>
+        <description>由建造员安装到任意用电器上。安装后，每格占地最多提供 110 W 太阳能电力；出力随日照和未受屋顶遮蔽的占地比例折算，与建筑大小有关。优先抵扣自身耗电，余电送入所属电网；夜间或被屋顶完全遮蔽时不出力。\n\n在检查面板上方的改装标签中勾选安装，取消勾选则卸载并返还太阳能组件。</description>
+        <graphicData>
+            <texPath>Things/Item/DMSDataLink/SolarModule</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
+        </graphicData>
+        <statBases><WorkToMake>4500</WorkToMake></statBases>
+        <costList><Steel>20</Steel><ComponentIndustrial>2</ComponentIndustrial></costList>
+    </ThingDef>
+
+    <DMS2_Datalink.BuildingModificationDef>
+        <defName>DMS2_EcoModification</defName>
+        <label>环保组件</label>
+        <description>抑制机兵充电时产生新的有毒垃圾包，并额外耗电 100 W。不会清除已经存在或储存的有毒垃圾。可安装到机兵维护柜或机械体充电台。</description>
+        <installationItem>DMS2_EcoModule</installationItem>
+        <onMaintenanceCabinets>true</onMaintenanceCabinets>
+        <onMechChargers>true</onMechChargers>
+        <enablesEco>true</enablesEco>
+        <extraPowerConsumption>100</extraPowerConsumption>
+    </DMS2_Datalink.BuildingModificationDef>
+
+    <DMS2_Datalink.BuildingModificationDef>
+        <defName>DMS2_PowerSavingModification</defName>
+        <label>节能组件</label>
+        <description>将该建筑的总耗电降低 50%，包含其他改装件附加的耗电；与太阳能组件同时安装时，先减半耗电，再结算太阳能供电。</description>
+        <installationItem>DMS2_PowerSavingModule</installationItem>
+        <onPowerConsumers>true</onPowerConsumers>
+        <enablesPowerSaving>true</enablesPowerSaving>
+    </DMS2_Datalink.BuildingModificationDef>
+
+    <DMS2_Datalink.BuildingModificationDef>
+        <defName>DMS2_SolarModification</defName>
+        <label>太阳能组件</label>
+        <description>按建筑占地提供太阳能：每格在太阳最亮且完全露天时最多 110 W，随日照和未遮蔽的占地比例折算；先抵扣自身耗电，余电送入电网。</description>
+        <installationItem>DMS2_SolarModule</installationItem>
+        <onPowerConsumers>true</onPowerConsumers>
+        <enablesSolar>true</enablesSolar>
+        <solarWattsPerCell>110</solarWattsPerCell>
+    </DMS2_Datalink.BuildingModificationDef>
+</Defs>

@@ -37,16 +37,15 @@ public sealed class CompMaintenanceCabinetDataLink : CompDataTrader
     {
         Building_MechMaintenanceCabinet cabinet = Cabinet;
         if (cabinet == null || dataNet == null || !cabinet.Operational) return false;
-        Pawn commander = cabinet.Occupant;
-        if (!IsActiveCommander(commander)) return false;
         // Fortified 指挥机兵的下属把 dummy pawn 当作监管者，需要解析到
         // 实际驻屯的指挥机兵再比较。普通监管者则直接比较自身。
-        return DataLinkNetManager.CommandSourceThing(overseer) == commander;
+        return DataLinkNetManager.CommandSourceThing(overseer) is Pawn commander &&
+            cabinet.Holds(commander) && IsActiveCommander(commander);
     }
 
     internal static bool IsDockedCommandActive(Pawn commander) =>
         commander != null && commander.ParentHolder is Building_MechMaintenanceCabinet cabinet &&
-        cabinet.Occupant == commander &&
+        cabinet.Holds(commander) &&
         cabinet.TryGetComp<CompMaintenanceCabinetDataLink>() is CompMaintenanceCabinetDataLink link &&
         link.ProvidesSignalFor(commander);
 
@@ -67,7 +66,8 @@ public sealed class CompMaintenanceCabinetDataLink : CompDataTrader
             !IsDockedCommandActive(commander)) return false;
 
         float radius = commander.GetComp<CompOverseer>().CurrentCommandRange;
-        return radius > 0f && cabinet.Position.InHorDistOf(cell, radius);
+        int index = cabinet.BayOf(commander);
+        return radius > 0f && index >= 0 && (cabinet.Position + cabinet.BayOffset(index)).InHorDistOf(cell, radius);
     }
 
     internal static bool IsActiveCommander(Pawn pawn)
@@ -84,7 +84,12 @@ public sealed class CompMaintenanceCabinetDataLink : CompDataTrader
         Building_MechMaintenanceCabinet cabinet = Cabinet;
         if (cabinet?.Spawned != true || cabinet.Map != Find.CurrentMap) return;
 
-        Pawn commander = cabinet.Occupant;
+        for (int i = 0; i < cabinet.Capacity; i++)
+            if (cabinet.OccupantAt(i) is Pawn commander) DrawCommandRange(cabinet, commander, i);
+    }
+
+    private void DrawCommandRange(Building_MechMaintenanceCabinet cabinet, Pawn commander, int index)
+    {
         CompOverseer overseer = commander?.TryGetComp<CompOverseer>();
         if (overseer == null || (!Find.Selector.IsSelected(commander) &&
             overseer.dummyPawn?.mechanitor?.AnySelectedDraftedMechs != true)) return;
@@ -95,15 +100,23 @@ public sealed class CompMaintenanceCabinetDataLink : CompDataTrader
         float radius = overseer.CurrentCommandRange;
         Map map = cabinet.Map;
         if (radius > 0f && radius < GenRadial.MaxRadialPatternRadius)
-            GenDraw.DrawRadiusRing(cabinet.Position, radius, Color.white, cell => cell.InBounds(map));
+            GenDraw.DrawRadiusRing(cabinet.Position + cabinet.BayOffset(index), radius, Color.white, cell => cell.InBounds(map));
     }
 
     public override string CompInspectStringExtra()
     {
-        if (manager == null || Modifications?.HasDataLink != true) return null;
-        if (dataNet == null) return "驻屯指挥：未接入数据链网络";
-        if (!IsPowered) return "驻屯指挥：已接入数据链网络（未通电）";
-        if (!IsActiveCommander(Cabinet?.Occupant)) return "驻屯指挥：已接入数据链网络（无可用指挥机兵）";
-        return "驻屯指挥：已接入数据链网络";
+        // The cabinet's command link is intentionally silent in the inspect
+        // pane. Suppress CompDataTrader's generic node status as well.
+        return null;
+    }
+
+    internal string CommandStatus(int index = -1)
+    {
+        if (dataNet == null) return "DMS2_CabinetDataLinkDisconnected".Translate();
+        if (!IsPowered) return "DMS2_CabinetPaused".Translate();
+        for (int i = 0; i < Cabinet.Capacity; i++)
+            if ((index < 0 || index == i) && IsActiveCommander(Cabinet.OccupantAt(i)))
+                return "DMS2_CabinetDataLinkConnected".Translate();
+        return "DMS2_CabinetNoCommander".Translate();
     }
 }

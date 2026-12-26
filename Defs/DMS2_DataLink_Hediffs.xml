@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
     <HediffDef Name="DMS2_DataLink_LocalWirelessLatencyBase" Abstract="True">
+        <hediffClass>HediffWithComps</hediffClass>
+        <comps>
+            <li Class="HediffCompProperties_Disappears">
+                <disappearsAfterTicks>60~60</disappearsAfterTicks>
+            </li>
+        </comps>
         <description>该机兵正通过无线接入点接入数据链路网络，存在无线传输延迟。</description>
         <defaultLabelColor>(0.4, 0.85, 1)</defaultLabelColor>
         <initialSeverity>1</initialSeverity>

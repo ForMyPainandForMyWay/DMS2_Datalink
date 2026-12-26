@@ -9,7 +9,7 @@ public static class Patch_MaintenanceChargingState
 {
     public static void Postfix(Pawn p, ref bool __result)
     {
-        if (p?.ParentHolder is Building_MechMaintenanceCabinet { Operational: true } cabinet && cabinet.Occupant == p)
+        if (p?.ParentHolder is Building_MechMaintenanceCabinet { Operational: true } cabinet && cabinet.Holds(p))
             __result = true;
     }
 }

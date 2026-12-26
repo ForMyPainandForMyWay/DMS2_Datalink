@@ -13,6 +13,8 @@
         <li>
             <packageId>brrainz.harmony</packageId>
             <displayName>Harmony</displayName>
+            <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077</steamWorkshopUrl>
+            <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
         </li>
         <li>
             <packageId>ludeon.rimworld.biotech</packageId>
@@ -21,10 +23,13 @@
         <li>
             <packageId>AOBA.Framework</packageId>
             <displayName>Fortified Features Framework</displayName>
+            <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3498575851</steamWorkshopUrl>
+            <downloadUrl>https://github.com/AobaKuma/Fortified-Framework</downloadUrl>
         </li>
         <li>
             <packageId>Aoba.DeadManSwitch.Core</packageId>
             <displayName>The Dead Man's Switch</displayName>
+            <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478</steamWorkshopUrl>
         </li>
     </modDependencies>
 

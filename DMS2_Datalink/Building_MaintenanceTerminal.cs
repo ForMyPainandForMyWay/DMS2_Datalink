@@ -16,6 +16,8 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
     private const int PlatformPauseTicks = 35;
     private static readonly string[] CartFrames = { "_Cart", "_CartE", "_CartD", "_CartC", "_CartB", "_CartA" };
     private static readonly CachedTexture CargoIcon = new("Things/Building/DMS_LogisticTerminal/DMS_LogisticTerminal_Icon");
+    private static readonly CachedTexture LoadIcon = new("UI/Commands/LoadTransporter");
+    private static readonly CachedTexture CancelIcon = new("UI/Designators/Cancel");
 
     private ThingOwner<Thing> stock;
     private MaintenanceCargoHold withdrawing;
@@ -107,7 +109,7 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
             {
                 defaultLabel = "立即存入",
                 defaultDesc = "结束本次装货，让货箱带着已装入的弹药收回。取消本次尚未送达的搬运。",
-                icon = CargoIcon.Texture,
+                icon = LoadIcon.Texture,
                 action = FinishLoadingNow
             };
             if (!Operational) finishLoading.Disable("维护终端未通电。");
@@ -117,7 +119,7 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
         {
             defaultLabel = "撤销本次货运",
             defaultDesc = "取消本次货运并收回货箱。尚未卸下的取货回到库存，已卸到地面的取货留在原地，已装入货箱的弹药在收回后退回地面。",
-            icon = CargoIcon.Texture,
+            icon = CancelIcon.Texture,
             action = AbortCargo
         };
     }

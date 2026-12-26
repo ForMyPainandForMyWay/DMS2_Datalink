@@ -15,8 +15,21 @@ public static class CeAmmoAdapter
 {
     private static Type ammoUserType;
     private static Type ammoDefType;
+    private static bool ammoUserTypeResolved;
+    private static bool ammoDefTypeResolved;
     private static readonly Dictionary<(Type, string), MemberInfo> members = new();
-    public static bool Available => (ammoUserType ??= AccessTools.TypeByName("CombatExtended.CompAmmoUser")) != null;
+    public static bool Available
+    {
+        get
+        {
+            if (!ammoUserTypeResolved)
+            {
+                ammoUserTypeResolved = true;
+                ammoUserType = AccessTools.TypeByName("CombatExtended.CompAmmoUser");
+            }
+            return ammoUserType != null;
+        }
+    }
 
     public static object Get(object owner, string name)
     {
@@ -44,8 +57,16 @@ public static class CeAmmoAdapter
 
     public static bool Bool(object owner, string name) => Get(owner, name) is true;
     public static int Int(object owner, string name, int fallback = 0) => Get(owner, name) is int value ? value : fallback;
-    public static bool IsAmmo(ThingDef def) => def != null &&
-        (ammoDefType ??= AccessTools.TypeByName("CombatExtended.AmmoDef"))?.IsInstanceOfType(def) == true;
+    public static bool IsAmmo(ThingDef def)
+    {
+        if (def == null) return false;
+        if (!ammoDefTypeResolved)
+        {
+            ammoDefTypeResolved = true;
+            ammoDefType = AccessTools.TypeByName("CombatExtended.AmmoDef");
+        }
+        return ammoDefType?.IsInstanceOfType(def) == true;
+    }
 
     public static ThingComp Ammo(Thing thing) => Available && thing is ThingWithComps withComps
         ? withComps.AllComps.FirstOrDefault(comp => ammoUserType.IsInstanceOfType(comp)) : null;

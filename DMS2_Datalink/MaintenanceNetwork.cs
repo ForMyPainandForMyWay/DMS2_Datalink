@@ -43,6 +43,7 @@ public sealed class MaintenanceNet
 {
     public readonly List<Building_MaintenanceTerminal> terminals = new();
     public readonly List<CompBuildingModifications> consumers = new();
+    public bool HasOnlineTerminal => terminals.Exists(static terminal => terminal.Operational);
 
     public IEnumerable<Thing> AmmoStacks(ThingDef def = null)
     {
@@ -99,11 +100,18 @@ public sealed class MaintenanceNetManager : MapComponent
         foreach (object selected in Find.Selector.SelectedObjectsListForReading)
         {
             if (selected is Building building && building.Map == map &&
-                building.def == MaintenanceDefOf.DMS2_MaintenancePipe)
+                (building.def == MaintenanceDefOf.DMS2_MaintenancePipe ||
+                 building.def == MaintenanceDefOf.DMS2_MaintenanceHiddenPipe))
             {
                 active = true;
                 break;
             }
+        }
+        if (!active)
+        {
+            ThingDef placingDef = NetworkOverlayUtility.SelectedBuildDef();
+            active = placingDef == MaintenanceDefOf.DMS2_MaintenancePipe ||
+                     placingDef == MaintenanceDefOf.DMS2_MaintenanceHiddenPipe;
         }
 
         if (active)
@@ -123,16 +131,16 @@ public sealed class MaintenanceNetManager : MapComponent
         if (dirty) Rebuild();
         int now = Find.TickManager.TicksGame;
         if (now % 30 != 0) return;
-        foreach (CompBuildingModifications consumer in ports.OfType<CompBuildingModifications>().ToList())
-            if (!consumer.HasAmmoFeeder || consumer.net == null || !consumer.Powered)
-                consumer.supply.Cancel(consumer.parent);
         foreach (MaintenanceNet network in networks)
         {
             int count = network.consumers.Count;
+            if (count == 0) continue;
+            bool online = network.HasOnlineTerminal;
             for (int i = 0; i < count; i++)
             {
                 CompBuildingModifications consumer = network.consumers[(roundRobin + i) % count];
-                if (consumer.Powered) consumer.supply.Tick(consumer, now);
+                if (online && consumer.Powered) consumer.TickSupply(now);
+                else consumer.CancelSupply();
             }
         }
         roundRobin = (roundRobin + 1) % 100000;
@@ -160,5 +168,13 @@ public sealed class MaintenanceNetManager : MapComponent
                 if (port is CompBuildingModifications consumer) network.consumers.Add(consumer);
             }
         }
+        // An isolated feeder still has a network object. Cancel before a
+        // reconnection can inherit the old finish tick or CE's reloading flag.
+        foreach (CompMaintenancePort port in ports)
+            if (port is CompBuildingModifications consumer && consumer.net == null && consumer.HasAmmoFeeder)
+                consumer.CancelSupply();
+        foreach (MaintenanceNet network in networks)
+            if (network.consumers.Count > 0 && !network.HasOnlineTerminal)
+                foreach (var consumer in network.consumers) consumer.CancelSupply();
     }
 }

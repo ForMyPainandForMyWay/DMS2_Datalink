@@ -3,11 +3,10 @@
     <ThingDef ParentName="ResourceBase">
         <defName>DMS2_MaintenanceDataLinkModule</defName>
         <label>数据链组件</label>
-        <description>可由建造员安装到机兵维护柜上。安装后，维护柜接入数据链网络，柜内指挥型机兵的下属可在无线接入点覆盖范围内继续获得指挥。\n\n在检查面板上方的改装标签中勾选安装，取消勾选则卸载并返还数据链组件。</description>
+        <description>可由建造员安装到机兵维护柜上。安装后，维护柜接入数据链网络，柜内指挥型机兵的下属可在无线接入点覆盖范围内继续获得指挥。安装后额外耗电 30 W。\n\n在检查面板上方的改装标签中勾选安装，取消勾选则卸载并返还数据链组件。</description>
         <graphicData>
-            <texPath>Things/Item/Resource/ComponentIndustrial</texPath>
-            <graphicClass>Graphic_StackCount</graphicClass>
-            <color>(0.5,0.8,1)</color>
+            <texPath>Things/Item/DMSDataLink/MaintenanceDataLinkModule</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
         </graphicData>
         <stackLimit>10</stackLimit>
         <statBases>
@@ -30,11 +29,10 @@
     <ThingDef ParentName="ResourceBase">
         <defName>DMS2_AutoAmmoFeeder</defName>
         <label>自动供弹机</label>
-        <description>可由建造员安装到机兵维护柜或消耗 CE 弹药的自动炮塔上。安装后通过维护管线从维护终端补给弹药。\n\n在检查面板上方的改装标签中勾选安装，取消勾选则卸载并返还供弹机。</description>
+        <description>可由建造员安装到机兵维护柜或消耗 CE 弹药的自动炮塔上。安装后通过维护管线从维护终端补给弹药，并额外耗电 50 W。\n\n在检查面板上方的改装标签中勾选安装，取消勾选则卸载并返还供弹机。</description>
         <graphicData>
-            <texPath>Things/Item/Resource/ComponentIndustrial</texPath>
-            <graphicClass>Graphic_StackCount</graphicClass>
-            <color>(0.8,0.72,0.4)</color>
+            <texPath>Things/Item/DMSDataLink/AutoAmmoFeeder</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
         </graphicData>
         <stackLimit>10</stackLimit>
         <statBases>
@@ -57,24 +55,29 @@
     <DMS2_Datalink.BuildingModificationDef>
         <defName>DMS2_AutoAmmoFeederModification</defName>
         <label>自动供弹机</label>
-        <description>接入维护网络。炮塔沿用 CE 的战后等待时间补满弹匣，空弹时立即开始装填；机兵驻屯时补满武器并按 CE 弹匣设置补充携行弹药，也支持 DMS 背包供弹副武器。</description>
+        <description>接入维护网络，安装后额外耗电 50 W。炮塔沿用 CE 的战后等待时间补满弹匣，空弹时立即开始装填；机兵驻屯时补满武器并按 CE 弹匣设置补充携行弹药，也支持 DMS 背包供弹副武器。</description>
         <installationItem>DMS2_AutoAmmoFeeder</installationItem>
         <constructionSkill>3</constructionSkill>
         <workToInstall>300</workToInstall>
         <workToUninstall>100</workToUninstall>
         <enablesAmmoSupply>true</enablesAmmoSupply>
+        <extraPowerConsumption>50</extraPowerConsumption>
+        <onMaintenanceCabinets>true</onMaintenanceCabinets>
+        <onCeTurrets>true</onCeTurrets>
         <requiresCE>true</requiresCE>
     </DMS2_Datalink.BuildingModificationDef>
 
     <DMS2_Datalink.BuildingModificationDef>
         <defName>DMS2_MaintenanceDataLinkModification</defName>
         <label>数据链组件</label>
-        <description>接入数据链网络，为柜内指挥型机兵提供驻屯指挥接入。其下属在安装数据链路网络适配器后，可通过现有无线接入点获得指挥。</description>
+        <description>接入数据链网络，为柜内指挥型机兵提供驻屯指挥接入，安装后额外耗电 30 W。其下属在安装数据链路网络适配器后，可通过现有无线接入点获得指挥。</description>
         <installationItem>DMS2_MaintenanceDataLinkModule</installationItem>
         <constructionSkill>3</constructionSkill>
         <workToInstall>300</workToInstall>
         <workToUninstall>100</workToUninstall>
         <enablesDataLink>true</enablesDataLink>
+        <extraPowerConsumption>30</extraPowerConsumption>
+        <onMaintenanceCabinets>true</onMaintenanceCabinets>
     </DMS2_Datalink.BuildingModificationDef>
 
     <ThingDef ParentName="BuildingBase">
@@ -115,7 +118,7 @@
         </comps>
     </ThingDef>
 
-    <ThingDef ParentName="BuildingBase">
+    <ThingDef ParentName="BuildingBase" Name="DMS2_MaintenancePipe">
         <defName>DMS2_MaintenancePipe</defName>
         <label>维护管线</label>
         <description>连接维护终端和安装了自动供弹机的建筑。可与数据线和电线铺设在同一位置，各自组网。选中已建成的维护管线时，会显示橙色的维护网络。</description>
@@ -138,10 +141,39 @@
         <clearBuildingArea>false</clearBuildingArea>
         <building><isEdifice>false</isEdifice><isInert>true</isInert><canConstructInCorner>true</canConstructInCorner><ai_chillDestination>false</ai_chillDestination></building>
         <statBases><MaxHitPoints>60</MaxHitPoints><WorkToBuild>20</WorkToBuild><Mass>0.2</Mass><Flammability>0</Flammability></statBases>
-        <costList><Steel>4</Steel></costList>
+        <costList><Steel>3</Steel><ComponentIndustrial>1</ComponentIndustrial></costList>
         <designationCategory>DMS_Category</designationCategory>
         <drawStyleCategory>Conduits</drawStyleCategory>
         <comps><li Class="DMS2_Datalink.CompProperties_MaintenancePort" /></comps>
+    </ThingDef>
+
+    <ThingDef ParentName="DMS2_MaintenancePipe">
+        <defName>DMS2_MaintenanceHiddenPipe</defName>
+        <label>地下维护管线</label>
+        <description>埋入地下的维护管线，可在墙体、地板及其他建筑下方铺设，连接维护终端和安装了自动供弹机的建筑。可与地下或地上的数据线缆和电线铺设在同一位置，各自组网、互不干扰。\n\n地下管线外观不可见，不会被攻击破坏，也不会影响通行。比普通维护管线更坚固，但建造更慢、造价更高；选中时会显示橙色的维护网络。</description>
+        <graphicData>
+            <color>(0,0,0,0)</color>
+            <shaderType>Transparent</shaderType>
+        </graphicData>
+        <uiIconPath>Things/Building/Linked/HiddenConduit_MenuIcon</uiIconPath>
+        <statBases>
+            <MaxHitPoints>120</MaxHitPoints>
+            <WorkToBuild>160</WorkToBuild>
+            <Flammability>0</Flammability>
+        </statBases>
+        <costList><Steel>6</Steel><ComponentIndustrial>1</ComponentIndustrial></costList>
+        <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+        <resourcesFractionWhenDeconstructed>0</resourcesFractionWhenDeconstructed>
+        <constructEffect>ConstructDirt</constructEffect>
+        <building>
+            <ai_neverTrashThis>true</ai_neverTrashThis>
+            <isTargetable>false</isTargetable>
+            <expandHomeArea>false</expandHomeArea>
+            <canBeDamagedByAttacks>false</canBeDamagedByAttacks>
+            <blueprintGraphicData>
+                <texPath>Things/Building/Linked/PowerConduit_Blueprint_Atlas</texPath>
+            </blueprintGraphicData>
+        </building>
     </ThingDef>
 
     <JobDef>
