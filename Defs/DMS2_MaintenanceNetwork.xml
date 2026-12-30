@@ -1,61 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-    <ThingDef ParentName="ResourceBase">
+    <ThingDef ParentName="DMS2_RetrofitModuleBase">
         <defName>DMS2_MaintenanceDataLinkModule</defName>
         <label>数据链组件</label>
-        <description>可由建造员安装到机兵维护柜上。安装后，维护柜接入数据链网络，柜内指挥型机兵的下属可在无线接入点覆盖范围内继续获得指挥。安装后额外耗电 30 W。\n\n在检查面板上方的改装标签中勾选安装，取消勾选则卸载并返还数据链组件。</description>
+        <description>安装于各型机兵维护柜，安装后，维护柜接入数据链网络，柜内指挥型机兵的下属可在网络无线接入点覆盖范围内继续获得指挥</description>
         <graphicData>
             <texPath>Things/Item/DMSDataLink/MaintenanceDataLinkModule</texPath>
-            <graphicClass>Graphic_Single</graphicClass>
         </graphicData>
-        <stackLimit>10</stackLimit>
         <statBases>
             <MaxHitPoints>60</MaxHitPoints>
             <Mass>1</Mass>
-            <Flammability>0.3</Flammability>
             <WorkToMake>3000</WorkToMake>
         </statBases>
         <costList><Steel>20</Steel><ComponentIndustrial>2</ComponentIndustrial></costList>
-        <thingCategories><li>Manufactured</li></thingCategories>
         <recipeMaker>
-            <recipeUsers><li>TableMachining</li></recipeUsers>
-            <workSkill>Crafting</workSkill>
-            <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-            <researchPrerequisite>MicroelectronicsBasics</researchPrerequisite>
-            <skillRequirements><Crafting>4</Crafting></skillRequirements>
+            <researchPrerequisites><li>DMS2_MilitaryDataLink</li></researchPrerequisites>
+            <skillRequirements Inherit="False"><Crafting>4</Crafting></skillRequirements>
         </recipeMaker>
     </ThingDef>
 
-    <ThingDef ParentName="ResourceBase">
+    <ThingDef ParentName="DMS2_RetrofitModuleBase">
         <defName>DMS2_AutoAmmoFeeder</defName>
         <label>自动供弹机</label>
-        <description>可由建造员安装到机兵维护柜或消耗 CE 弹药的自动炮塔上。安装后通过维护管线从维护终端补给弹药，并额外耗电 50 W。\n\n在检查面板上方的改装标签中勾选安装，取消勾选则卸载并返还供弹机。</description>
+        <description>安装于各型机兵维护柜与炮塔，安装后通过维护管线从维护终端补给弹药，产生50W的额外耗电</description>
         <graphicData>
             <texPath>Things/Item/DMSDataLink/AutoAmmoFeeder</texPath>
-            <graphicClass>Graphic_Single</graphicClass>
         </graphicData>
-        <stackLimit>10</stackLimit>
-        <statBases>
-            <MaxHitPoints>100</MaxHitPoints>
-            <Mass>4</Mass>
-            <Flammability>0.3</Flammability>
-            <WorkToMake>4000</WorkToMake>
-        </statBases>
+        <statBases><WorkToMake>4000</WorkToMake></statBases>
         <costList><Steel>40</Steel><ComponentIndustrial>3</ComponentIndustrial></costList>
-        <thingCategories><li>Manufactured</li></thingCategories>
         <recipeMaker>
-            <recipeUsers><li>TableMachining</li></recipeUsers>
-            <workSkill>Crafting</workSkill>
-            <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-            <researchPrerequisite>MicroelectronicsBasics</researchPrerequisite>
-            <skillRequirements><Crafting>5</Crafting></skillRequirements>
+            <researchPrerequisites><li>DMS2_AutomatedLogistics</li></researchPrerequisites>
         </recipeMaker>
     </ThingDef>
 
     <DMS2_Datalink.BuildingModificationDef>
         <defName>DMS2_AutoAmmoFeederModification</defName>
         <label>自动供弹机</label>
-        <description>接入维护网络，安装后额外耗电 50 W。炮塔沿用 CE 的战后等待时间补满弹匣，空弹时立即开始装填；机兵驻屯时补满武器并按 CE 弹匣设置补充携行弹药，也支持 DMS 背包供弹副武器。</description>
+        <description>通过维护管道从维护终端补给弹药，产生50W的额外耗电</description>
         <installationItem>DMS2_AutoAmmoFeeder</installationItem>
         <constructionSkill>3</constructionSkill>
         <workToInstall>300</workToInstall>
@@ -83,15 +64,24 @@
     <ThingDef ParentName="BuildingBase">
         <defName>DMS2_MaintenanceTerminal</defName>
         <label>维护终端</label>
-        <description>维护网络的弹药仓。库存存放于终端内部，并通过维护管线供给维护柜和自动炮塔。\n\n点击「货运计划」填写存取数量并确认，搬运员会来「启动维护终端」。货箱升起后开始装卸；途中可点击「货运计划」调整尚未完成的装卸安排，并用检查面板上的「立即存入」「撤销本次货运」按钮结束或取消本次货运。</description>
+        <description>恒温恒湿的地下式自动弹药库，弹药库存存放于地下，通过维护管线供给维护柜和自动炮塔。\n\n通过「货运计划」填写存取数量并确认，殖民者会自行启动维护终端，搬运途中可通过「货运计划」调整尚未完成的装卸安排，可以使用「立即存入」「撤销本次货运」结束或取消本次货运。</description>
         <thingClass>DMS2_Datalink.Building_MaintenanceTerminal</thingClass>
         <tickerType>Normal</tickerType>
         <graphicData>
-            <texPath>Things/Building/DMS_LogisticTerminal/DMS_LogisticTerminal</texPath>
+            <texPath>Things/Building/DMSDataLink/MaintenanceTerminal</texPath>
             <graphicClass>Graphic_Single</graphicClass>
             <drawSize>(5,5)</drawSize>
+            <drawRotated>false</drawRotated>
         </graphicData>
-        <uiIconPath>Things/Building/DMS_LogisticTerminal/DMS_LogisticTerminal_Icon</uiIconPath>
+        <uiIconPath>Things/Building/DMSDataLink/MaintenanceTerminal_Icon</uiIconPath>
+        <useBlueprintGraphicAsGhost>true</useBlueprintGraphicAsGhost>
+        <building>
+            <!-- 放置预览和蓝图使用合成图，包含单独绘制的井口。 -->
+            <blueprintGraphicData>
+                <texPath>Things/Building/DMSDataLink/MaintenanceTerminal_Icon</texPath>
+                <drawRotated>false</drawRotated>
+            </blueprintGraphicData>
+        </building>
         <size>(4,4)</size>
         <drawerType>RealtimeOnly</drawerType>
         <altitudeLayer>FloorEmplacement</altitudeLayer>
@@ -108,7 +98,10 @@
             <Flammability>0.2</Flammability>
         </statBases>
         <costList><Steel>250</Steel><ComponentIndustrial>8</ComponentIndustrial></costList>
-        <researchPrerequisites><li>MicroelectronicsBasics</li></researchPrerequisites>
+        <researchPrerequisites>
+            <li>DMS2_AutomatedLogistics</li>
+            <li>DMS_AdvancedControl</li>
+        </researchPrerequisites>
         <inspectorTabs><li>DMS2_Datalink.ITab_MaintenanceCargo</li></inspectorTabs>
         <comps>
             <li Class="DMS2_Datalink.CompProperties_MaintenancePort" />
@@ -121,7 +114,7 @@
     <ThingDef ParentName="BuildingBase" Name="DMS2_MaintenancePipe">
         <defName>DMS2_MaintenancePipe</defName>
         <label>维护管线</label>
-        <description>连接维护终端和安装了自动供弹机的建筑。可与数据线和电线铺设在同一位置，各自组网。选中已建成的维护管线时，会显示橙色的维护网络。</description>
+        <description>连接维护终端和安装了自动供弹机的建筑，将维护终端内部的弹药运输到需要的地方</description>
         <graphicData>
             <texPath>Things/Building/Linked/PowerConduit_Atlas</texPath>
             <graphicClass>Graphic_Single</graphicClass>
@@ -130,7 +123,8 @@
             <linkFlags><li>Custom2</li></linkFlags>
         </graphicData>
         <uiIconPath>Things/Building/Linked/PowerConduit_MenuIcon</uiIconPath>
-        <uiIconScale>0.85</uiIconScale>
+        <uiIconColor>(0.9,0.55,0.15)</uiIconColor>
+        <uiIconScale>0.7</uiIconScale>
         <size>(1,1)</size>
         <altitudeLayer>Conduits</altitudeLayer>
         <drawerType>MapMeshOnly</drawerType>
@@ -139,10 +133,19 @@
         <blockWind>false</blockWind>
         <rotatable>false</rotatable>
         <clearBuildingArea>false</clearBuildingArea>
-        <building><isEdifice>false</isEdifice><isInert>true</isInert><canConstructInCorner>true</canConstructInCorner><ai_chillDestination>false</ai_chillDestination></building>
+        <building>
+            <isEdifice>false</isEdifice>
+            <isInert>true</isInert>
+            <canConstructInCorner>true</canConstructInCorner>
+            <ai_chillDestination>false</ai_chillDestination>
+            <blueprintGraphicData>
+                <texPath>Things/Building/Linked/PowerConduit_Blueprint_Atlas</texPath>
+            </blueprintGraphicData>
+        </building>
         <statBases><MaxHitPoints>60</MaxHitPoints><WorkToBuild>20</WorkToBuild><Mass>0.2</Mass><Flammability>0</Flammability></statBases>
         <costList><Steel>3</Steel><ComponentIndustrial>1</ComponentIndustrial></costList>
         <designationCategory>DMS_Category</designationCategory>
+        <researchPrerequisites><li>DMS2_AutomatedLogistics</li></researchPrerequisites>
         <drawStyleCategory>Conduits</drawStyleCategory>
         <comps><li Class="DMS2_Datalink.CompProperties_MaintenancePort" /></comps>
     </ThingDef>
@@ -150,7 +153,7 @@
     <ThingDef ParentName="DMS2_MaintenancePipe">
         <defName>DMS2_MaintenanceHiddenPipe</defName>
         <label>地下维护管线</label>
-        <description>埋入地下的维护管线，可在墙体、地板及其他建筑下方铺设，连接维护终端和安装了自动供弹机的建筑。可与地下或地上的数据线缆和电线铺设在同一位置，各自组网、互不干扰。\n\n地下管线外观不可见，不会被攻击破坏，也不会影响通行。比普通维护管线更坚固，但建造更慢、造价更高；选中时会显示橙色的维护网络。</description>
+        <description>埋入地下的维护管线，可在墙体、地板及其他建筑下方铺设，连接维护终端和安装了自动供弹机的建筑。</description>
         <graphicData>
             <color>(0,0,0,0)</color>
             <shaderType>Transparent</shaderType>
@@ -170,11 +173,27 @@
             <isTargetable>false</isTargetable>
             <expandHomeArea>false</expandHomeArea>
             <canBeDamagedByAttacks>false</canBeDamagedByAttacks>
-            <blueprintGraphicData>
-                <texPath>Things/Building/Linked/PowerConduit_Blueprint_Atlas</texPath>
-            </blueprintGraphicData>
         </building>
     </ThingDef>
+
+    <JobDef>
+        <defName>DMS2_SupplyCabinetMech</defName>
+        <driverClass>DMS2_Datalink.JobDriver_SupplyCabinetMech</driverClass>
+        <reportString>正在将TargetB送到TargetA，为TargetC补弹。</reportString>
+        <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+        <suspendable>false</suspendable>
+    </JobDef>
+    <WorkGiverDef>
+        <defName>DMS2_CabinetAmmoHauling</defName>
+        <label>给柜内机兵补弹</label>
+        <giverClass>DMS2_Datalink.WorkGiver_SupplyCabinetMech</giverClass>
+        <workType>Hauling</workType>
+        <priorityInType>94</priorityInType>
+        <verb>补弹</verb><gerund>正在补弹</gerund>
+        <directOrderable>false</directOrderable>
+        <requiredCapacities><li>Manipulation</li></requiredCapacities>
+        <scanThings>true</scanThings>
+    </WorkGiverDef>
 
     <JobDef>
         <defName>DMS2_StartMaintenanceCargo</defName>

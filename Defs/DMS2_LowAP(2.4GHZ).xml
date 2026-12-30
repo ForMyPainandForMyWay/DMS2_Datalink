@@ -36,6 +36,7 @@
         </costList>
 
         <designationCategory>DMS_Category</designationCategory>
+        <researchPrerequisites><li>DMS2_MilitaryDataLink</li></researchPrerequisites>
 
         <placeWorkers>
             <li>DMS2_Datalink.PlaceWorker_ShowDataLinkRange</li>

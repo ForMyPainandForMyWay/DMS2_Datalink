@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_UseCommsConsoleDataLink.reportString>Connecting to the datalink network through a comms console.</DMS2_UseCommsConsoleDataLink.reportString>
+    <DMS2_SupplyCabinetMech.reportString>Bringing TargetB to TargetA to resupply TargetC.</DMS2_SupplyCabinetMech.reportString>
+    <DMS2_StartMaintenanceCargo.reportString>Starting TargetA.</DMS2_StartMaintenanceCargo.reportString>
+    <DMS2_LoadMaintenanceCargo.reportString>Loading TargetB into TargetA's cargo crate.</DMS2_LoadMaintenanceCargo.reportString>
+    <DMS2_ModifyBuilding.reportString>Modifying TargetA.</DMS2_ModifyBuilding.reportString>
+    <DMS2_EnterMaintenanceCabinet.reportString>Returning to the automatroid maintenance cabinet.</DMS2_EnterMaintenanceCabinet.reportString>
+    <DMS2_RepairCabinetMech.reportString>Repairing automatroid TargetB in the cabinet.</DMS2_RepairCabinetMech.reportString>
+</LanguageData>

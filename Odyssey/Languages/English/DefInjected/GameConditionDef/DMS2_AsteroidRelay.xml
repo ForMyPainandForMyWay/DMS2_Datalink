@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_DataLink_AsteroidCoverage.label>Regional wireless network: asteroid relay</DMS2_DataLink_AsteroidCoverage.label>
+    <DMS2_DataLink_AsteroidCoverage.description>An asteroid relay covers this area. Mechs need network adapters and an active command source. Coverage from this array ends if it loses power or changes target.</DMS2_DataLink_AsteroidCoverage.description>
+</LanguageData>

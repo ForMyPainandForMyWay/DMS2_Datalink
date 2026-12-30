@@ -12,7 +12,7 @@
         <defName>DMS2_DataLink_OrbitalRelayFacility</defName>
         <conditionClass>DMS2_Datalink.GameCondition_OrbitalRelay</conditionClass>
         <label>区域性无线网络：轨道中继设施</label>
-        <description>舰队的轨道中继设施正在提供跨地区通信窗口。\n该军用中继设施足以穿透厚岩顶</description>
+        <description>舰队的轨道中继设施正在提供跨地区通信窗口。\n该军用中继设施的信号强度足以穿透厚岩顶</description>
         <natural>false</natural>
     </GameConditionDef>
 </Defs>

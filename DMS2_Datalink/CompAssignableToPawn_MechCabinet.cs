@@ -25,10 +25,10 @@ public sealed class CompAssignableToPawn_MechCabinet : CompAssignableToPawn
     public override AcceptanceReport CanAssignTo(Pawn pawn)
     {
         if (pawn == null || pawn.Dead || !pawn.IsColonyMech || pawn.MapHeld != parent.MapHeld)
-            return "只能指定本地图的殖民地机兵。";
+            return "DMS2_AssignInvalidPawn".Translate();
         return ((Building_MechMaintenanceCabinet)parent).Fits(pawn)
             ? AcceptanceReport.WasAccepted
-            : "机兵体型与维护柜尺寸不匹配。";
+            : "DMS2_CabinetWrongSize".Translate();
     }
 
     public override bool AssignedAnything(Pawn pawn)
@@ -89,7 +89,6 @@ public sealed class CompAssignableToPawn_MechCabinet : CompAssignableToPawn
         yield return command;
     }
 
-    protected override string GetAssignmentGizmoDesc() =>
-        "指定使用此维护柜的机兵；每名机兵只能拥有一个维护柜。三联柜的绑定界面会按 1、2、3 号位显示对应机兵。";
+    protected override string GetAssignmentGizmoDesc() => "DMS2_AssignGizmoDesc".Translate();
     protected override bool CanSetUninstallAssignedPawn(Pawn pawn) => CanAssignTo(pawn).Accepted;
 }

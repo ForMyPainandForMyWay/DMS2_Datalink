@@ -10,12 +10,18 @@ public static class MaintenanceDefOf
     public static ThingDef DMS2_MechMaintenanceCabinetRow;
     public static ThingDef DMS2_MechMaintenanceCabinetMedium;
     public static ThingDef DMS2_MechMaintenanceCabinetLarge;
+    public static ThingDef DMS2_CabinetFlyer;
+    public static ThingDef DMS2_CabinetLauncher;
+    public static EffecterDef JumpMechFlightEffect;
+    public static SoundDef DropPod_Impact_Mechanoid;
     public static ThingDef DMS2_MaintenancePipe;
     public static ThingDef DMS2_MaintenanceHiddenPipe;
     public static ThingDef DMS2_MaintenanceTerminal;
     public static MechWorkModeDef DMS2_AutoMaintenance;
     public static JobDef DMS2_EnterMaintenanceCabinet;
     public static JobDef DMS2_RepairCabinetMech;
+    public static JobDef DMS2_SupplyCabinetMech;
+    public static WorkGiverDef DMS2_CabinetAmmoHauling;
     public static JobDef DMS2_StartMaintenanceCargo;
     public static JobDef DMS2_LoadMaintenanceCargo;
     public static WorkGiverDef DMS2_MaintenanceCargoHauling;

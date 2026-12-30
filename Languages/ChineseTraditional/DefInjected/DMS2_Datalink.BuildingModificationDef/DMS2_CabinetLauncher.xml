@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_CabinetLauncherModification.label>彈射部署組件</DMS2_CabinetLauncherModification.label>
+    <DMS2_CabinetLauncherModification.description>安裝和彈射時，整座櫃子上方都不能有屋頂。各機位共用一個燃料箱。每次彈射消耗 20 單位燃料，不額外耗電，也不消耗整裝待發。拆下組件時，餘油留在原櫃。</DMS2_CabinetLauncherModification.description>
+</LanguageData>

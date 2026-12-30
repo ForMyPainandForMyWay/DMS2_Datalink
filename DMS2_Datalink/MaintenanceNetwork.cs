@@ -34,8 +34,9 @@ public class CompMaintenancePort : ThingComp
         base.PostDeSpawn(map, mode);
     }
 
-    public override string CompInspectStringExtra() => net == null ? "维护网络：未接入" :
-        "维护网络：终端 " + net.terminals.Count + "，供弹端 " + net.consumers.Count;
+    public override string CompInspectStringExtra() => net == null
+        ? "DMS2_MaintenanceNetworkDisconnected".Translate()
+        : "DMS2_MaintenanceNetworkStatus".Translate(net.terminals.Count, net.consumers.Count);
 
 }
 
@@ -139,7 +140,9 @@ public sealed class MaintenanceNetManager : MapComponent
             for (int i = 0; i < count; i++)
             {
                 CompBuildingModifications consumer = network.consumers[(roundRobin + i) % count];
-                if (online && consumer.Powered) consumer.TickSupply(now);
+                // A disconnected cabinet can still reload from its occupants' own packs.
+                if ((online || consumer.parent is Building_MechMaintenanceCabinet) && consumer.Powered)
+                    consumer.TickSupply(now);
                 else consumer.CancelSupply();
             }
         }

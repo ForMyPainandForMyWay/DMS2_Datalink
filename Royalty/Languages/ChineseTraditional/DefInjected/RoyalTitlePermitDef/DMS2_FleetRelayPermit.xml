@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_DataLink_CallFleetRelay.label>軌道中繼設施</DMS2_DataLink_CallFleetRelay.label>
+    <DMS2_DataLink_CallFleetRelay.description>請求武裝殖民艦隊為指定地區提供 5 天的軌道資料鏈中繼。發起地點需要已通電的上行天線。\n艦隊的訊號延遲更低，且可涵蓋山岩頂下的機兵。</DMS2_DataLink_CallFleetRelay.description>
+</LanguageData>

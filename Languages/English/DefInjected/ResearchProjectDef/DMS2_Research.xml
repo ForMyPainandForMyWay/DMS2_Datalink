@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_MilitaryDataLink.label>Military Datalink</DMS2_MilitaryDataLink.label>
+    <DMS2_MilitaryDataLink.description>Connect comms consoles, wireless access points, and wireless base stations with data cables. Once network adapters are installed on automatroid units, mechanitors can use the datalink to command automatroid units beyond the mechanitors' direct control range.</DMS2_MilitaryDataLink.description>
+    <DMS2_WideAreaCommand.label>Wide-Area Command</DMS2_WideAreaCommand.label>
+    <DMS2_WideAreaCommand.description>Use large uplink antennas to relay command signals to distant maps.</DMS2_WideAreaCommand.description>
+    <DMS2_AutomatedLogistics.label>Automated Logistics</DMS2_AutomatedLogistics.label>
+    <DMS2_AutomatedLogistics.description>Build automatroid maintenance cabinets of various sizes and maintenance conduits to provide charging and servicing for automatroid units.</DMS2_AutomatedLogistics.description>
+    <DMS2_BuildingUpgrades.label>Building Upgrade Modules</DMS2_BuildingUpgrades.label>
+    <DMS2_BuildingUpgrades.description>Craft removable building modules at a machining table to enhance building capabilities.</DMS2_BuildingUpgrades.description>
+</LanguageData>

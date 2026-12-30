@@ -8,6 +8,8 @@ riderModule.iml
 ArtSource/
 Docs/
 Tests/
+.dotnet-home/
+.scratch/
 # macOS / Python / Blender local noise
 .DS_Store
 __pycache__/

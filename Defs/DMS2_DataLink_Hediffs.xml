@@ -82,7 +82,7 @@
     <HediffDef ParentName="DMS2_DataLink_LocalWirelessLatencyBase">
         <defName>DMS2_DataLink_WirelessLatency_MLO</defName>
         <label>无线延迟：MLO聚合</label>
-        <description>该机兵同时通过多个频段的无线接入点接收指令，链路聚合降低了无线传输延迟。</description>
+        <description>该机兵同时通过多个频段的无线接入点接收指令，多频段链路聚合降低了无线传输延迟。</description>
     </HediffDef>
 
     <HediffDef Name="DMS2_DataLink_OrbitalLatencyBase" Abstract="True">

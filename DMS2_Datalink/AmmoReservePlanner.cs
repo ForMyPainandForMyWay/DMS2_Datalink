@@ -24,15 +24,24 @@ public static class AmmoReservePlanner
     public static Dictionary<T, int> Plan<T>(IEnumerable<AmmoReserveRequest<T>> requests,
         IReadOnlyDictionary<T, int> carried, IReadOnlyDictionary<T, int> stock)
     {
-        var inventory = carried.ToDictionary(pair => pair.Key, pair => Math.Max(0, pair.Value));
         var available = stock.ToDictionary(pair => pair.Key, pair => Math.Max(0, pair.Value));
         var deliveries = new Dictionary<T, int>();
+        foreach (var (allowed, missing) in Shortfalls(requests, carried))
+            Allocate(missing, allowed, available, deliveries);
+        return deliveries;
+    }
+
+    // A map pickup chooses one reachable stack at a time. Keep the alternatives
+    // grouped until a stack has been chosen, then recompute after each delivery.
+    internal static IEnumerable<(HashSet<T> allowed, int missing)> Shortfalls<T>(
+        IEnumerable<AmmoReserveRequest<T>> requests, IReadOnlyDictionary<T, int> carried)
+    {
+        var inventory = carried.ToDictionary(pair => pair.Key, pair => Math.Max(0, pair.Value));
         foreach (AmmoReserveRequest<T> request in requests)
         {
             int missing = Allocate(request.count, request.allowed, inventory, null);
-            Allocate(missing, request.allowed, available, deliveries);
+            if (missing > 0) yield return (request.allowed, missing);
         }
-        return deliveries;
     }
 
     private static int Allocate<T>(int missing, HashSet<T> allowed, Dictionary<T, int> budget,

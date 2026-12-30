@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_DataLink_WirelessLatency.label>無線延遲</DMS2_DataLink_WirelessLatency.label>
+    <DMS2_DataLink_WirelessLatency.description>該機兵正透過無線接入點接入資料鏈路網路，存在無線傳輸延遲。</DMS2_DataLink_WirelessLatency.description>
+    <DMS2_DataLink_WirelessLatency.stages.1.label>低延遲</DMS2_DataLink_WirelessLatency.stages.1.label>
+    <DMS2_DataLink_WirelessLatency.stages.2.label>中等延遲</DMS2_DataLink_WirelessLatency.stages.2.label>
+    <DMS2_DataLink_WirelessLatency.stages.3.label>高延遲</DMS2_DataLink_WirelessLatency.stages.3.label>
+    <DMS2_DataLink_WirelessLatency_AP24.label>無線延遲：2.4G 網路</DMS2_DataLink_WirelessLatency_AP24.label>
+    <DMS2_DataLink_WirelessLatency_AP24.description>該機兵正透過無線接入點接入資料鏈路網路，存在無線傳輸延遲。</DMS2_DataLink_WirelessLatency_AP24.description>
+    <DMS2_DataLink_WirelessLatency_AP24.stages.1.label>低延遲</DMS2_DataLink_WirelessLatency_AP24.stages.1.label>
+    <DMS2_DataLink_WirelessLatency_AP24.stages.2.label>中等延遲</DMS2_DataLink_WirelessLatency_AP24.stages.2.label>
+    <DMS2_DataLink_WirelessLatency_AP24.stages.3.label>高延遲</DMS2_DataLink_WirelessLatency_AP24.stages.3.label>
+    <DMS2_DataLink_WirelessLatency_AP5.label>無線延遲：5G 網路</DMS2_DataLink_WirelessLatency_AP5.label>
+    <DMS2_DataLink_WirelessLatency_AP5.description>該機兵正透過無線接入點接入資料鏈路網路，存在無線傳輸延遲。</DMS2_DataLink_WirelessLatency_AP5.description>
+    <DMS2_DataLink_WirelessLatency_AP5.stages.1.label>低延遲</DMS2_DataLink_WirelessLatency_AP5.stages.1.label>
+    <DMS2_DataLink_WirelessLatency_AP5.stages.2.label>中等延遲</DMS2_DataLink_WirelessLatency_AP5.stages.2.label>
+    <DMS2_DataLink_WirelessLatency_AP5.stages.3.label>高延遲</DMS2_DataLink_WirelessLatency_AP5.stages.3.label>
+    <DMS2_DataLink_WirelessLatency_AP6.label>無線延遲：6G 網路</DMS2_DataLink_WirelessLatency_AP6.label>
+    <DMS2_DataLink_WirelessLatency_AP6.description>該機兵正透過無線接入點接入資料鏈路網路，存在無線傳輸延遲。</DMS2_DataLink_WirelessLatency_AP6.description>
+    <DMS2_DataLink_WirelessLatency_AP6.stages.1.label>低延遲</DMS2_DataLink_WirelessLatency_AP6.stages.1.label>
+    <DMS2_DataLink_WirelessLatency_AP6.stages.2.label>中等延遲</DMS2_DataLink_WirelessLatency_AP6.stages.2.label>
+    <DMS2_DataLink_WirelessLatency_AP6.stages.3.label>高延遲</DMS2_DataLink_WirelessLatency_AP6.stages.3.label>
+    <DMS2_DataLink_WirelessLatency_MLO.label>無線延遲：MLO 聚合</DMS2_DataLink_WirelessLatency_MLO.label>
+    <DMS2_DataLink_WirelessLatency_MLO.description>該機兵同時透過多個頻段的無線接入點接收指令，多頻段鏈路聚合降低了無線傳輸延遲。</DMS2_DataLink_WirelessLatency_MLO.description>
+    <DMS2_DataLink_WirelessLatency_MLO.stages.1.label>低延遲</DMS2_DataLink_WirelessLatency_MLO.stages.1.label>
+    <DMS2_DataLink_WirelessLatency_MLO.stages.2.label>中等延遲</DMS2_DataLink_WirelessLatency_MLO.stages.2.label>
+    <DMS2_DataLink_WirelessLatency_MLO.stages.3.label>高延遲</DMS2_DataLink_WirelessLatency_MLO.stages.3.label>
+    <DMS2_DataLink_WirelessLatency_SatelliteHijack.label>無線延遲：劫持軌道衛星</DMS2_DataLink_WirelessLatency_SatelliteHijack.label>
+    <DMS2_DataLink_WirelessLatency_SatelliteHijack.description>該機兵透過被劫持的軌道衛星接收指令，衛星傳輸使操作能力下降。</DMS2_DataLink_WirelessLatency_SatelliteHijack.description>
+    <DMS2_DataLink_WirelessLatency_RelayFacility.label>無線延遲：軌道中繼設施</DMS2_DataLink_WirelessLatency_RelayFacility.label>
+    <DMS2_DataLink_WirelessLatency_RelayFacility.description>該機兵透過軌道中繼設施接收指令，通常只有低延遲。位於山岩頂下時，訊號衰減會使延遲升至高等級。</DMS2_DataLink_WirelessLatency_RelayFacility.description>
+    <DMS2_DataLink_NetworkAdapter.label>資料鏈路網路適配器</DMS2_DataLink_NetworkAdapter.label>
+    <DMS2_DataLink_NetworkAdapter.description>已安裝的資料鏈路網路適配器。該機兵可在脫離御機使直接指揮範圍後，透過涵蓋目前位置的一個無線接入點執行命令。\n\n拆除適配器會歸還物品。</DMS2_DataLink_NetworkAdapter.description>
+    <DMS2_DataLink_NetworkAdapter_MLO.label>MLO 資料鏈路網路適配器</DMS2_DataLink_NetworkAdapter_MLO.label>
+    <DMS2_DataLink_NetworkAdapter_MLO.description>已安裝於機兵腦部或集成處理器的 MLO 資料鏈路網路適配器。\n該機兵可以同時連接同一資料鏈路網路中不同頻段的無線接入點。\n\n拆除適配器會歸還物品。</DMS2_DataLink_NetworkAdapter_MLO.description>
+    <DMS2_MechMaintenance.label>機兵保養</DMS2_MechMaintenance.label>
+    <DMS2_MechMaintenance.description>正在累積保養進度。在通電的維護櫃內待一天可達到 100%，並轉換為整裝待發；離櫃或櫃體斷電時每小時降低 10 個百分點，返櫃後繼續累積。</DMS2_MechMaintenance.description>
+    <DMS2_MechReady.label>整裝待發</DMS2_MechReady.label>
+    <DMS2_MechReady.description>保養完成，可主動使用一次戰場投放。此狀態會保留至能力成功啟動，返櫃不會重複累積保養。</DMS2_MechReady.description>
+    <DMS2_BattlefieldDeploymentBoost.label>戰場投放</DMS2_BattlefieldDeploymentBoost.label>
+    <DMS2_BattlefieldDeploymentBoost.description>由於精心保養，機兵進入高效戰鬥狀態：移動速度提高 20%，近戰命中率和射擊精度提高 10%，持續一個小時。</DMS2_BattlefieldDeploymentBoost.description>
+</LanguageData>

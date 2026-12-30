@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ResearchProjectDef>
+        <defName>DMS2_AsteroidCommunications</defName>
+        <label>小行星通信</label>
+        <description>在小行星上架设自有轨道中继器，为指定地区持续提供数据链覆盖。无需劫持卫星或征调舰队。</description>
+        <tab>DMS_Tab</tab>
+        <techLevel>Spacer</techLevel>
+        <baseCost>3000</baseCost>
+        <prerequisites>
+            <li>DMS2_WideAreaCommand</li>
+            <li>StandardGravtech</li>
+        </prerequisites>
+        <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+        <researchViewX>5.00</researchViewX>
+        <researchViewY>2.50</researchViewY>
+    </ResearchProjectDef>
+
+    <ThingDef ParentName="BuildingBase">
+        <defName>DMS2_DataLink_AsteroidRelay</defName>
+        <label>小行星轨道中继器</label>
+        <description>固定在小行星上的军用通信阵列。通电后可持续覆盖一个指定地区，信号可穿透厚岩顶。\n\n可在中继器或大型上行天线上指定地区。待机耗电 80 W，有机兵通过本机接入时自动升至 800 W。\n\n其他地图上的指挥源须与通电的大型上行天线接入同一数据网。小行星上的指挥源可用数据线直连中继器。机兵仍需安装网络适配器。\n\n仅在小行星地图保留时有效。离开前请确认地图不会被放弃，必要时建造逆重锚。</description>
+        <graphicData>
+            <texPath>Things/Building/DMSDataLink/AsteroidRelay</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
+            <drawSize>(5,5)</drawSize>
+            <drawOffset>(0,0,0.40)</drawOffset>
+        </graphicData>
+        <size>(4,4)</size>
+        <tickerType>Normal</tickerType>
+        <rotatable>false</rotatable>
+        <terrainAffordanceNeeded>Heavy</terrainAffordanceNeeded>
+        <passability>PassThroughOnly</passability>
+        <pathCost>50</pathCost>
+        <fillPercent>0.45</fillPercent>
+        <canOverlapZones>false</canOverlapZones>
+        <statBases>
+            <MaxHitPoints>450</MaxHitPoints>
+            <WorkToBuild>36000</WorkToBuild>
+            <Flammability>0</Flammability>
+        </statBases>
+        <costList>
+            <Steel>250</Steel>
+            <Plasteel>120</Plasteel>
+            <GravlitePanel>40</GravlitePanel>
+            <ComponentIndustrial>12</ComponentIndustrial>
+            <ComponentSpacer>4</ComponentSpacer>
+        </costList>
+        <building>
+            <destroySound>BuildingDestroyed_Metal_Big</destroySound>
+        </building>
+        <designationCategory>DMS_Category</designationCategory>
+        <researchPrerequisites><li>DMS2_AsteroidCommunications</li></researchPrerequisites>
+        <placeWorkers>
+            <li>DMS2_Datalink.PlaceWorker_AsteroidRelay</li>
+            <li>PlaceWorker_InvalidOverSubstructure</li>
+        </placeWorkers>
+        <!-- RimWorld lays out the inspect tabs from right to left. -->
+        <inspectorTabs>
+            <li>DMS2_Datalink.ITab_BuildingModifications</li>
+            <li>DMS2_Datalink.ITab_RelaySignals</li>
+        </inspectorTabs>
+        <comps>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+                <basePowerConsumption>80</basePowerConsumption>
+            </li>
+            <li Class="DMS2_Datalink.CompProperties_AsteroidRelay">
+                <activePowerConsumption>800</activePowerConsumption>
+            </li>
+            <li Class="CompProperties_Flickable"/>
+        </comps>
+    </ThingDef>
+
+    <GameConditionDef>
+        <defName>DMS2_DataLink_AsteroidCoverage</defName>
+        <conditionClass>DMS2_Datalink.GameCondition_AsteroidCoverage</conditionClass>
+        <label>区域性无线网络：小行星中继</label>
+        <description>小行星上的中继器正覆盖此地。机兵需要网络适配器和有效的指挥源。中继器断电或更换目标后，该设备提供的覆盖就会消失。</description>
+        <natural>false</natural>
+        <canAffectAllPlanetLayers>true</canAffectAllPlanetLayers>
+    </GameConditionDef>
+
+    <HediffDef ParentName="DMS2_DataLink_OrbitalLatencyBase">
+        <defName>DMS2_DataLink_WirelessLatency_Asteroid</defName>
+        <label>无线延迟：小行星中继</label>
+        <description>该机兵通过自建的小行星轨道中继器接收指令。厚岩顶会使延迟从低档升至高档。</description>
+        <initialSeverity>1</initialSeverity>
+        <maxSeverity>2</maxSeverity>
+    </HediffDef>
+</Defs>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ResearchProjectDef>
+        <defName>DMS2_MilitaryDataLink</defName>
+        <label>军用数据链</label>
+        <description>用数据线缆连接通讯台、无线接入点和无线基站。为机兵安装网络适配器后，机械师就能通过数据链指挥超出直接控制范围的机兵</description>
+        <tab>DMS_Tab</tab>
+        <techLevel>Industrial</techLevel>
+        <baseCost>1000</baseCost>
+        <prerequisites><li>MicroelectronicsBasics</li></prerequisites>
+        <researchViewX>3.00</researchViewX>
+        <researchViewY>2.50</researchViewY>
+    </ResearchProjectDef>
+
+    <ResearchProjectDef>
+        <defName>DMS2_WideAreaCommand</defName>
+        <label>广域指挥</label>
+        <description>利用大型上行天线，将指挥信号转发到远方地图</description>
+        <tab>DMS_Tab</tab>
+        <techLevel>Industrial</techLevel>
+        <baseCost>2000</baseCost>
+        <prerequisites>
+            <li>DMS2_MilitaryDataLink</li>
+            <li>DMS_AdvancedControl</li>
+        </prerequisites>
+        <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+        <researchViewX>4.00</researchViewX>
+        <researchViewY>2.50</researchViewY>
+    </ResearchProjectDef>
+
+    <ResearchProjectDef>
+        <defName>DMS2_AutomatedLogistics</defName>
+        <label>自动化后勤</label>
+        <description>建造不同规格的机兵维护柜和维护管线，为机兵提供充电和保养服务</description>
+        <tab>DMS_Tab</tab>
+        <techLevel>Industrial</techLevel>
+        <baseCost>1000</baseCost>
+        <prerequisites><li>DMS_UAVBasis</li></prerequisites>
+        <researchViewX>4.00</researchViewX>
+        <researchViewY>5.70</researchViewY>
+    </ResearchProjectDef>
+
+    <ResearchProjectDef>
+        <defName>DMS2_BuildingUpgrades</defName>
+        <label>建筑改进组件</label>
+        <description>在机械加工台制造可拆卸的建筑组件以增强建筑能力</description>
+        <tab>DMS_Tab</tab>
+        <techLevel>Industrial</techLevel>
+        <baseCost>600</baseCost>
+        <prerequisites><li>Machining</li></prerequisites>
+        <researchViewX>3.00</researchViewX>
+        <researchViewY>5.70</researchViewY>
+    </ResearchProjectDef>
+</Defs>

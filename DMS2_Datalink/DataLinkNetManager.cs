@@ -143,7 +143,7 @@ public class DataLinkNetManager : MapComponent
             radio.ActiveLinkCount = 0;
 
         var relay = Find.World?.GetComponent<OrbitalRelayWorld>();
-        if (relay?.Links.Count == 0) relay = null;
+        if (relay?.Links.Count == 0 && !CompAsteroidRelay.HasCoverage(map.Tile)) relay = null;
         if (!firstRefresh && previousLinks.Count == 0 && allNets.Count == 0 && relay == null) return;
         foreach (Pawn mech in map.mapPawns.SpawnedColonyMechs)
         {
@@ -187,11 +187,14 @@ public class DataLinkNetManager : MapComponent
         if (relay != null)
         {
             var orbital = relay.GetUsableLink(mech, overseer, CommandSourceMap(overseer), mech.Position,
-                out float severity, out var uplink);
+                out float severity, out var uplink, out var asteroid);
             if (orbital != null)
             {
-                uplink.NotifyTransmitting(Find.TickManager.TicksGame);
-                SetLatency(mech, orbital.LatencyDef, severity, adapter.Part);
+                // A commander wired to a relay on its own asteroid needs no antenna.
+                int now = Find.TickManager.TicksGame;
+                uplink?.NotifyTransmitting(now);
+                asteroid?.NotifyForwarding(now, overseer);
+                SetLatency(mech, orbital, severity, adapter.Part);
                 return true;
             }
         }
@@ -260,7 +263,8 @@ public class DataLinkNetManager : MapComponent
                      hediff.def == DataLinkDefOf.DMS2_DataLink_WirelessLatency_AP6 ||
                      hediff.def == DataLinkDefOf.DMS2_DataLink_WirelessLatency_MLO ||
                      hediff.def == DataLinkDefOf.DMS2_DataLink_WirelessLatency_SatelliteHijack ||
-                     hediff.def == DataLinkDefOf.DMS2_DataLink_WirelessLatency_RelayFacility)
+                     hediff.def == DataLinkDefOf.DMS2_DataLink_WirelessLatency_RelayFacility ||
+                     hediff.def == DataLinkDefOf.DMS2_DataLink_WirelessLatency_Asteroid)
             {
                 mech.health.RemoveHediff(hediff);
             }

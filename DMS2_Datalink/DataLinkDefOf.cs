@@ -18,6 +18,9 @@ public static class DataLinkDefOf
     public static JobDef DMS2_UseCommsConsoleDataLink;
     public static GameConditionDef DMS2_DataLink_OrbitalRelay;
     public static GameConditionDef DMS2_DataLink_OrbitalRelayFacility;
+    [MayRequireOdyssey] public static ThingDef DMS2_DataLink_AsteroidRelay;
+    [MayRequireOdyssey] public static GameConditionDef DMS2_DataLink_AsteroidCoverage;
+    [MayRequireOdyssey] public static HediffDef DMS2_DataLink_WirelessLatency_Asteroid;
 
     static DataLinkDefOf()
     {

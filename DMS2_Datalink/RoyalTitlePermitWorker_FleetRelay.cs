@@ -11,7 +11,8 @@ public sealed class RoyalTitlePermitWorker_FleetRelay : RoyalTitlePermitWorker
         AcceptanceReport report = CanRequestRelay(map, pawn, faction, out _);
         if (!report.Accepted)
         {
-            yield return new FloatMenuOption($"{def.LabelCap}（{report.Reason}）", null);
+            yield return new FloatMenuOption(
+                "DMS2_FleetRelayUnavailable".Translate(def.LabelCap, report.Reason).ToString(), null);
             yield break;
         }
 
@@ -23,11 +24,11 @@ public sealed class RoyalTitlePermitWorker_FleetRelay : RoyalTitlePermitWorker
     {
         permit = pawn.royalty?.GetPermit(def, faction);
         if (permit == null)
-            return "需要轨道中继设施许可";
+            return "DMS2_FleetRelayRequiresPermit".Translate();
 
         if (!pawn.Spawned || pawn.Map != sourceMap || !sourceMap.IsPlayerHome ||
             !sourceMap.Tile.Valid || sourceMap.IsPocketMap)
-            return "需要在殖民地地图上请求中继";
+            return "DMS2_FleetRelayRequiresColonyMap".Translate();
 
         if (AidDisabled_NewTemp(sourceMap, pawn, faction, out string reason, temperatureMatters: false))
             return reason;
@@ -35,11 +36,11 @@ public sealed class RoyalTitlePermitWorker_FleetRelay : RoyalTitlePermitWorker
         int now = Find.TickManager.TicksGame;
         int remaining = permit.LastUsedTick + def.CooldownTicks - now;
         if (permit.LastUsedTick >= 0 && remaining > 0)
-            return $"冷却中，剩余 {remaining.ToStringTicksToPeriod()}";
+            return "DMS2_FleetRelayCooldown".Translate(remaining.ToStringTicksToPeriod());
 
         var manager = sourceMap.GetComponent<DataLinkNetManager>();
         if (manager == null || !manager.GetAllNets.Exists(net => net.HasPoweredUplinkAntenna))
-            return "需要通电的上行天线";
+            return "DMS2_FleetRelayRequiresPoweredUplink".Translate();
 
         return AcceptanceReport.WasAccepted;
     }

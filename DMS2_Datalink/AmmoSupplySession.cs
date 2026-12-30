@@ -47,14 +47,19 @@ public sealed class AmmoSupplySession : IExposable
     public void Tick(CompBuildingModifications consumer, int now, Pawn pawn = null)
     {
         Thing building = consumer.parent;
-        if (!CeAmmoAdapter.Available) { statusKey = "DMS2_ModuleRequiresCE"; return; }
         if (building is Building_MechMaintenanceCabinet && pawn == null)
         { Cancel(building); statusKey = "DMS2_CabinetWaitingForMech"; return; }
         try
         {
             if (reloadingWeapon == null) { statusKey = null; ClearReloadEffect(); }
             if (pawn != null) CeAmmoAdapter.RecoverWeapon(pawn);
-            Thing[] weapons = pawn != null ? CeAmmoAdapter.Weapons(pawn).ToArray() : new[] { CeAmmoAdapter.TurretGun(building) };
+            if (!CeAmmoAdapter.Available) { statusKey = "DMS2_ModuleRequiresCE"; return; }
+            MaintenanceNet network = consumer.HasOnlineAmmoSupply ? consumer.net : null;
+            // Backpack weapons still generate reserve requests during repairs.
+            // Wait for manipulation before handling them, including an in-progress reload.
+            Thing[] weapons = pawn != null
+                ? CeAmmoAdapter.Weapons(pawn, includeInventory: pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)).ToArray()
+                : new[] { CeAmmoAdapter.TurretGun(building) };
             if (building is Building_Turret turret)
             {
                 lastEnemyTick = Math.Max(lastEnemyTick, turret.LastAttackTargetTick);
@@ -67,7 +72,7 @@ public sealed class AmmoSupplySession : IExposable
                 else if (now >= finishTick)
                 {
                     ThingComp ammo = CeAmmoAdapter.Ammo(reloadingWeapon);
-                    bool loaded = ammo != null && CeAmmoAdapter.Load(pawn, ammo, consumer.net);
+                    bool loaded = ammo != null && CeAmmoAdapter.Load(pawn, ammo, network);
                     Cancel(building);
                     statusKey = loaded ? "DMS2_AmmoLoaded" : "DMS2_AmmoLoadFailed";
                 }
@@ -78,18 +83,22 @@ public sealed class AmmoSupplySession : IExposable
                 }
             }
 
-            if (pawn != null) CeAmmoAdapter.FillReserves(pawn, consumer.net);
+            if (pawn != null)
+            {
+                if (network != null) CeAmmoAdapter.FillReserves(pawn, network);
+                CeAmmoAdapter.SelectCarriedTurretAmmo(pawn, weapons);
+            }
             if (reloadingWeapon != null) return;
             foreach (Thing weapon in weapons)
             {
                 ThingComp ammo = CeAmmoAdapter.Ammo(weapon);
-                CeAmmoAdapter.PrepareAmmoSelection(pawn, ammo, consumer.net);
+                CeAmmoAdapter.PrepareAmmoSelection(pawn, ammo, network);
                 if (!CeAmmoAdapter.NeedsReload(ammo)) continue;
                 if (pawn == null && (CeAmmoAdapter.Bool(building, "isReloading") ||
                     building.Map.reservationManager.IsReserved(building) || building is Building_Turret { AttackVerb.Bursting: true })) continue;
                 if (pawn == null && CeAmmoAdapter.Loaded(ammo) > 0 && now - lastEnemyTick < CeAmmoAdapter.PeaceTicks(ammo))
                 { statusKey = "DMS2_AmmoWaitingForCombatEnd"; continue; }
-                if (!CeAmmoAdapter.CanSupply(pawn, ammo, consumer.net))
+                if (!CeAmmoAdapter.CanSupply(pawn, ammo, network))
                 { statusKey = "DMS2_AmmoUnavailable"; continue; }
                 reloadingWeapon = weapon;
                 finishTick = now + CeAmmoAdapter.ReloadTicks(ammo);

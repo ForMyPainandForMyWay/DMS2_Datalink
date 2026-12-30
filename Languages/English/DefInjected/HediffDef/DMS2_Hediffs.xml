@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_DataLink_WirelessLatency.label>Wireless Latency</DMS2_DataLink_WirelessLatency.label>
+    <DMS2_DataLink_WirelessLatency.description>This automatroid is connected to the datalink network through a wireless access point, which introduces wireless transmission latency.</DMS2_DataLink_WirelessLatency.description>
+    <DMS2_DataLink_WirelessLatency.stages.1.label>Low Latency</DMS2_DataLink_WirelessLatency.stages.1.label>
+    <DMS2_DataLink_WirelessLatency.stages.2.label>Moderate Latency</DMS2_DataLink_WirelessLatency.stages.2.label>
+    <DMS2_DataLink_WirelessLatency.stages.3.label>High Latency</DMS2_DataLink_WirelessLatency.stages.3.label>
+    <DMS2_DataLink_WirelessLatency_AP24.label>Wireless Latency: 2.4G Network</DMS2_DataLink_WirelessLatency_AP24.label>
+    <DMS2_DataLink_WirelessLatency_AP24.description>This automatroid is connected to the datalink network through a wireless access point, which introduces wireless transmission latency.</DMS2_DataLink_WirelessLatency_AP24.description>
+    <DMS2_DataLink_WirelessLatency_AP24.stages.1.label>Low Latency</DMS2_DataLink_WirelessLatency_AP24.stages.1.label>
+    <DMS2_DataLink_WirelessLatency_AP24.stages.2.label>Moderate Latency</DMS2_DataLink_WirelessLatency_AP24.stages.2.label>
+    <DMS2_DataLink_WirelessLatency_AP24.stages.3.label>High Latency</DMS2_DataLink_WirelessLatency_AP24.stages.3.label>
+    <DMS2_DataLink_WirelessLatency_AP5.label>Wireless Latency: 5G Network</DMS2_DataLink_WirelessLatency_AP5.label>
+    <DMS2_DataLink_WirelessLatency_AP5.description>This automatroid is connected to the datalink network through a wireless access point, which introduces wireless transmission latency.</DMS2_DataLink_WirelessLatency_AP5.description>
+    <DMS2_DataLink_WirelessLatency_AP5.stages.1.label>Low Latency</DMS2_DataLink_WirelessLatency_AP5.stages.1.label>
+    <DMS2_DataLink_WirelessLatency_AP5.stages.2.label>Moderate Latency</DMS2_DataLink_WirelessLatency_AP5.stages.2.label>
+    <DMS2_DataLink_WirelessLatency_AP5.stages.3.label>High Latency</DMS2_DataLink_WirelessLatency_AP5.stages.3.label>
+    <DMS2_DataLink_WirelessLatency_AP6.label>Wireless Latency: 6G Network</DMS2_DataLink_WirelessLatency_AP6.label>
+    <DMS2_DataLink_WirelessLatency_AP6.description>This automatroid is connected to the datalink network through a wireless access point, which introduces wireless transmission latency.</DMS2_DataLink_WirelessLatency_AP6.description>
+    <DMS2_DataLink_WirelessLatency_AP6.stages.1.label>Low Latency</DMS2_DataLink_WirelessLatency_AP6.stages.1.label>
+    <DMS2_DataLink_WirelessLatency_AP6.stages.2.label>Moderate Latency</DMS2_DataLink_WirelessLatency_AP6.stages.2.label>
+    <DMS2_DataLink_WirelessLatency_AP6.stages.3.label>High Latency</DMS2_DataLink_WirelessLatency_AP6.stages.3.label>
+    <DMS2_DataLink_WirelessLatency_MLO.label>Wireless Latency: MLO Aggregation</DMS2_DataLink_WirelessLatency_MLO.label>
+    <DMS2_DataLink_WirelessLatency_MLO.description>This automatroid is receiving commands through wireless access points on multiple bands at the same time; multi-band link aggregation reduces its wireless transmission latency.</DMS2_DataLink_WirelessLatency_MLO.description>
+    <DMS2_DataLink_WirelessLatency_MLO.stages.1.label>Low Latency</DMS2_DataLink_WirelessLatency_MLO.stages.1.label>
+    <DMS2_DataLink_WirelessLatency_MLO.stages.2.label>Moderate Latency</DMS2_DataLink_WirelessLatency_MLO.stages.2.label>
+    <DMS2_DataLink_WirelessLatency_MLO.stages.3.label>High Latency</DMS2_DataLink_WirelessLatency_MLO.stages.3.label>
+    <DMS2_DataLink_WirelessLatency_SatelliteHijack.label>Wireless Latency: Hijacked Orbital Satellite</DMS2_DataLink_WirelessLatency_SatelliteHijack.label>
+    <DMS2_DataLink_WirelessLatency_SatelliteHijack.description>This automatroid is receiving commands through a hijacked orbital satellite. Satellite transmission reduces its manipulation capacity.</DMS2_DataLink_WirelessLatency_SatelliteHijack.description>
+    <DMS2_DataLink_WirelessLatency_RelayFacility.label>Wireless Latency: Orbital Relay Facility</DMS2_DataLink_WirelessLatency_RelayFacility.label>
+    <DMS2_DataLink_WirelessLatency_RelayFacility.description>This automatroid is receiving commands through an orbital relay facility, which normally has only low latency. When it is beneath overhead mountain, signal attenuation raises the latency to the high tier.</DMS2_DataLink_WirelessLatency_RelayFacility.description>
+    <DMS2_DataLink_NetworkAdapter.label>Datalink Network Adapter</DMS2_DataLink_NetworkAdapter.label>
+    <DMS2_DataLink_NetworkAdapter.description>An installed datalink network adapter. This automatroid can execute commands through a wireless access point covering its current position after leaving the mechanitor's direct control range.\n\nRemoving the adapter returns the item.</DMS2_DataLink_NetworkAdapter.description>
+    <DMS2_DataLink_NetworkAdapter_MLO.label>MLO Datalink Network Adapter</DMS2_DataLink_NetworkAdapter_MLO.label>
+    <DMS2_DataLink_NetworkAdapter_MLO.description>An MLO datalink network adapter installed in an automatroid's brain or integrated processor.\nThis automatroid can connect to wireless access points on different bands within the same datalink network at the same time.\n\nRemoving the adapter returns the item.</DMS2_DataLink_NetworkAdapter_MLO.description>
+    <DMS2_MechMaintenance.label>Automatroid Servicing</DMS2_MechMaintenance.label>
+    <DMS2_MechMaintenance.description>Servicing progress is accumulating. One day of servicing in a powered maintenance cabinet reaches 100%, converting the automatroid to Deployment Ready. Leaving the cabinet or cutting power to it reduces progress by 10 percentage points per hour; progress resumes accumulating after returning to the cabinet.</DMS2_MechMaintenance.description>
+    <DMS2_MechReady.label>Deployment Ready</DMS2_MechReady.label>
+    <DMS2_MechReady.description>Servicing is complete. The automatroid can activate Battlefield Deployment once. This state remains until the ability is successfully activated; returning to the cabinet does not accumulate servicing again.</DMS2_MechReady.description>
+    <DMS2_BattlefieldDeploymentBoost.label>Battlefield Deployment</DMS2_BattlefieldDeploymentBoost.label>
+    <DMS2_BattlefieldDeploymentBoost.description>Thanks to meticulous servicing, the automatroid enters a highly efficient combat state: move speed is increased by 20%, and melee hit chance and shooting accuracy are increased by 10%, lasting for one hour.</DMS2_BattlefieldDeploymentBoost.description>
+</LanguageData>

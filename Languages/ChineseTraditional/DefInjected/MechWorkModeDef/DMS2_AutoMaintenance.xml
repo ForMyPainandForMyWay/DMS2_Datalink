@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_AutoMaintenance.label>自動維護</DMS2_AutoMaintenance.label>
+    <DMS2_AutoMaintenance.description>未綁定的機兵會自動認領尺寸合適的通電空櫃。機兵未徵召時會自動返回所屬維護櫃；保養完成後，機兵出櫃即可使用一次戰場投放。</DMS2_AutoMaintenance.description>
+</LanguageData>

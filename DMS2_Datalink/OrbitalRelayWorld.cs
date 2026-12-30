@@ -89,7 +89,7 @@ public sealed class OrbitalRelayWorld : WorldComponent
     public override void WorldComponentTick()
     {
         int now = Find.TickManager.TicksGame;
-        if (links.Count == 0 || now % 60 != 0)
+        if (now % 60 != 0 || (links.Count == 0 && DataLinkDefOf.DMS2_DataLink_AsteroidRelay == null))
             return;
 
         links.RemoveAll(link => link.ExpiresAtTick <= now);
@@ -103,9 +103,26 @@ public sealed class OrbitalRelayWorld : WorldComponent
         foreach (Map map in Find.Maps)
         {
             if (!map.Tile.Valid || map.IsPocketMap) continue;
-            SyncMapCondition(map, now, OrbitalRelayKind.SatelliteHijack, DataLinkDefOf.DMS2_DataLink_OrbitalRelay);
-            SyncMapCondition(map, now, OrbitalRelayKind.RelayFacility, DataLinkDefOf.DMS2_DataLink_OrbitalRelayFacility);
+            if (links.Count != 0)
+            {
+                SyncMapCondition(map, now, OrbitalRelayKind.SatelliteHijack, DataLinkDefOf.DMS2_DataLink_OrbitalRelay);
+                SyncMapCondition(map, now, OrbitalRelayKind.RelayFacility, DataLinkDefOf.DMS2_DataLink_OrbitalRelayFacility);
+            }
+            if (DataLinkDefOf.DMS2_DataLink_AsteroidRelay != null) SyncAsteroidCoverage(map);
         }
+    }
+
+    private static void SyncAsteroidCoverage(Map map)
+    {
+        var manager = map.gameConditionManager;
+        var def = DataLinkDefOf.DMS2_DataLink_AsteroidCoverage;
+        var existing = manager.ActiveConditions.Find(c => c.def == def);
+        if (!CompAsteroidRelay.HasCoverage(map.Tile))
+            existing?.End();
+        else if (existing != null)
+            existing.TicksLeft = 120;
+        else
+            manager.RegisterCondition(GameConditionMaker.MakeCondition(def, 120));
     }
 
     private void SyncMapCondition(Map map, int now, OrbitalRelayKind kind, GameConditionDef def)
@@ -131,20 +148,33 @@ public sealed class OrbitalRelayWorld : WorldComponent
         }
     }
 
+    private static CompOrbitalAntenna FindUplink(List<DataNet> nets, Pawn overseer, bool requiresTelevision)
+    {
+        foreach (var net in nets)
+        {
+            var antenna = net.UplinkFor(overseer, requiresTelevision);
+            if (antenna != null) return antenna;
+        }
+        return null;
+    }
+
     // Both callers have checked the adapter. Only the scheduled link refresh
     // commits the selected antenna, never targeting previews.
-    internal OrbitalRelayLink GetUsableLink(Pawn mech, Pawn overseer, Map sourceMap, IntVec3 targetCell,
-        out float severity, out CompOrbitalAntenna uplink)
+    internal HediffDef GetUsableLink(Pawn mech, Pawn overseer, Map sourceMap, IntVec3 targetCell,
+        out float severity, out CompOrbitalAntenna uplink, out CompAsteroidRelay relay)
     {
         severity = 0f;
         uplink = null;
+        relay = null;
         Map targetMap = mech.Map;
-        if (links.Count == 0 || sourceMap == null || targetMap == null ||
+        if (overseer == null || sourceMap == null || targetMap == null ||
             !sourceMap.Tile.Valid || !targetMap.Tile.Valid ||
             sourceMap.IsPocketMap || targetMap.IsPocketMap ||
             !targetCell.InBounds(targetMap))
             return null;
 
+        var asteroid = sourceMap != targetMap ? CompAsteroidRelay.FindProvider(targetMap.Tile) : null;
+        if (asteroid == null && links.Count == 0) return null;
         var manager = sourceMap.GetComponent<DataLinkNetManager>();
         if (manager == null) return null;
 
@@ -152,7 +182,23 @@ public sealed class OrbitalRelayWorld : WorldComponent
         bool coveredTarget = targetCell == mech.Position ? coveredMech :
             targetMap.roofGrid.RoofAt(targetCell)?.isThickRoof == true;
         int now = Find.TickManager.TicksGame;
-        OrbitalRelayLink bestLink = null;
+        HediffDef bestLink = null;
+        var nets = manager.GetAllNets; // Flush any cable removals before testing a direct connection.
+        if (asteroid != null)
+        {
+            if (PlaceWorker_AsteroidRelay.IsAsteroid(sourceMap))
+                relay = CompAsteroidRelay.FindProvider(targetMap.Tile, sourceMap, overseer);
+            if (relay == null)
+            {
+                uplink = FindUplink(nets, overseer, requiresTelevision: false);
+                if (uplink != null) relay = asteroid;
+            }
+            if (relay != null)
+            {
+                bestLink = DataLinkDefOf.DMS2_DataLink_WirelessLatency_Asteroid;
+                severity = coveredMech ? bestLink.maxSeverity : bestLink.initialSeverity;
+            }
+        }
         foreach (OrbitalRelayLink link in links)
         {
             if (link.Source != sourceMap.Tile || link.Target != targetMap.Tile || link.ExpiresAtTick <= now)
@@ -163,15 +209,12 @@ public sealed class OrbitalRelayWorld : WorldComponent
 
             float linkSeverity = link.LatencySeverity(coveredMech);
             if (bestLink != null && linkSeverity >= severity) continue;
-            foreach (var net in manager.GetAllNets)
-            {
-                var provider = net.UplinkFor(overseer, requiresTelevision: hijacked);
-                if (provider == null) continue;
-                bestLink = link;
-                severity = linkSeverity;
-                uplink = provider;
-                break;
-            }
+            var provider = FindUplink(nets, overseer, requiresTelevision: hijacked);
+            if (provider == null) continue;
+            bestLink = link.LatencyDef;
+            severity = linkSeverity;
+            uplink = provider;
+            relay = null;
         }
         return bestLink;
     }

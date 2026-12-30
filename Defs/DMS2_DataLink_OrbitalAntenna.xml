@@ -3,17 +3,17 @@
     <ThingDef ParentName="BuildingBase">
         <defName>DMS2_DataLink_OrbitalAntenna</defName>
         <label>大型上行天线</label>
-        <description>向轨道卫星或舰队中继设施发送数据链信号。待机耗电 50 W，实际指挥机兵时耗电 700 W。同一子网有多座天线时只启用一座传输，其余天线待机备用。</description>
+        <description>向能够转发信号的轨道设施发送数据链信号，将信号覆盖到目标地点，以跨越地理限制实现广域信号覆盖。可以通过征调殖民舰队的轨道中继设施，或者制作劫持工具骇入网络内的液晶/巨屏电视所连接的古代卫星获取轨道中继支援。</description>
 
         <graphicData>
             <texPath>Things/Building/DMSDataLink/OrbitalAntenna</texPath>
             <graphicClass>Graphic_Single</graphicClass>
             <drawRotated>false</drawRotated>
-            <!-- 保留天线原有比例，仅将贴图底盘收至 322 像素，贴合 3×3 占地。 -->
-            <drawSize>(9.55,9.55)</drawSize>
-            <drawOffset>(0.27,0,2.59)</drawOffset>
+            <!-- 1024 像素画布，每格 100 像素。底座中心 (512,800) 对齐 4×4 占地中心。 -->
+            <drawSize>(10.24,10.24)</drawSize>
+            <drawOffset>(0,0,2.88)</drawOffset>
         </graphicData>
-        <size>(3,3)</size>
+        <size>(4,4)</size>
         <altitudeLayer>ItemImportant</altitudeLayer>
         <tickerType>Normal</tickerType>
         <rotatable>false</rotatable>
@@ -39,6 +39,7 @@
             <destroySound>BuildingDestroyed_Metal_Big</destroySound>
         </building>
         <designationCategory>DMS_Category</designationCategory>
+        <researchPrerequisites><li>DMS2_WideAreaCommand</li></researchPrerequisites>
 
 
         <comps>

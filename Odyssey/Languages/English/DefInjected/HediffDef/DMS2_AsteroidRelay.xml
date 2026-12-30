@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_DataLink_WirelessLatency_Asteroid.label>Wireless latency: asteroid relay</DMS2_DataLink_WirelessLatency_Asteroid.label>
+    <DMS2_DataLink_WirelessLatency_Asteroid.description>This mech receives orders through a colony-built asteroid relay. Overhead mountain raises latency from low to high.</DMS2_DataLink_WirelessLatency_Asteroid.description>
+</LanguageData>

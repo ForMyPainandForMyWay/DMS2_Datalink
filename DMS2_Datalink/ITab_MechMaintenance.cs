@@ -52,6 +52,7 @@ public sealed class ITab_MechMaintenance : ITab
         if (mods.HasRepairModule) rows++;
         if (mods.HasDataLink) rows++;
         if (mods.HasAmmoFeeder) rows++;
+        if (cabinet.NeedsAmmoAt(index)) rows++;
         return rows;
     }
 
@@ -129,6 +130,16 @@ public sealed class ITab_MechMaintenance : ITab
                 cabinet.GetComp<CompMaintenanceCabinetDataLink>().CommandStatus(index));
         if (mods.HasAmmoFeeder)
             DrawStatus(NextRow(), "DMS2_CabinetAmmoSupply".Translate(), AmmoStatus(cabinet, mods, index));
+        if (cabinet.NeedsAmmoAt(index))
+        {
+            Rect row = NextRow();
+            bool requested = cabinet.AmmoRequestedAt(index);
+            DrawLabel(row, "DMS2_CabinetAmmoHaul".Translate());
+            var button = new Rect(row.x + LabelWidth, row.y + 1f, row.width - LabelWidth - 12f, RowHeight - 2f);
+            if (Widgets.ButtonText(button, (requested ? "DMS2_CancelAmmoHaul" : "DMS2_RequestAmmoHaul").Translate()))
+                cabinet.RequestAmmo(index, !requested);
+            TooltipHandler.TipRegion(row, "DMS2_AmmoHaulTip".Translate());
+        }
         return y;
     }
 

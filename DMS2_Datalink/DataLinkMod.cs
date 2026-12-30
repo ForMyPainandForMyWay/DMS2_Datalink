@@ -49,7 +49,7 @@ public static class Patch_InMechanitorCommandRange
 
         Map sourceMap = DataLinkNetManager.CommandSourceMap(overseer);
         var relay = Find.World?.GetComponent<OrbitalRelayWorld>();
-        if (relay != null && relay.GetUsableLink(mech, overseer, sourceMap, target.Cell, out _, out _) != null)
+        if (relay != null && relay.GetUsableLink(mech, overseer, sourceMap, target.Cell, out _, out _, out _) != null)
         {
             __result = true;
             return;

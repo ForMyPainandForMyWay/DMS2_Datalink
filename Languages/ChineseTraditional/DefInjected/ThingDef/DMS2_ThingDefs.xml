@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_DataLink_AP_6G.label>無線接入點（6G）</DMS2_DataLink_AP_6G.label>
+    <DMS2_DataLink_AP_6G.description>運作於 6GHz 頻率的無線接入點（AP），可透過資料線纜將其接入資料鏈網路，進而將網路內監督者的控制訊號在其周圍廣播。</DMS2_DataLink_AP_6G.description>
+    <DMS2_CamouflageModule.label>偽裝模組</DMS2_CamouflageModule.label>
+    <DMS2_CamouflageModule.description>以樹枝和雜葉綑紮而成的偽裝套件，可安裝到無線接入點或基站上以混淆視線，避免該設施遭人惡意破壞。</DMS2_CamouflageModule.description>
+    <DMS2_DataLink_DataCable.label>資料線纜</DMS2_DataLink_DataCable.label>
+    <DMS2_DataLink_DataCable.description>資料線纜，用於將網路設施連接起來，搭建有線資料鏈路網路。</DMS2_DataLink_DataCable.description>
+    <DMS2_DataLink_HiddenDataCable.label>地下資料線纜</DMS2_DataLink_HiddenDataCable.label>
+    <DMS2_DataLink_HiddenDataCable.description>埋入地下的資料線纜，可在牆體、地板及其他建築下方鋪設並組成資料鏈路網路。</DMS2_DataLink_HiddenDataCable.description>
+    <DMS2_DataLink_BaseStation_2G.label>2.4GHz 無線基站</DMS2_DataLink_BaseStation_2G.label>
+    <DMS2_DataLink_BaseStation_2G.description>運作於 2.4GHz 頻段的大型無線基站，為接入的資料鏈網路提供更大範圍的訊號涵蓋。\n由於其高度比 AP 更高，因此可無視與機兵之間由牆體造成的延遲。</DMS2_DataLink_BaseStation_2G.description>
+    <DMS2_DataLink_BaseStation_5G.label>5GHz 無線基站</DMS2_DataLink_BaseStation_5G.label>
+    <DMS2_DataLink_BaseStation_5G.description>運作於 5GHz 頻段的大型無線基站，為接入的資料鏈網路提供更大範圍的訊號涵蓋。\n由於其高度比 AP 更高，因此可無視與機兵之間由牆體造成的延遲。</DMS2_DataLink_BaseStation_5G.description>
+    <DMS2_DataLink_BaseStation_6G.label>6GHz 無線基站</DMS2_DataLink_BaseStation_6G.label>
+    <DMS2_DataLink_BaseStation_6G.description>運作於 6GHz 頻段的大型無線基站，為接入的資料鏈網路提供更大範圍的訊號涵蓋。\n由於其高度比 AP 更高，因此可無視與機兵之間由牆體造成的延遲。</DMS2_DataLink_BaseStation_6G.description>
+    <DMS2_DataLink_NetworkAdapter.label>資料鏈路網路適配器</DMS2_DataLink_NetworkAdapter.label>
+    <DMS2_DataLink_NetworkAdapter.description>一塊為機兵設計的資料鏈路網路適配器，俗稱網卡。\n將它安裝到腦部的電腦核心或機體的集成處理器後，機兵才能辨識殖民地的資料鏈協定，並透過無線接入點（AP）接入資料鏈路網路。\n\n只有安裝了適配器的機兵，才能在脫離御機使直接指揮範圍後，透過通訊台與無線接入點維持指揮鏈路。普通適配器只能與一個無線接入點保持連線。</DMS2_DataLink_NetworkAdapter.description>
+    <DMS2_DataLink_NetworkAdapter_MLO.label>MLO 資料鏈路網路適配器</DMS2_DataLink_NetworkAdapter_MLO.label>
+    <DMS2_DataLink_NetworkAdapter_MLO.description>一塊支援多鏈路聚合技術（MLO）的資料鏈路網路適配器，可安裝於電腦核心或集成處理器。\n在脫離御機使直接指揮範圍後，機兵可同時連接同一資料鏈路網路中不同頻段的無線接入點，透過鏈路聚合降低延遲。</DMS2_DataLink_NetworkAdapter_MLO.description>
+    <DMS2_DataLink_OrbitalAntenna.label>大型上行天線</DMS2_DataLink_OrbitalAntenna.label>
+    <DMS2_DataLink_OrbitalAntenna.description>向能夠轉發訊號的軌道設施發送資料鏈訊號，使訊號涵蓋目標地點，以跨越地理限制實現廣域訊號涵蓋。可透過徵調殖民艦隊的軌道中繼設施，或製作劫持工具駭入網路內液晶電視／Mega液晶電視所連接的古代衛星，取得軌道中繼支援。</DMS2_DataLink_OrbitalAntenna.description>
+    <DMS2_DataLink_SatelliteHijacker.label>軌道衛星劫持器</DMS2_DataLink_SatelliteHijacker.label>
+    <DMS2_DataLink_SatelliteHijacker.description>一件用於臨時徵調軌道衛星並將其用作資料鏈中繼設施的可攜式裝置。\n它會向為娛樂電視提供訊號的遙遠古代衛星發送偽裝資料封包，使衛星在殖民地與目標地圖之間開啟一條全雙工的虛擬電路通道。\n進而使配備大型上行天線並接入液晶電視（或 Mega液晶電視）的資料鏈路網路，能向目標地圖廣播無線訊號。\n\n然而，由於該衛星原本用於娛樂用途，因此訊號的延遲程度較高，且無法穿透山岩頂。</DMS2_DataLink_SatelliteHijacker.description>
+    <DMS2_DataLink_SatelliteHijacker.comps.0.useLabel>使用軌道衛星劫持器</DMS2_DataLink_SatelliteHijacker.comps.0.useLabel>
+    <DMS2_DataLink_AP_2G.label>無線接入點（2.4G）</DMS2_DataLink_AP_2G.label>
+    <DMS2_DataLink_AP_2G.description>運作於 2.4GHz 的無線接入點（AP）。</DMS2_DataLink_AP_2G.description>
+    <DMS2_AutoRepairModule.label>自動維修模組</DMS2_AutoRepairModule.label>
+    <DMS2_AutoRepairModule.description>可安裝於各型機兵維護櫃，整櫃額外耗電 100 W。各機位可同時維修，優先修復機體損傷，再恢復缺失部件，最後修復穿戴的護甲。\n\n自動維修速度相當於對應製作等級的御機使。普通櫃和三聯櫃為 15 級，中型櫃（重型機兵）為 10 級，大型櫃（超重型機兵）為 5 級。</DMS2_AutoRepairModule.description>
+    <DMS2_MaintenanceDataLinkModule.label>資料鏈模組</DMS2_MaintenanceDataLinkModule.label>
+    <DMS2_MaintenanceDataLinkModule.description>安裝於各型機兵維護櫃。安裝後，維護櫃會接入資料鏈網路，櫃內指揮型機兵的下屬可在網路的無線接入點涵蓋範圍內繼續獲得指揮。</DMS2_MaintenanceDataLinkModule.description>
+    <DMS2_AutoAmmoFeeder.label>自動供彈機</DMS2_AutoAmmoFeeder.label>
+    <DMS2_AutoAmmoFeeder.description>安裝於各型機兵維護櫃與砲塔。安裝後可透過維護管線從維護終端補給彈藥，並產生 50 W 的額外耗電。</DMS2_AutoAmmoFeeder.description>
+    <DMS2_MaintenanceTerminal.label>維護終端</DMS2_MaintenanceTerminal.label>
+    <DMS2_MaintenanceTerminal.description>恆溫恆濕的地下式自動彈藥庫，彈藥庫存存放於地下，透過維護管線供給維護櫃和自動砲塔。\n\n透過「貨運計畫」填寫存取數量並確認，殖民者會自行啟動維護終端；搬運途中可透過「貨運計畫」調整尚未完成的裝卸安排，也可以使用「立即存入」「撤銷本次貨運」結束或取消本次貨運。</DMS2_MaintenanceTerminal.description>
+    <DMS2_MaintenancePipe.label>維護管線</DMS2_MaintenancePipe.label>
+    <DMS2_MaintenancePipe.description>連接維護終端與安裝了自動供彈機的建築，將維護終端內部的彈藥運送到需要的地方。</DMS2_MaintenancePipe.description>
+    <DMS2_MaintenanceHiddenPipe.label>地下維護管線</DMS2_MaintenanceHiddenPipe.label>
+    <DMS2_MaintenanceHiddenPipe.description>埋入地下的維護管線，可在牆體、地板及其他建築下方鋪設，連接維護終端與安裝了自動供彈機的建築。</DMS2_MaintenanceHiddenPipe.description>
+    <DMS2_MechMaintenanceCabinet.label>機兵維護櫃</DMS2_MechMaintenanceCabinet.label>
+    <DMS2_MechMaintenanceCabinet.description>一個配備充電保養機械與各類擴充模組介面的機兵維護櫃，僅限輕型或中型機兵使用。指定給一名機兵後，會為其提供基礎的充電與保養；自動維護模式下的機兵會在未徵召時返回自己的維護櫃。\n\n機兵在其中保養一天後會進入整裝待發狀態，可主動使用一次戰場投放，獲得短暫的部署增益。</DMS2_MechMaintenanceCabinet.description>
+    <DMS2_MechMaintenanceCabinetMedium.label>中型機兵維護櫃</DMS2_MechMaintenanceCabinetMedium.label>
+    <DMS2_MechMaintenanceCabinetMedium.description>一個配備充電保養機械與各類擴充模組介面的機兵維護櫃，僅限重型機兵使用。指定給一名機兵後，會為其提供基礎的充電與保養；自動維護模式下的機兵會在未徵召時返回自己的維護櫃。\n\n機兵在其中保養一天後會進入整裝待發狀態，可主動使用一次戰場投放，獲得短暫的部署增益。</DMS2_MechMaintenanceCabinetMedium.description>
+    <DMS2_MechMaintenanceCabinetLarge.label>大型機兵維護櫃</DMS2_MechMaintenanceCabinetLarge.label>
+    <DMS2_MechMaintenanceCabinetLarge.description>一個配備充電保養機械與各類擴充模組介面的機兵維護櫃，僅限超重型機兵使用。指定給一名機兵後，會為其提供基礎的充電與保養；自動維護模式下的機兵會在未徵召時返回自己的維護櫃。\n\n機兵在其中保養一天後會進入整裝待發狀態，可主動使用一次戰場投放，獲得短暫的部署增益。</DMS2_MechMaintenanceCabinetLarge.description>
+    <DMS2_MechMaintenanceCabinetRow.label>三聯機兵維護櫃</DMS2_MechMaintenanceCabinetRow.label>
+    <DMS2_MechMaintenanceCabinetRow.description>共用頂棚和底座的三機位機兵維護櫃，可同時容納三台輕型或中型機兵。整櫃共用電源和改裝件，各機位可分別指派、充電、保養和部署。</DMS2_MechMaintenanceCabinetRow.description>
+    <DMS2_DataLink_AP_5G.label>無線接入點（5G）</DMS2_DataLink_AP_5G.label>
+    <DMS2_DataLink_AP_5G.description>運作於 5GHz 頻率的無線接入點（AP）。</DMS2_DataLink_AP_5G.description>
+    <DMS2_EcoModule.label>環保模組</DMS2_EcoModule.label>
+    <DMS2_EcoModule.description>安裝於機兵維護櫃或機械充電站。安裝後，充電時不再產生新的有毒廢料袋，並額外耗電 100 W。\n已經產生或儲存在設備中的有毒廢料不會消失。</DMS2_EcoModule.description>
+    <DMS2_PowerSavingModule.label>節能模組</DMS2_PowerSavingModule.label>
+    <DMS2_PowerSavingModule.description>安裝於任意用電器，使該建築的總耗電降低 50%。</DMS2_PowerSavingModule.description>
+    <DMS2_SolarModule.label>太陽能模組</DMS2_SolarModule.label>
+    <DMS2_SolarModule.description>安裝於任意用電器，使電器每格佔地面積最多提供 110 W 太陽能電力。</DMS2_SolarModule.description>
+</LanguageData>

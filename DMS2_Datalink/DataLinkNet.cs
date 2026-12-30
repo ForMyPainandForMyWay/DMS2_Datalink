@@ -73,6 +73,7 @@ public class DataNet
         return false;
     }
 
+    internal bool HasUplinkAntenna => antennas.Count != 0;
     internal bool HasPoweredUplinkAntenna => PoweredAntenna() != null;
 
     private CompOrbitalAntenna PoweredAntenna()

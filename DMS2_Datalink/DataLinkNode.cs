@@ -17,6 +17,7 @@ public enum DataLinkNodeKind
     UplinkAntenna,  // 上行天线
     Television,  // 巨屏电视
     MaintenanceCabinet,  // 维护柜驻屯指挥接入
+    AsteroidRelay,
 }
 
 public class CompProperties_DataLinkNode : CompProperties
@@ -54,7 +55,7 @@ public class CompDataNode : ThingComp
     // 是否线缆性
     public bool IsConn => Kind is DataLinkNodeKind.Cable or 
         DataLinkNodeKind.Television or 
-        DataLinkNodeKind.UplinkAntenna;
+        DataLinkNodeKind.UplinkAntenna or DataLinkNodeKind.AsteroidRelay;
     
     // 检测是否通电
     public virtual bool IsPowered
@@ -153,35 +154,48 @@ public class CompDataTrader : CompDataNode
         CompPowerTrader power = parent.GetComp<CompPowerTrader>();
         if (power == null || !power.PowerOn)
         {
-            yield return new FloatMenuOption("通讯台未通电", null);
+            yield return new FloatMenuOption("DMS2_CommsConsoleUnpowered".Translate(), null);
             yield break;
         }
         if (!selPawn.CanReach(parent, PathEndMode.InteractionCell, Danger.Deadly))
         {
-            yield return new FloatMenuOption("无法到达通讯台", null);
+            yield return new FloatMenuOption("DMS2_CommsConsoleUnreachable".Translate(), null);
             yield break;
         }
 
         Thing target = parent;
-        yield return new FloatMenuOption("接入数据链网络", () =>
+        yield return new FloatMenuOption("DMS2_ConnectDatalink".Translate(), () =>
         {
             Job job = JobMaker.MakeJob(DataLinkDefOf.DMS2_UseCommsConsoleDataLink, target);
             selPawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
         });
     }
 
+    private static string KindLabel(DataLinkNodeKind kind) => kind switch
+    {
+        DataLinkNodeKind.Cable => "DMS2_NodeKind_Cable".Translate().ToString(),
+        DataLinkNodeKind.Console => "DMS2_NodeKind_Console".Translate().ToString(),
+        DataLinkNodeKind.AP24 => "DMS2_NodeKind_AP24".Translate().ToString(),
+        DataLinkNodeKind.AP5 => "DMS2_NodeKind_AP5".Translate().ToString(),
+        DataLinkNodeKind.AP6 => "DMS2_NodeKind_AP6".Translate().ToString(),
+        DataLinkNodeKind.UplinkAntenna => "DMS2_NodeKind_UplinkAntenna".Translate().ToString(),
+        DataLinkNodeKind.Television => "DMS2_NodeKind_Television".Translate().ToString(),
+        DataLinkNodeKind.MaintenanceCabinet => "DMS2_NodeKind_MaintenanceCabinet".Translate().ToString(),
+        _ => kind.ToString()
+    };
+
     public override string CompInspectStringExtra()
     {
         if (manager == null) return null;
-        if (dataNet == null) return $"数据链节点：{Kind}，未接入网络";
+        if (dataNet == null) return "DMS2_NodeInspectDisconnected".Translate(KindLabel(Kind));
 
-        string re = $"数据链节点：{Kind}，已接入网络";
+        string re = "DMS2_NodeInspectConnected".Translate(KindLabel(Kind));
         if (Kind != DataLinkNodeKind.Console)
         {
-            re += $"\n已连接机兵：{ActiveLinkCount}";
+            re += "\n" + "DMS2_NodeConnectedMechs".Translate(ActiveLinkCount);
             float extraDraw = ActiveLinkCount * ExtraPowerPerLink;
             if (parent.TryGetComp<CompBuildingModifications>()?.HasPowerSaving == true) extraDraw *= 0.5f;
-            re += $"\n额外耗电：{extraDraw:0.#} W";
+            re += "\n" + "DMS2_NodeExtraPower".Translate(extraDraw.ToString("0.#"));
         }
         return re;
     }

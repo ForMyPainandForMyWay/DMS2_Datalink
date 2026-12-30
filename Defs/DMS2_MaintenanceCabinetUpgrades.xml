@@ -15,7 +15,7 @@
             <recipeUsers><li>TableMachining</li></recipeUsers>
             <workSkill>Crafting</workSkill>
             <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-            <researchPrerequisite>StandardMechtech</researchPrerequisite>
+            <researchPrerequisites><li>DMS2_BuildingUpgrades</li></researchPrerequisites>
             <skillRequirements><Crafting>5</Crafting></skillRequirements>
         </recipeMaker>
     </ThingDef>
@@ -23,18 +23,54 @@
     <ThingDef ParentName="DMS2_RetrofitModuleBase">
         <defName>DMS2_AutoRepairModule</defName>
         <label>自动维修组件</label>
-        <description>由建造员安装到机兵维护柜上。维护柜通电时，自动修复驻屯机兵的非永久伤损和穿戴护甲。卸载会返还组件。</description>
+        <description>可安装在各型机兵维护柜上，整柜额外耗电 100 W。各机位可同时维修，优先修复机体损伤，再恢复缺失部件，最后修复穿戴的护甲。\n\n自动维修速度相当于对应制作等级的机械师。普通柜和三联柜为 15 级，中型柜（重型机兵）为 10 级，大型柜（超重型机兵）为 5 级。</description>
         <graphicData><texPath>Things/Item/DMSDataLink/AutoRepairModule</texPath></graphicData>
         <statBases><WorkToMake>4500</WorkToMake></statBases>
         <costList><Steel>40</Steel><ComponentIndustrial>4</ComponentIndustrial></costList>
+        <recipeMaker>
+            <researchPrerequisites><li>DMS2_AutomatedLogistics</li></researchPrerequisites>
+        </recipeMaker>
     </ThingDef>
 
     <DMS2_Datalink.BuildingModificationDef>
         <defName>DMS2_AutoRepairModification</defName>
         <label>自动维修组件</label>
-        <description>通电时先处理机兵伤损，再恢复穿戴护甲耐久。机体与护甲共用维修速率。</description>
+        <description>整柜额外耗电 100 W，各机位独立维修。每次按顺序修复 1 点损伤、恢复 1 个缺失部件或修复 1 点护甲耐久。\n\n普通柜和三联柜每次需 52 游戏刻（制作 15 级），中型柜需 67 游戏刻（制作 10 级），大型柜需 92 游戏刻（制作 5 级）。</description>
         <installationItem>DMS2_AutoRepairModule</installationItem>
         <onMaintenanceCabinets>true</onMaintenanceCabinets>
         <enablesRepairs>true</enablesRepairs>
+        <extraPowerConsumption>100</extraPowerConsumption>
     </DMS2_Datalink.BuildingModificationDef>
+
+    <ThingDef ParentName="DMS2_RetrofitModuleBase">
+        <defName>DMS2_CabinetLauncher</defName>
+        <label>弹射部署组件</label>
+        <description>加装在完全露天的任意型号机兵维护柜上，将指定机位的机兵弹射至本地图的空地。每次消耗 20 单位燃料，不增加耗电。可用多种燃料加注</description>
+        <graphicData><texPath>Things/Item/DMSDataLink/CabinetLauncher</texPath></graphicData>
+        <statBases><WorkToMake>4000</WorkToMake></statBases>
+        <costList><Steel>40</Steel><ComponentIndustrial>3</ComponentIndustrial></costList>
+        <recipeMaker>
+            <researchPrerequisites><li>DMS_AdvancedControl</li></researchPrerequisites>
+        </recipeMaker>
+    </ThingDef>
+
+    <DMS2_Datalink.BuildingModificationDef>
+        <defName>DMS2_CabinetLauncherModification</defName>
+        <label>弹射部署组件</label>
+        <description>安装和弹射时，整座柜子上方都不能有屋顶。各机位共用一个燃料箱。每次弹射消耗 20 单位燃料，不额外耗电。拆下组件时，余油留在原柜。</description>
+        <installationItem>DMS2_CabinetLauncher</installationItem>
+        <onMaintenanceCabinets>true</onMaintenanceCabinets>
+        <enablesLaunch>true</enablesLaunch>
+    </DMS2_Datalink.BuildingModificationDef>
+
+    <ThingDef ParentName="PawnFlyerBase">
+        <defName>DMS2_CabinetFlyer</defName>
+        <label>弹射中的机兵</label>
+        <thingClass>DMS2_Datalink.CabinetMechFlyer</thingClass>
+        <pawnFlyer>
+            <flightDurationMin>0.01</flightDurationMin>
+            <flightSpeed>55</flightSpeed>
+            <heightFactor>25</heightFactor>
+        </pawnFlyer>
+    </ThingDef>
 </Defs>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_DataLink_AsteroidRelay.label>Asteroid orbital relay</DMS2_DataLink_AsteroidRelay.label>
+    <DMS2_DataLink_AsteroidRelay.description>A military array anchored to an asteroid. While powered, it covers one region indefinitely, even under overhead mountain.\n\nAssign a region at the relay or a large uplink antenna. The relay draws 80 W on standby and 800 W while serving one or more mechs.\n\nRemote commanders need a powered large uplink antenna on their own datalink network. Commanders on this asteroid can connect directly by cable. Mechs still need network adapters.\n\nThe asteroid map must stay loaded. Before leaving, build a grav anchor if needed to preserve the map.</DMS2_DataLink_AsteroidRelay.description>
+</LanguageData>

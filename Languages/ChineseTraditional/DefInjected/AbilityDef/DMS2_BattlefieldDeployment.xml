@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_BattlefieldDeployment.label>戰場投放</DMS2_BattlefieldDeployment.label>
+    <DMS2_BattlefieldDeployment.description>每次完成保養後可獲得一次此能力。啟動後使自身移動速度提高 20%，近戰命中率和射擊精度提高 10%，持續一個小時。</DMS2_BattlefieldDeployment.description>
+</LanguageData>

@@ -11,9 +11,18 @@ namespace DMS2_Datalink;
 
 public sealed class MaintenanceCabinetExtension : DefModExtension
 {
-    public float chargePerDay = 50f;
+    public float chargePerDay = Building_MechCharger.ChargePerDay;
     public float occupiedPowerConsumption = 100f;
-    public int repairTicksPerPoint = 300;
+    public int repairTicksPerPoint; // Optional explicit override for custom cabinets.
+
+    internal int RepairIntervalFor(int cabinetWidth)
+    {
+        if (repairTicksPerPoint > 0) return repairTicksPerPoint;
+        // Use unrotated width. The 1x3 row has three standard bays.
+        int craftingLevel = cabinetWidth switch { 2 => 10, 3 => 5, _ => 15 };
+        // Vanilla MechRepairSpeed and JobDriver_RepairMech, without pawn modifiers.
+        return Mathf.RoundToInt(120f / (0.8f + 0.1f * craftingLevel));
+    }
 }
 
 public class Building_MechMaintenanceCabinet : Building, IThingHolder
@@ -25,12 +34,22 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
     {
         public Pawn owner;
         public bool automatic;
+        public bool ammoRequested;
+        public bool needsAmmo;
         public int repairTicks;
+        public bool? autoRepairActive;
+        public bool manualRepairThisTick;
+        public Effecter repairEffect;
         public PawnDrawParms? prepared;
+
+        public void StopRepairEffect()
+        {
+            repairEffect?.Cleanup();
+            repairEffect = null;
+        }
     }
 
     private readonly Bay[] bays;
-    private float chargeWasteProduced;
     private Graphic frontFrame;
     private ThingOwner<Thing> innerContainer;
 
@@ -50,9 +69,10 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
     internal int Capacity => bays.Length;
     internal virtual Rot4 CabinetFacing => Rotation;
     internal virtual IntVec3 BayOffset(int index) => IntVec3.Zero;
-    protected virtual Vector3 BayDrawCenter(int index, Vector3 drawLoc)
+    protected internal virtual Vector3 BayDrawCenter(int index, Vector3 drawLoc)
     {
         drawLoc.y = AltitudeLayer.BuildingBelowTop.AltitudeFor();
+        drawLoc.z += def.size.x switch { 1 => 0.055f, 3 => 0.165f, _ => 0.085f };
         return drawLoc;
     }
 
@@ -60,6 +80,20 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
     internal Pawn OwnerAt(int index) => Capacity == 1 ? AssignedMech : bays[index].owner;
     internal Pawn OccupantAt(int index) => Capacity == 1 ? Occupant :
         Holds(bays[index].owner) ? bays[index].owner : null;
+
+    internal bool NeedsAmmoAt(int index) => bays[index].needsAmmo;
+    internal bool HasAmmoRequest => System.Array.Exists(bays, static bay => bay.ammoRequested);
+    internal bool AmmoRequestedAt(int index) => bays[index].ammoRequested;
+    internal void RequestAmmo(int index, bool requested) =>
+        bays[index].ammoRequested = requested && bays[index].needsAmmo;
+
+    internal void RefreshAmmoNeed(int index)
+    {
+        Bay bay = bays[index];
+        bay.needsAmmo = OccupantAt(index) is { health: not null, Dead: false, inventory: not null } mech &&
+            CeAmmoAdapter.Available && CabinetAmmoUtility.NeedsAmmo(mech);
+        if (!bay.needsAmmo) bay.ammoRequested = false;
+    }
 
     // The vanilla assignment list can sort on names. Store bay identities
     // separately so an assignment change never shifts a docked pawn.
@@ -122,7 +156,10 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         : pawn.CanReach(EntryCell(pawn), PathEndMode.OnCell, Danger.Some);
 
     private MaintenanceCabinetExtension Settings => def.GetModExtension<MaintenanceCabinetExtension>();
+    private int RepairTicksPerPoint => Settings.RepairIntervalFor(def.size.x);
     internal CompBuildingModifications Modifications => GetComp<CompBuildingModifications>();
+    internal CompCabinetWasteContainer WasteContainer => GetComp<CompCabinetWasteContainer>();
+    internal bool CanCharge => Operational && WasteContainer?.IsFullOfWaste != true;
     public bool Operational => Spawned && Faction == Faction.OfPlayer &&
         this.TryGetComp<CompPowerTrader>()?.PowerOn == true &&
         this.TryGetComp<CompFlickable>()?.SwitchIsOn != false &&
@@ -132,6 +169,7 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
     {
         base.PostMapInit();
         SyncBays();
+        for (int i = 0; i < Capacity; i++) RefreshAmmoNeed(i);
         for (int i = 0; i < innerContainer.Count; i++)
         {
             if (innerContainer[i] is not Pawn pawn) continue;
@@ -157,26 +195,21 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         yield return MaintenanceDefOf.DMS2_MechMaintenanceCabinetLarge;
     }
 
-    internal bool Fits(Pawn pawn) => pawn.RaceProps.mechWeightClass?.defName switch
-    {
-        "Light" or "Medium" => def.size.x == 1,
-        "Heavy" => def.size.x == 2,
-        "UltraHeavy" => def.size.x == 3,
-        _ => false
-    };
+    internal bool Fits(Pawn pawn) => pawn.RaceProps.mechWeightClass is { } weight &&
+        def.building.requiredMechWeightClasses.NotNullAndContains(weight);
 
     public AcceptanceReport CanAccept(Pawn pawn, bool allowUnassigned = false)
     {
-        if (!Spawned || Faction != Faction.OfPlayer) return "维护柜不可用。";
-        if (innerContainer.Count >= Capacity) return "维护柜已满。";
+        if (!Spawned || Faction != Faction.OfPlayer) return "DMS2_CabinetUnavailable".Translate();
+        if (innerContainer.Count >= Capacity) return "DMS2_CabinetFull".Translate();
         if (pawn == null || !pawn.IsColonyMech || pawn.Dead || pawn.Downed || pawn.InMentalState)
-            return "只能接收状态正常的殖民地机兵。";
-        if (pawn.Map != Map) return "机兵不在本地图。";
-        if (!Fits(pawn)) return "机兵体型与维护柜尺寸不匹配。";
+            return "DMS2_CabinetOnlyHealthyMech".Translate();
+        if (pawn.Map != Map) return "DMS2_CabinetMechNotOnMap".Translate();
+        if (!Fits(pawn)) return "DMS2_CabinetWrongSize".Translate();
         int index = BayOf(pawn);
         if (index < 0 && allowUnassigned) index = FreeBay(pawn);
-        if (index < 0) return "请先将此维护柜指定给该机兵。";
-        if (OccupantAt(index) != null) return "该机位已被占用。";
+        if (index < 0) return "DMS2_CabinetNotAssigned".Translate();
+        if (OccupantAt(index) != null) return "DMS2_CabinetBayOccupied".Translate();
         return AcceptanceReport.WasAccepted;
     }
 
@@ -197,6 +230,8 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         CompMaintenanceCabinetDataLink.RestoreCommanderProxy(pawn);
         pawn.abilities ??= new Pawn_AbilityTracker(pawn);
         bays[index].automatic = automatic;
+        RefreshAmmoNeed(index);
+        RequestAmmo(index, automatic && !Modifications.HasOnlineAmmoSupply);
         pawn.Rotation = CabinetFacing.Opposite;
         Hediff_MechMaintenance.UpdateService(pawn, Operational, true);
         return true;
@@ -206,13 +241,13 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
 
     private string ReleaseBlockedReason(Pawn pawn)
     {
-        if (!Spawned) return "维护柜未部署。";
-        if (!Holds(pawn)) return "机位为空。";
+        if (!Spawned) return "DMS2_CabinetNotPlaced".Translate();
+        if (!Holds(pawn)) return "DMS2_CabinetBayEmpty".Translate();
         int index = Capacity == 1 ? 0 : BayOf(pawn);
-        if (index < 0) return "未找到对应的机位。";
+        if (index < 0) return "DMS2_CabinetBayNotFound".Translate();
         IntVec3 cell = SpotAt(index);
         if (!cell.InBounds(Map) || !cell.Standable(Map) || cell.GetFirstPawn(Map) != null)
-            return "操作点被阻挡，无法部署机兵。";
+            return "DMS2_CabinetSpotBlocked".Translate();
         return null;
     }
 
@@ -247,14 +282,15 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         if (occupants.Count == 0)
         {
             if (notifyFailure)
-                Messages.Message("没有可部署的驻屯机兵。", this, MessageTypeDefOf.RejectInput, false);
+                Messages.Message("DMS2_CabinetNoDockedMech".Translate(), this, MessageTypeDefOf.RejectInput, false);
             return false;
         }
         string blocked = ReleaseAllBlockedReason();
         if (blocked != null)
         {
             if (notifyFailure)
-                Messages.Message("无法全部部署：" + blocked, this, MessageTypeDefOf.RejectInput, false);
+                Messages.Message("DMS2_LabelWithReason".Translate("DMS2_DeployAll".Translate(), blocked), this,
+                    MessageTypeDefOf.RejectInput, false);
             return false;
         }
         bool allReleased = true;
@@ -263,7 +299,7 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
             {
                 allReleased = false;
                 if (notifyFailure)
-                    Messages.Message($"{pawn.LabelShortCap} 未能部署，请检查其操作点。",
+                    Messages.Message("DMS2_CabinetDeployFailed".Translate(pawn.LabelShortCap),
                         this, MessageTypeDefOf.RejectInput, false);
             }
         return allReleased;
@@ -278,9 +314,12 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
             if (pawn == null) continue;
             hasOccupant = true;
             string reason = ReleaseBlockedReason(pawn);
-            if (reason != null) return $"{(Capacity == 1 ? "" : $"{i + 1} 号位：")}{reason}";
+            if (reason != null)
+                return Capacity == 1
+                    ? reason
+                    : "DMS2_LabelWithReason".Translate("DMS2_CabinetBayName".Translate(i + 1), reason).ToString();
         }
-        return hasOccupant ? null : "没有可部署的驻屯机兵。";
+        return hasOccupant ? null : "DMS2_CabinetNoDockedMech".Translate();
     }
 
     internal static void CompleteDeployment(Pawn pawn, Rot4 facing, bool draft)
@@ -295,49 +334,21 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         }
     }
 
-    private void FinishDeparture(int index)
+    internal void FinishDeparture(int index)
     {
         if (index < 0) return;
         bays[index].automatic = false;
+        bays[index].needsAmmo = false;
+        bays[index].ammoRequested = false;
         bays[index].repairTicks = 0;
+        bays[index].autoRepairActive = null;
+        bays[index].manualRepairThisTick = false;
+        bays[index].StopRepairEffect();
         bays[index].prepared = null;
         Modifications.SupplyAt(index).Cancel(this);
     }
 
     private static bool CanService(Pawn pawn) => pawn is { Dead: false, IsColonyMech: true, InMentalState: false };
-
-    private void AccumulateChargingWaste(Pawn pawn, float energyAdded, float maxEnergy)
-    {
-        if (!Modifications.HasEcoModule)
-        {
-            chargeWasteProduced += BuildingPowerMath.ChargeWaste(energyAdded, maxEnergy,
-                pawn.GetStatValue(StatDefOf.WastepacksPerRecharge));
-        }
-        int wholePacks = Mathf.FloorToInt(chargeWasteProduced);
-        if (wholePacks <= 0) return;
-        chargeWasteProduced -= wholePacks;
-        DropWastepacks(wholePacks);
-    }
-
-    private void DropWastepacks(int count)
-    {
-        while (count > 0)
-        {
-            int stack = Mathf.Min(count, ThingDefOf.Wastepack.stackLimit);
-            Thing waste = ThingMaker.MakeThing(ThingDefOf.Wastepack);
-            waste.stackCount = stack;
-            if (GenPlace.TryPlaceThing(waste, Position, Map, ThingPlaceMode.Near))
-            {
-                count -= stack;
-                continue;
-            }
-            waste.Destroy();
-            chargeWasteProduced += count;
-            Log.WarningOnce("[DMS2] 维护柜无法放置充电产生的有毒垃圾包，稍后重试。",
-                thingIDNumber ^ 0xE3A5);
-            return;
-        }
-    }
 
     private bool ReleaseForRemoval()
     {
@@ -363,7 +374,7 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
     {
         if (!ReleaseForRemoval())
         {
-            Messages.Message("附近没有可释放的位置，请先清理维护柜周围。", this, MessageTypeDefOf.RejectInput, false);
+            Messages.Message("DMS2_CabinetReleaseNoSpace".Translate(), this, MessageTypeDefOf.RejectInput, false);
             return;
         }
         base.DeSpawn(mode);
@@ -396,6 +407,8 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         if (this.IsHashIntervalTick(120))
         {
             SyncBays();
+            if (innerContainer.Count > 0)
+                for (int i = 0; i < Capacity; i++) RefreshAmmoNeed(i);
             // Old saves can have heavy mechs in the original single cabinet.
             for (int i = 0; i < Capacity; i++)
                 if (OwnerAt(i) is Pawn owner && !Fits(owner) &&
@@ -403,8 +416,23 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
                     Assignment.TryUnassignPawn(owner);
         }
 
+        // Feeder-equipped cabinets are ticked by the network manager. Other
+        // cabinets have no port on that graph and can only use carried rounds.
+        if (innerContainer.Count > 0 && this.IsHashIntervalTick(30) && !Modifications.HasAmmoFeeder)
+        {
+            if (operational) Modifications.TickSupply(Find.TickManager.TicksGame);
+            else Modifications.CancelSupply();
+        }
+
         for (int i = 0; i < Capacity; i++)
-            if (OccupantAt(i) is Pawn pawn) ServicePawn(pawn, bays[i], operational);
+        {
+            Bay bay = bays[i];
+            if (OccupantAt(i) is Pawn pawn) ServicePawn(pawn, bay, operational);
+            else bay.autoRepairActive = null;
+            if (bay.autoRepairActive == true || bay.manualRepairThisTick) TickRepairEffect(i);
+            else bay.StopRepairEffect();
+            bay.manualRepairThisTick = false;
+        }
     }
 
     private void ServicePawn(Pawn pawn, Bay bay, bool operational)
@@ -412,6 +440,7 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         if (!Fits(pawn) || !pawn.IsColonyMech || pawn.InMentalState ||
             (bay.automatic && !MechMaintenanceUtility.AutoMaintenance(pawn)))
         {
+            bay.autoRepairActive = null;
             Hediff_MechMaintenance.UpdateService(pawn, false, false);
             if (this.IsHashIntervalTick(120)) TryRelease(pawn, false, false);
             return;
@@ -419,21 +448,58 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
 
         // Settle before changing between powered growth and unpowered decay.
         Hediff_MechMaintenance.UpdateService(pawn, operational, operational);
-        if (operational && pawn.needs?.energy != null)
+        if (operational && pawn.needs?.energy is Need_MechEnergy energy &&
+            energy.CurLevel < energy.MaxLevel && WasteContainer is { IsFullOfWaste: false } waste)
         {
-            Need_MechEnergy energy = pawn.needs.energy;
             float before = energy.CurLevel;
             float maxEnergy = energy.MaxLevel;
             energy.CurLevel = Mathf.Min(maxEnergy, before + Settings.chargePerDay / MaintenanceProgress.TicksPerDay);
             float added = energy.CurLevel - before;
-            if (added > 0f) AccumulateChargingWaste(pawn, added, maxEnergy);
+            if (added > 0f && !Modifications.HasEcoModule)
+                waste.Accumulate(BuildingPowerMath.ChargeWaste(added, maxEnergy,
+                    pawn.GetStatValue(StatDefOf.WastepacksPerRecharge)));
         }
-        if (operational && Modifications.HasRepairModule && CanService(pawn) &&
-            ++bay.repairTicks >= Settings.repairTicksPerPoint)
+        if (operational && Modifications.HasRepairModule && CanService(pawn))
+            TickAutoRepair(pawn, bay);
+        else bay.autoRepairActive = null;
+    }
+
+    private void TickAutoRepair(Pawn pawn, Bay bay)
+    {
+        // Recheck outside changes without scanning every hediff and armor piece each tick.
+        if (!bay.autoRepairActive.HasValue || this.IsHashIntervalTick(30))
+            bay.autoRepairActive = MaintenanceRepairs.NeedsRepair(pawn);
+        if (!bay.autoRepairActive.Value)
+        {
+            bay.repairTicks = 0;
+            return;
+        }
+        if (++bay.repairTicks >= RepairTicksPerPoint)
         {
             bay.repairTicks = 0;
             MaintenanceRepairs.RepairPoint(pawn);
+            bay.autoRepairActive = MaintenanceRepairs.NeedsRepair(pawn);
         }
+    }
+
+    // Share one effect per bay even when a mechanitor assists the module.
+    internal void NotifyManualRepair(Pawn mech)
+    {
+        int index = Capacity == 1 ? 0 : BayOf(mech);
+        if (index >= 0 && OccupantAt(index) == mech) bays[index].manualRepairThisTick = true;
+    }
+
+    private void TickRepairEffect(int index)
+    {
+        Bay bay = bays[index];
+        var target = new TargetInfo(Position + BayOffset(index), Map);
+        if (bay.repairEffect == null)
+        {
+            Vector3 offset = BayDrawCenter(index, DrawPos) - target.CenterVector3;
+            offset.y = 0f;
+            bay.repairEffect = EffecterDefOf.MechRepairing.Spawn(target.Cell, Map, offset);
+        }
+        bay.repairEffect.EffectTick(target, target);
     }
 
     public override IEnumerable<Gizmo> GetGizmos()
@@ -455,7 +521,6 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
 
     private IEnumerable<Gizmo> BayCommands(int index)
     {
-        string slot = Capacity == 1 ? "" : $"{index+1} 号位 · ";
         if (OccupantAt(index) is Pawn held)
         {
             Gizmo selectOccupant = Building.SelectContainedItemGizmo(this, held);
@@ -463,11 +528,15 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         }
         else if (OwnerAt(index) is Pawn pawn)
         {
+            string returnLabel = "DMS2_CabinetReturnLabel".Translate();
+            string label = Capacity == 1
+                ? returnLabel
+                : "DMS2_CabinetBayGizmoLabel".Translate(index + 1, returnLabel).ToString();
             var enter = new Command_Action
             {
                 groupable = Capacity == 1,
-                defaultLabel = slot + "返回维护柜",
-                defaultDesc = $"令{pawn.LabelShortCap}取消征召并返回此维护柜驻屯。",
+                defaultLabel = label,
+                defaultDesc = "DMS2_ReturnToCabinetDesc".Translate(pawn.LabelShortCap),
                 icon = MaintenanceDefOf.DMS2_AutoMaintenance.uiIcon,
                 action = () =>
                 {
@@ -478,7 +547,7 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
             };
             AcceptanceReport report = CanAccept(pawn);
             if (!report.Accepted) enter.Disable(report.Reason);
-            else if (!CanReachAssignedBay(pawn)) enter.Disable("无法到达或维护柜已被预约。");
+            else if (!CanReachAssignedBay(pawn)) enter.Disable("DMS2_CabinetUnreachableOrReserved".Translate());
             yield return enter;
         }
     }
@@ -486,21 +555,24 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
     private Gizmo DeployBayCommand(int index)
     {
         Pawn held = OccupantAt(index);
-        string slot = Capacity == 1 ? "" : $"{index + 1} 号位 · ";
+        string deployLabel = "DMS2_Deploy".Translate();
+        string label = Capacity == 1
+            ? deployLabel
+            : "DMS2_CabinetBayGizmoLabel".Translate(index + 1, deployLabel).ToString();
         var release = new Command_Action
         {
             groupable = Capacity == 1,
-            defaultLabel = slot + "部署",
+            defaultLabel = label,
             defaultDesc = held != null
-                ? $"将{held.LabelShortCap}部署到机位操作点并自动征召。保留维护柜归属及整装待发状态。"
-                : "该机位没有驻屯机兵。",
+                ? "DMS2_DeployMechDesc".Translate(held.LabelShortCap)
+                : "DMS2_DeployEmptyBay".Translate(),
             icon = DeployIcon.Texture,
             action = () =>
             {
                 if (OccupantAt(index) is Pawn pawn) TryRelease(pawn);
             }
         };
-        if (held == null) release.Disable("该机位没有驻屯机兵。");
+        if (held == null) release.Disable("DMS2_DeployEmptyBay".Translate());
         else
         {
             string reason = ReleaseBlockedReason(held);
@@ -514,8 +586,8 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         var deployAll = new Command_Action
         {
             groupable = false,
-            defaultLabel = "全部部署",
-            defaultDesc = "将三个机位中驻屯的机兵全部部署到各自的操作点并自动征召。保留维护柜归属及整装待发状态。",
+            defaultLabel = "DMS2_DeployAll".Translate(),
+            defaultDesc = "DMS2_DeployAllDesc".Translate(),
             icon = DeployIcon.Texture,
             action = () => TryReleaseAll()
         };
@@ -527,6 +599,12 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
     public override IEnumerable<FloatMenuOption> GetFloatMenuOptions(Pawn selPawn)
     {
         foreach (FloatMenuOption option in base.GetFloatMenuOptions(selPawn)) yield return option;
+        if (selPawn?.IsColonistPlayerControlled == true && Faction == Faction.OfPlayer &&
+            CeAmmoAdapter.Available && !selPawn.WorkTypeIsDisabled(WorkTypeDefOf.Hauling) &&
+            selPawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation))
+            for (int i = 0; i < Capacity; i++)
+                if (NeedsAmmoAt(i) && OccupantAt(i) is Pawn target)
+                    yield return WorkGiver_SupplyCabinetMech.OrderOption(selPawn, this, target, i);
         if (selPawn != null && Faction == Faction.OfPlayer &&
             MechanitorUtility.IsMechanitor(selPawn))
             for (int i = 0; i < Capacity; i++)
@@ -536,15 +614,18 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         AcceptanceReport report = CanAccept(selPawn);
         if (!report.Accepted)
         {
-            yield return new FloatMenuOption("进入维护柜：" + report.Reason, null);
+            yield return new FloatMenuOption(
+                "DMS2_LabelWithReason".Translate("DMS2_EnterCabinet".Translate(), report.Reason).ToString(), null);
             yield break;
         }
         if (!CanReachAssignedBay(selPawn))
         {
-            yield return new FloatMenuOption("进入维护柜：无法到达或已被预约", null);
+            yield return new FloatMenuOption(
+                "DMS2_LabelWithReason".Translate("DMS2_EnterCabinet".Translate(),
+                    "DMS2_EnterCabinetUnreachable".Translate()).ToString(), null);
             yield break;
         }
-        yield return new FloatMenuOption("进入维护柜", () =>
+        yield return new FloatMenuOption("DMS2_EnterCabinet".Translate(), () =>
         {
             if (selPawn.drafter != null) selPawn.drafter.Drafted = false;
             selPawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(MaintenanceDefOf.DMS2_EnterMaintenanceCabinet, this), JobTag.Misc);
@@ -553,13 +634,18 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
 
     private FloatMenuOption RepairOccupantOption(Pawn mechanitor, Pawn mech, int index)
     {
-        string label = Capacity == 1 ? "维修柜内机兵" : $"维修 {index+1} 号位 · {mech.LabelShortCap}";
+        string label = Capacity == 1
+            ? "DMS2_RepairCabinetMech".Translate()
+            : "DMS2_RepairBayMech".Translate(index + 1, mech.LabelShortCap).ToString();
         if (!JobDriver_RepairCabinetMech.CanWorkOn(mechanitor, this, mech))
-            return new FloatMenuOption(label + "：无法执行维修", null);
+            return new FloatMenuOption(
+                "DMS2_LabelWithReason".Translate(label, "DMS2_RepairImpossible".Translate()).ToString(), null);
         if (!MechRepairUtility.CanRepair(mech))
-            return new FloatMenuOption(label + "：机兵无需维修", null);
+            return new FloatMenuOption(
+                "DMS2_LabelWithReason".Translate(label, "DMS2_RepairNotNeeded".Translate()).ToString(), null);
         if (this.IsForbidden(mechanitor) || !mechanitor.CanReserveAndReach(this, PathEndMode.Touch, Danger.Some))
-            return new FloatMenuOption(label + "：维护柜禁止使用、无法到达或已被预约", null);
+            return new FloatMenuOption(
+                "DMS2_LabelWithReason".Translate(label, "DMS2_RepairCabinetUnavailable".Translate()).ToString(), null);
 
         return new FloatMenuOption(label, () => mechanitor.jobs.TryTakeOrderedJob(
             JobMaker.MakeJob(MaintenanceDefOf.DMS2_RepairCabinetMech, this, mech), JobTag.Misc));
@@ -572,23 +658,31 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         {
             for (int i = 0; i < Capacity; i++)
             {
-                string owner = OwnerAt(i)?.LabelShortCap ?? "未指定";
-                string line = $"{i+1} 号位　{owner}";
+                string owner = OwnerAt(i)?.LabelShortCap ?? "DMS2_UnassignedShort".Translate();
+                string blockedSuffix = "";
                 if (OccupantAt(i) is Pawn held && ReleaseBlockedReason(held) is string blocked)
-                    line += "　" + blocked;
-                text.AppendInNewLine(line);
+                    blockedSuffix = "DMS2_CabinetInspectBayBlockedSuffix".Translate(blocked).ToString();
+                string line = "DMS2_CabinetInspectBayLine".Translate(i + 1, owner, blockedSuffix);
+                text.AppendInNewLine(line.ToString());
             }
             return text.ToString();
         }
-        text.AppendInNewLine("归属机兵：" + (AssignedMech?.LabelShortCap ?? "未指定"));
+        text.AppendInNewLine("DMS2_CabinetInspectAssigned".Translate(
+            AssignedMech?.LabelShortCap ?? "DMS2_UnassignedShort".Translate()).ToString());
         if (Occupant is Pawn pawn)
         {
             if (pawn.needs?.energy != null)
-                text.AppendInNewLine("能量：" + pawn.needs.energy.CurLevelPercentage.ToStringPercent());
+                text.AppendInNewLine("DMS2_CabinetInspectEnergy".Translate(
+                    pawn.needs.energy.CurLevelPercentage.ToStringPercent()).ToString());
             if (pawn.health.hediffSet.HasHediff(MaintenanceDefOf.DMS2_MechReady))
-                text.AppendInNewLine("整装待发：战场投放可用");
+                text.AppendInNewLine("DMS2_CabinetInspectReady".Translate().ToString());
             else if (pawn.health.hediffSet.GetFirstHediffOfDef(MaintenanceDefOf.DMS2_MechMaintenance) is Hediff progress)
-                text.AppendInNewLine("机兵保养：" + progress.SeverityLabel + (Operational ? "（保养中）" : "（未供电，衰减中）"));
+            {
+                string suffix = Operational
+                    ? "DMS2_CabinetServicingSuffix".Translate()
+                    : "DMS2_CabinetDecayingSuffix".Translate();
+                text.AppendInNewLine("DMS2_CabinetInspectService".Translate(progress.SeverityLabel, suffix).ToString());
+            }
             string blocked = ReleaseBlockedReason();
             if (blocked != null) text.AppendInNewLine(blocked);
         }
@@ -602,7 +696,10 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         if (!Operational) return "DMS2_CabinetPaused".Translate();
         if (MaintenanceRepairs.FindInjury(pawn) is Hediff_Injury injury)
             return "DMS2_CabinetRepairing".Translate(injury.LabelBase,
-                ((float)bays[index].repairTicks / Settings.repairTicksPerPoint).ToStringPercent());
+                ((float)bays[index].repairTicks / RepairTicksPerPoint).ToStringPercent());
+        if (MaintenanceRepairs.FindMissingPart(pawn) is Hediff_MissingPart missing)
+            return "DMS2_CabinetRepairing".Translate(missing.LabelBase,
+                ((float)bays[index].repairTicks / RepairTicksPerPoint).ToStringPercent());
         if (MaintenanceRepairs.FindDamagedArmor(pawn) is Apparel armor)
             return "DMS2_CabinetRepairingArmor".Translate(armor.LabelCap, armor.HitPoints, armor.MaxHitPoints);
         return "DMS2_CabinetNoRepairs".Translate();
@@ -661,16 +758,15 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         _ => 1.05f
     };
 
-    private static (float scale, float centerOffset) DockedLayout(int cabinetWidth, Vector2 size, string race)
+    private static float DockedScaleFor(int cabinetWidth, Vector2 size, string race)
     {
         float span = Mathf.Max(size.x, size.y);
         // Keep the original fit for the ultra-heavy cabinet.
         if (cabinetWidth == 3)
-            return (2.85f / Mathf.Max(2.85f, span), 0.165f);
+            return 2.85f / Mathf.Max(2.85f, span);
 
         float limit = cabinetWidth == 1 ? SingleCabinetSpan(race) : 1.90f;
-        float scale = span * DockedScale > limit ? limit / span : DockedScale;
-        return (scale, cabinetWidth == 1 ? 0.055f : 0.085f);
+        return span * DockedScale > limit ? limit / span : DockedScale;
     }
 
     private PawnDrawParms PrepareOccupant(Pawn pawn, Vector3 center, Rot4 facing)
@@ -678,8 +774,7 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         // Scale the whole render tree locally, including equipment, without modifying shared graphics.
         PawnRenderer renderer = pawn.Drawer.renderer;
         Vector2 size = renderer.BodyGraphic?.drawSize ?? Vector2.one;
-        var (scale, centerOffset) = DockedLayout(def.size.x, size, pawn.def.defName);
-        center.z += centerOffset;
+        float scale = DockedScaleFor(def.size.x, size, pawn.def.defName);
         PawnDrawParms parms = PawnDrawParms.DefaultFor(pawn);
         parms.facing = facing;
         parms.flags |= PawnRenderFlags.NeverAimWeapon;
@@ -693,15 +788,22 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
     {
         base.ExposeData();
         Scribe_Deep.Look(ref innerContainer, "maintenanceOccupant", this);
+        // Older saves recorded only the elapsed ticks of a 300-tick repair.
+        int interval = RepairTicksPerPoint;
+        int savedInterval = interval;
+        Scribe_Values.Look(ref savedInterval, "cabinetRepairInterval", 300);
         // Keep the original save keys on single-occupant cabinets.
         for (int i = 0; i < Capacity; i++)
         {
             string suffix = i == 0 ? "" : i.ToString();
             if (Capacity > 1) Scribe_References.Look(ref bays[i].owner, "bayOwner" + i);
             Scribe_Values.Look(ref bays[i].automatic, "enteredAutomatically" + suffix, false);
+            Scribe_Values.Look(ref bays[i].ammoRequested, "cabinetAmmoRequested" + suffix, false);
             Scribe_Values.Look(ref bays[i].repairTicks, "repairTicks" + suffix);
+            if (Scribe.mode == LoadSaveMode.LoadingVars && savedInterval > 0 && savedInterval != interval)
+                bays[i].repairTicks = Mathf.Clamp(
+                    Mathf.RoundToInt((float)bays[i].repairTicks * interval / savedInterval), 0, interval - 1);
         }
-        Scribe_Values.Look(ref chargeWasteProduced, "chargeWasteProduced");
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
             innerContainer ??= new ThingOwner<Thing>(this, oneStackOnly: Capacity == 1);
     }

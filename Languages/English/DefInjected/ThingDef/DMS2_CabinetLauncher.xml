@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_CabinetLauncher.label>mech launch module</DMS2_CabinetLauncher.label>
+    <DMS2_CabinetLauncher.description>Launch a mech from any unroofed maintenance cabinet to a clear spot on this map. The mech is drafted on landing. Each launch costs 20 fuel and requires no additional power. Accepts chemfuel or, with Anomaly, bioferrite.</DMS2_CabinetLauncher.description>
+    <DMS2_CabinetFlyer.label>airborne mech</DMS2_CabinetFlyer.label>
+</LanguageData>

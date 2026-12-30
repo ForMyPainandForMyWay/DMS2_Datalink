@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_CabinetLauncherModification.label>mech launch module</DMS2_CabinetLauncherModification.label>
+    <DMS2_CabinetLauncherModification.description>The entire cabinet must be unroofed to install or launch. All bays share one fuel tank. Each launch costs 20 fuel, draws no extra power and preserves combat readiness. Removing the module leaves the fuel in the cabinet.</DMS2_CabinetLauncherModification.description>
+</LanguageData>

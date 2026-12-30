@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_AsteroidOnly>Can only be built on an asteroid map.</DMS2_AsteroidOnly>
+    <DMS2_RelayAssign>Assign relay target</DMS2_RelayAssign>
+    <DMS2_RelayAssignDesc>Choose a tile on the world map. Selecting a new tile replaces the previous target. Cancel to keep it.</DMS2_RelayAssignDesc>
+    <DMS2_RelayClear>Clear relay target</DMS2_RelayClear>
+    <DMS2_RelayClearDesc>Clear the target and return the relay to standby.</DMS2_RelayClearDesc>
+    <DMS2_RelayLocation>{0} (tile {1})</DMS2_RelayLocation>
+    <DMS2_RelaySelect>Relay to {0}</DMS2_RelaySelect>
+    <DMS2_RelayChooseOther>Choose another tile</DMS2_RelayChooseOther>
+    <DMS2_RelayUnassigned>No relay target assigned</DMS2_RelayUnassigned>
+    <DMS2_RelayOnline>Relaying to {0}</DMS2_RelayOnline>
+    <DMS2_RelayOffline>Relay offline, assigned to {0}</DMS2_RelayOffline>
+    <DMS2_UplinkAssignDesc>Assign an asteroid relay to a region. The antenna tracks it automatically. Selecting a new tile replaces the current target. Cancel to keep it.</DMS2_UplinkAssignDesc>
+    <DMS2_RelayStandby>On standby for {0}</DMS2_RelayStandby>
+    <DMS2_RelaySignals>Signal sources</DMS2_RelaySignals>
+    <DMS2_SourceWired>Wired</DMS2_SourceWired>
+    <DMS2_SourceUplink>Uplink</DMS2_SourceUplink>
+    <DMS2_NoUplink>Uplink offline</DMS2_NoUplink>
+    <DMS2_SourceOff>Source offline</DMS2_SourceOff>
+    <DMS2_SourceIdle>No command signal</DMS2_SourceIdle>
+    <DMS2_SourceReady>Signal ready</DMS2_SourceReady>
+    <DMS2_ForwardedMechs>Relaying · {0} mechs</DMS2_ForwardedMechs>
+    <DMS2_NoRelaySources>No sources found. Wire a command source to this relay or connect it to a large uplink antenna on another map.</DMS2_NoRelaySources>
+</LanguageData>

@@ -9,7 +9,7 @@ public static class Patch_MaintenanceChargingState
 {
     public static void Postfix(Pawn p, ref bool __result)
     {
-        if (p?.ParentHolder is Building_MechMaintenanceCabinet { Operational: true } cabinet && cabinet.Holds(p))
+        if (p?.ParentHolder is Building_MechMaintenanceCabinet { CanCharge: true } cabinet && cabinet.Holds(p))
             __result = true;
     }
 }
@@ -21,7 +21,7 @@ public static class Patch_MaintenanceChargingEnergyDrain
 {
     public static void Postfix(Pawn ___pawn, ref float __result)
     {
-        if (___pawn?.ParentHolder is Building_MechMaintenanceCabinet { Operational: true })
+        if (___pawn?.ParentHolder is Building_MechMaintenanceCabinet { CanCharge: true })
             __result = 0f;
     }
 }
@@ -31,7 +31,7 @@ public static class Patch_MaintenanceChargingArrow
 {
     public static void Postfix(Need_MechEnergy __instance, Pawn ___pawn, ref int __result)
     {
-        if (___pawn?.ParentHolder is Building_MechMaintenanceCabinet { Operational: true })
+        if (___pawn?.ParentHolder is Building_MechMaintenanceCabinet { CanCharge: true })
             __result = __instance.CurLevel < __instance.MaxLevel ? 1 : 0;
     }
 }

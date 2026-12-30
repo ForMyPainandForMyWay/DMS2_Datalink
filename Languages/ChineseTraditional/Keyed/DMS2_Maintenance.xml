@@ -8,6 +8,7 @@
     <DMS2_ModulePendingInstall>等待安裝</DMS2_ModulePendingInstall>
     <DMS2_ModulePendingRemoval>等待拆卸</DMS2_ModulePendingRemoval>
     <DMS2_ModuleRequiresCE>需要 Combat Extended</DMS2_ModuleRequiresCE>
+    <DMS2_ModuleRequiresResearch>需研究「{0}」</DMS2_ModuleRequiresResearch>
     <DMS2_MaintenanceTab>維護</DMS2_MaintenanceTab>
     <DMS2_MaintenanceStatusLine>{0}：{1}</DMS2_MaintenanceStatusLine>
     <DMS2_CabinetBayName>{0} 號位</DMS2_CabinetBayName>
@@ -32,6 +33,14 @@
     <DMS2_CabinetNoCommander>無可用指揮機兵</DMS2_CabinetNoCommander>
     <DMS2_CabinetDataLinkConnected>已接入資料鏈網路</DMS2_CabinetDataLinkConnected>
     <DMS2_CabinetAmmoSupply>自動供彈</DMS2_CabinetAmmoSupply>
+    <DMS2_CabinetAmmoHaul>彈藥不足</DMS2_CabinetAmmoHaul>
+    <DMS2_RequestAmmoHaul>請求搬運補彈</DMS2_RequestAmmoHaul>
+    <DMS2_CancelAmmoHaul>已請求補彈，點擊取消</DMS2_CancelAmmoHaul>
+    <DMS2_AmmoHaulTip>搬運工會從地圖上取來相容彈藥，放入這台機兵的背包。缺貨或背包已滿時保留請求，補足或出櫃後自動取消。</DMS2_AmmoHaulTip>
+    <DMS2_OrderAmmoHaul>給 {0} 補彈</DMS2_OrderAmmoHaul>
+    <DMS2_OrderBayAmmoHaul>給 {0} 號位 · {1} 補彈</DMS2_OrderBayAmmoHaul>
+    <DMS2_AmmoCabinetBusy>（維護櫃不可用或已被預約）</DMS2_AmmoCabinetBusy>
+    <DMS2_AmmoHaulUnavailable>（沒有可取的彈藥或背包已滿）</DMS2_AmmoHaulUnavailable>
     <DMS2_CabinetNoAmmoTerminal>未連接維護終端</DMS2_CabinetNoAmmoTerminal>
     <DMS2_CabinetAmmoTerminalOffline>連接的維護終端未運作</DMS2_CabinetAmmoTerminalOffline>
     <DMS2_AmmoLoaded>已裝填</DMS2_AmmoLoaded>
@@ -57,4 +66,102 @@
     <DMS2_CabinetNoAssignableMechs>目前沒有可指定的機兵。</DMS2_CabinetNoAssignableMechs>
     <DMS2_CabinetBaysFull>三個號位均已綁定。</DMS2_CabinetBaysFull>
     <DMS2_DeploymentRequiresReadyMech>機兵需要出櫃、未倒地且處於整裝待發狀態。</DMS2_DeploymentRequiresReadyMech>
+    <DMS2_CabinetUnavailable>維護櫃不可用。</DMS2_CabinetUnavailable>
+    <DMS2_CabinetFull>維護櫃已滿。</DMS2_CabinetFull>
+    <DMS2_CabinetOnlyHealthyMech>只能接收狀態正常的殖民地機兵。</DMS2_CabinetOnlyHealthyMech>
+    <DMS2_CabinetMechNotOnMap>機兵不在本地圖。</DMS2_CabinetMechNotOnMap>
+    <DMS2_CabinetWrongSize>機兵體型與維護櫃尺寸不匹配。</DMS2_CabinetWrongSize>
+    <DMS2_CabinetNotAssigned>請先將此維護櫃指定給該機兵。</DMS2_CabinetNotAssigned>
+    <DMS2_CabinetBayOccupied>該機位已被佔用。</DMS2_CabinetBayOccupied>
+    <DMS2_CabinetNotPlaced>維護櫃未部署。</DMS2_CabinetNotPlaced>
+    <DMS2_CabinetBayEmpty>機位為空。</DMS2_CabinetBayEmpty>
+    <DMS2_CabinetBayNotFound>未找到對應的機位。</DMS2_CabinetBayNotFound>
+    <DMS2_CabinetSpotBlocked>互動點被阻擋，無法部署機兵。</DMS2_CabinetSpotBlocked>
+    <DMS2_CabinetNoDockedMech>沒有可部署的駐屯機兵。</DMS2_CabinetNoDockedMech>
+    <DMS2_CabinetDeployFailed>{0} 未能部署，請檢查其互動點。</DMS2_CabinetDeployFailed>
+    <DMS2_CabinetReleaseNoSpace>附近沒有可釋放的位置，請先清理維護櫃周圍。</DMS2_CabinetReleaseNoSpace>
+    <DMS2_CabinetUnreachableOrReserved>無法到達或維護櫃已被預約。</DMS2_CabinetUnreachableOrReserved>
+    <DMS2_CabinetReturnLabel>返回維護櫃</DMS2_CabinetReturnLabel>
+    <DMS2_CabinetBayGizmoLabel>{0} 號位 · {1}</DMS2_CabinetBayGizmoLabel>
+    <DMS2_ReturnToCabinetDesc>令{0}取消徵召並返回此維護櫃駐屯。</DMS2_ReturnToCabinetDesc>
+    <DMS2_Deploy>部署</DMS2_Deploy>
+    <DMS2_DeployMechDesc>將{0}部署到機位互動點並自動徵召。保留維護櫃歸屬及整裝待發狀態。</DMS2_DeployMechDesc>
+    <DMS2_DeployEmptyBay>該機位沒有駐屯機兵。</DMS2_DeployEmptyBay>
+    <DMS2_DeployAll>全部部署</DMS2_DeployAll>
+    <DMS2_DeployAllDesc>將三個機位中駐屯的機兵全部部署到各自的互動點並自動徵召。保留維護櫃歸屬及整裝待發狀態。</DMS2_DeployAllDesc>
+    <DMS2_EnterCabinet>進入維護櫃</DMS2_EnterCabinet>
+    <DMS2_EnterCabinetUnreachable>無法到達或已被預約</DMS2_EnterCabinetUnreachable>
+    <DMS2_RepairCabinetMech>維修櫃內機兵</DMS2_RepairCabinetMech>
+    <DMS2_RepairBayMech>維修 {0} 號位 · {1}</DMS2_RepairBayMech>
+    <DMS2_RepairImpossible>無法執行維修</DMS2_RepairImpossible>
+    <DMS2_RepairNotNeeded>機兵無需維修</DMS2_RepairNotNeeded>
+    <DMS2_RepairCabinetUnavailable>維護櫃禁止使用、無法到達或已被預約</DMS2_RepairCabinetUnavailable>
+    <DMS2_LabelWithReason>{0}：{1}</DMS2_LabelWithReason>
+    <DMS2_UnassignedShort>未指定</DMS2_UnassignedShort>
+    <DMS2_CabinetInspectBayLine>{0} 號位　{1}{2}</DMS2_CabinetInspectBayLine>
+    <DMS2_CabinetInspectBayBlockedSuffix>　{0}</DMS2_CabinetInspectBayBlockedSuffix>
+    <DMS2_CabinetInspectAssigned>歸屬機兵：{0}</DMS2_CabinetInspectAssigned>
+    <DMS2_CabinetInspectEnergy>能量：{0}</DMS2_CabinetInspectEnergy>
+    <DMS2_CabinetInspectReady>整裝待發：戰場投放可用</DMS2_CabinetInspectReady>
+    <DMS2_CabinetInspectService>機兵保養：{0}{1}</DMS2_CabinetInspectService>
+    <DMS2_CabinetServicingSuffix>（保養中）</DMS2_CabinetServicingSuffix>
+    <DMS2_CabinetDecayingSuffix>（未供電，衰減中）</DMS2_CabinetDecayingSuffix>
+    <DMS2_AssignInvalidPawn>只能指定本地圖的殖民地機兵。</DMS2_AssignInvalidPawn>
+    <DMS2_AssignGizmoDesc>指定使用此維護櫃的機兵；每名機兵只能擁有一個維護櫃。三聯櫃的綁定介面會按 1、2、3 號位顯示對應機兵。</DMS2_AssignGizmoDesc>
+    <DMS2_CabinetInteractionSpots>請為每個櫃位留出互動點。</DMS2_CabinetInteractionSpots>
+    <DMS2_PrioritizeLoading>優先裝貨</DMS2_PrioritizeLoading>
+    <DMS2_StartMaintenanceTerminal>啟動維護終端</DMS2_StartMaintenanceTerminal>
+    <DMS2_CargoPlanButton>貨運計畫</DMS2_CargoPlanButton>
+    <DMS2_CargoPlanDescActive>查看並調整本次貨運尚未完成的裝卸安排。</DMS2_CargoPlanDescActive>
+    <DMS2_CargoPlanDescIdle>填寫要從殖民地存入或從終端取出的彈藥數量。確認後將安排搬運工啟動維護終端。</DMS2_CargoPlanDescIdle>
+    <DMS2_StoreNow>立即存入</DMS2_StoreNow>
+    <DMS2_StoreNowDesc>結束本次裝貨，讓貨箱帶著已裝入的彈藥收回。取消本次尚未送達的搬運。</DMS2_StoreNowDesc>
+    <DMS2_TerminalUnpowered>維護終端未通電。</DMS2_TerminalUnpowered>
+    <DMS2_CancelShipment>撤銷本次貨運</DMS2_CancelShipment>
+    <DMS2_CancelShipmentDesc>取消本次貨運並收回貨箱。尚未卸下的取貨回到庫存，已卸到地面的取貨留在原地，已裝入貨箱的彈藥在收回後退回地面。</DMS2_CancelShipmentDesc>
+    <DMS2_TerminalUnavailable>維護終端未通電或不可用。</DMS2_TerminalUnavailable>
+    <DMS2_CargoSelectAmmo>請選擇要存入或取出的彈藥。</DMS2_CargoSelectAmmo>
+    <DMS2_CargoAmmoOnly>只能存取彈藥。</DMS2_CargoAmmoOnly>
+    <DMS2_CargoNotEnoughOnMap>地圖上可搬運的彈藥不足。</DMS2_CargoNotEnoughOnMap>
+    <DMS2_CargoStockChanged>終端庫存已變化，請調整取貨數量。</DMS2_CargoStockChanged>
+    <DMS2_CargoNoActivePlan>目前沒有進行中的貨運計畫。</DMS2_CargoNoActivePlan>
+    <DMS2_CargoKeepOne>請至少保留一項裝卸安排；取消後可點擊「{0}」或「{1}」。</DMS2_CargoKeepOne>
+    <DMS2_StoredAmmo>庫存彈藥：{0}</DMS2_StoredAmmo>
+    <DMS2_CargoWaitingForStart>等待啟動維護終端</DMS2_CargoWaitingForStart>
+    <DMS2_CargoRising>貨箱上升中</DMS2_CargoRising>
+    <DMS2_CargoWaitingForSpace>等待騰出卸貨空間</DMS2_CargoWaitingForSpace>
+    <DMS2_CargoWaitingForLoad>等待裝貨：{0}</DMS2_CargoWaitingForLoad>
+    <DMS2_CargoInPosition>貨箱已到位</DMS2_CargoInPosition>
+    <DMS2_CargoRetracting>貨箱收回中</DMS2_CargoRetracting>
+    <DMS2_CommsConsoleUnpowered>通訊台未通電</DMS2_CommsConsoleUnpowered>
+    <DMS2_CommsConsoleUnreachable>無法到達通訊台</DMS2_CommsConsoleUnreachable>
+    <DMS2_ConnectDatalink>接入資料鏈網路</DMS2_ConnectDatalink>
+    <DMS2_NodeKind_Cable>資料線纜</DMS2_NodeKind_Cable>
+    <DMS2_NodeKind_Console>控制台</DMS2_NodeKind_Console>
+    <DMS2_NodeKind_AP24>無線接入點（2.4G）</DMS2_NodeKind_AP24>
+    <DMS2_NodeKind_AP5>無線接入點（5G）</DMS2_NodeKind_AP5>
+    <DMS2_NodeKind_AP6>無線接入點（6G）</DMS2_NodeKind_AP6>
+    <DMS2_NodeKind_UplinkAntenna>大型上行天線</DMS2_NodeKind_UplinkAntenna>
+    <DMS2_NodeKind_Television>電視</DMS2_NodeKind_Television>
+    <DMS2_NodeKind_MaintenanceCabinet>維護櫃</DMS2_NodeKind_MaintenanceCabinet>
+    <DMS2_NodeInspectDisconnected>資料鏈節點：{0}，未接入網路</DMS2_NodeInspectDisconnected>
+    <DMS2_NodeInspectConnected>資料鏈節點：{0}，已接入網路</DMS2_NodeInspectConnected>
+    <DMS2_NodeConnectedMechs>已連接機兵：{0}</DMS2_NodeConnectedMechs>
+    <DMS2_NodeExtraPower>額外耗電：{0} W</DMS2_NodeExtraPower>
+    <DMS2_MaintenanceNetworkDisconnected>維護網路：未接入</DMS2_MaintenanceNetworkDisconnected>
+    <DMS2_MaintenanceNetworkStatus>維護網路：終端 {0}，供彈端 {1}</DMS2_MaintenanceNetworkStatus>
+    <DMS2_HijackerRequiresColonist>需要可操控的殖民者使用。</DMS2_HijackerRequiresColonist>
+    <DMS2_HijackerRequiresColonyMap>需要在殖民地地圖上使用。</DMS2_HijackerRequiresColonyMap>
+    <DMS2_FleetRelayUnavailable>{0}（{1}）</DMS2_FleetRelayUnavailable>
+    <DMS2_FleetRelayRequiresPermit>需要軌道中繼設施許可</DMS2_FleetRelayRequiresPermit>
+    <DMS2_FleetRelayRequiresColonyMap>需要在殖民地地圖上請求中繼</DMS2_FleetRelayRequiresColonyMap>
+    <DMS2_FleetRelayCooldown>冷卻中，剩餘 {0}</DMS2_FleetRelayCooldown>
+    <DMS2_FleetRelayRequiresPoweredUplink>需要通電的上行天線</DMS2_FleetRelayRequiresPoweredUplink>
+    <DMS2_Launch>彈射部署</DMS2_Launch>
+    <DMS2_LaunchDesc>將 {0} 彈射至本地圖的指定位置，落地後自動徵召。消耗 {1} 單位燃料。</DMS2_LaunchDesc>
+    <DMS2_LaunchRoofed>櫃頂有遮擋，安裝和彈射均需整櫃露天。</DMS2_LaunchRoofed>
+    <DMS2_LaunchOffline>彈射組件未安裝或維護櫃未運作。</DMS2_LaunchOffline>
+    <DMS2_LaunchUnavailable>該機兵目前無法彈射。</DMS2_LaunchUnavailable>
+    <DMS2_LaunchFuel>彈射需要 {0} 單位燃料。</DMS2_LaunchFuel>
+    <DMS2_LaunchInvalid>請選擇已探索、沒有厚岩頂且無人占用的可站立位置。</DMS2_LaunchInvalid>
 </LanguageData>

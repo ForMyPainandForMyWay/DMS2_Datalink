@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_CabinetAmmoHauling.label>resupply automatroid in cabinet</DMS2_CabinetAmmoHauling.label>
+    <DMS2_CabinetAmmoHauling.verb>resupply</DMS2_CabinetAmmoHauling.verb>
+    <DMS2_CabinetAmmoHauling.gerund>resupplying</DMS2_CabinetAmmoHauling.gerund>
+    <DMS2_MaintenanceCargoStart.label>start maintenance terminal</DMS2_MaintenanceCargoStart.label>
+    <DMS2_MaintenanceCargoStart.verb>start</DMS2_MaintenanceCargoStart.verb>
+    <DMS2_MaintenanceCargoStart.gerund>starting</DMS2_MaintenanceCargoStart.gerund>
+    <DMS2_MaintenanceCargoHauling.label>load maintenance terminal</DMS2_MaintenanceCargoHauling.label>
+    <DMS2_MaintenanceCargoHauling.verb>load</DMS2_MaintenanceCargoHauling.verb>
+    <DMS2_MaintenanceCargoHauling.gerund>loading</DMS2_MaintenanceCargoHauling.gerund>
+    <DMS2_ModifyBuilding.label>modify buildings</DMS2_ModifyBuilding.label>
+    <DMS2_ModifyBuilding.verb>modify</DMS2_ModifyBuilding.verb>
+    <DMS2_ModifyBuilding.gerund>modifying</DMS2_ModifyBuilding.gerund>
+</LanguageData>

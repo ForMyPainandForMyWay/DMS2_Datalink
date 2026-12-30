@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_AutoMaintenance.label>Auto-maintenance</DMS2_AutoMaintenance.label>
+    <DMS2_AutoMaintenance.description>Unbound automatroid units automatically claim an empty, powered cabinet of a suitable size. Automatroid units return to their assigned maintenance cabinet when undrafted, and once servicing is complete, they can activate Battlefield Deployment once after leaving the cabinet.</DMS2_AutoMaintenance.description>
+</LanguageData>

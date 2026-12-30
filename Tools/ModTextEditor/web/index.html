@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#0e2229">
+    <meta name="editor-token" content="__EDITOR_TOKEN__">
+    <title>DMS2 文字工坊</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <div class="app">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none">
+                        <path d="M7 9.5h10.5M7 16h18M7 22.5h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                        <circle cx="24" cy="9.5" r="2.7" fill="#b9f5ef"/>
+                        <circle cx="24" cy="22.5" r="2.7" fill="#b9f5ef"/>
+                    </svg>
+                </div>
+                <div class="brand-copy">
+                    <div class="brand-title-line">
+                        <h1>DMS2 文字工坊</h1>
+                        <span class="local-pill">本机工具</span>
+                    </div>
+                    <p id="brandSubtitle">失能机关2-数据链 · Mod 文字查看与修改</p>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="stats" aria-label="工作区统计">
+                    <span><b id="statEntries">—</b> 条文字</span>
+                    <i class="stat-separator" aria-hidden="true"></i>
+                    <span><b id="statFiles">—</b> 个文件</span>
+                    <i class="stat-separator" id="statSeparatorUnsaved" aria-hidden="true" hidden></i>
+                    <span class="unsaved-stat" id="unsavedStat" hidden><b id="statUnsaved">0</b> 条未保存</span>
+                </div>
+                <button class="refresh-button" id="refreshButton" type="button" title="重新读取 Mod 文件">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M20 11a8 8 0 1 0-2.34 5.66M20 5v6h-6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span id="refreshLabel">刷新</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="parse-warnings" id="parseWarnings" role="alert" hidden></div>
+
+        <main class="workspace">
+            <aside class="sidebar" aria-label="Mod 文字库">
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="10.8" cy="10.8" r="6.3" stroke="currentColor" stroke-width="2"/>
+                        <path d="m15.5 15.5 4.2 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <input id="searchInput" type="search" placeholder="搜索名称、描述、词条或文件…" aria-label="搜索文字条目" autocomplete="off" spellcheck="false">
+                    <kbd>/</kbd>
+                </div>
+
+                <nav class="area-filters" aria-label="文字类别">
+                    <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">全部<span class="filter-count" id="countAll">0</span></button>
+                    <button class="filter-chip" type="button" data-filter="defs" aria-pressed="false">定义<span class="filter-count" id="countDefs">0</span></button>
+                    <button class="filter-chip" type="button" data-filter="languages" aria-pressed="false">本地化<span class="filter-count" id="countLanguages">0</span></button>
+                    <button class="filter-chip" type="button" data-filter="about" aria-pressed="false">信息<span class="filter-count" id="countAbout">0</span></button>
+                    <button class="filter-chip" type="button" data-filter="patches" id="patchFilter" aria-pressed="false" hidden>补丁<span class="filter-count" id="countPatches">0</span></button>
+                </nav>
+
+                <div class="language-filters" id="languageFilters" aria-label="语言筛选" hidden>
+                    <button class="lang-chip is-active" type="button" data-language="all" aria-pressed="true">全部语言</button>
+                    <button class="lang-chip" type="button" data-language="ChineseSimplified" aria-pressed="false">简体中文</button>
+                    <button class="lang-chip" type="button" data-language="ChineseTraditional" aria-pressed="false">繁體中文</button>
+                    <button class="lang-chip" type="button" data-language="English" aria-pressed="false">English</button>
+                </div>
+
+                <div class="library-meta">
+                    <span id="resultSummary">正在读取…</span>
+                    <span class="dirty-key"><i aria-hidden="true"></i> 未保存</span>
+                </div>
+
+                <div class="entry-list" id="entryList" role="group" aria-label="文字条目"></div>
+
+                <div class="sidebar-footer">
+                    <span class="pulse-dot" aria-hidden="true"></span>
+                    仅在本机运行 · 修改直接写回 Mod
+                </div>
+            </aside>
+
+            <section class="editor-shell" id="editorShell" aria-label="文字编辑区">
+                <div class="center-state" id="loadingState">
+                    <div class="spinner" aria-hidden="true"></div>
+                    <h2>正在读取 Mod 文字…</h2>
+                    <p>正在扫描定义、本地化词条与 Mod 信息。</p>
+                </div>
+
+                <div class="center-state" id="fatalState" hidden>
+                    <div class="state-icon state-icon-error" aria-hidden="true">!</div>
+                    <h2>暂时无法读取文字</h2>
+                    <p id="fatalMessage">请确认工具仍在运行，然后重试。</p>
+                    <button class="button button-primary" id="retryButton" type="button">重新读取</button>
+                </div>
+
+                <div class="center-state empty-state" id="emptyEditor" hidden>
+                    <div class="state-icon state-icon-empty" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none">
+                            <path d="M8 7.5h16a2.5 2.5 0 0 1 2.5 2.5v12a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 22V10A2.5 2.5 0 0 1 8 7.5Z" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M10.5 13h11M10.5 17h7.5M10.5 21h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h2>选择一条文字开始查看</h2>
+                    <p>从左侧搜索或挑选条目。你可以修改物品名称、描述和本地化文本，并直接保存回 Mod。</p>
+                </div>
+
+                <article class="editor-view" id="editorView" hidden>
+                    <header class="editor-head">
+                        <div class="eyebrow">
+                            <div class="breadcrumb">
+                                <span id="crumbArea">定义文字</span>
+                                <span class="crumb-separator">/</span>
+                                <span id="crumbFile"></span>
+                                <span class="crumb-separator">/</span>
+                                <span id="crumbLine"></span>
+                            </div>
+                            <span class="status-pill" id="entryStatus">未修改</span>
+                        </div>
+                        <div class="title-line">
+                            <h2 id="entryTitle"></h2>
+                            <span class="kind-badge" id="entryKind"></span>
+                        </div>
+                        <p class="entry-subtitle" id="entrySubtitle"></p>
+                        <div class="meta-pills" id="metaPills"></div>
+                    </header>
+
+                    <section class="edit-card" aria-labelledby="editorLabel">
+                        <div class="edit-card-head">
+                            <div>
+                                <label id="editorLabel" for="textInput">文字内容</label>
+                                <p>正在编辑 <code id="fieldName"></code></p>
+                            </div>
+                            <span class="char-count" id="charCount">0 字符</span>
+                        </div>
+
+                        <textarea id="textInput" class="text-area" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="在这里输入文字…"></textarea>
+
+                        <div class="validation" id="validationMessage" role="status" hidden></div>
+
+                        <div class="edit-actions">
+                            <button class="button button-quiet" id="resetButton" type="button" disabled>放弃修改</button>
+                            <div class="action-right">
+                                <span class="shortcut-hint" id="shortcutHint"></span>
+                                <button class="button button-primary" id="saveButton" type="button" disabled>
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <path d="M5 4.5h11.2L19.5 7.8V19a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                        <path d="M8 4.5v5h7v-5M8 19.5v-6h8v6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span id="saveButtonLabel">保存修改</span>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="xml-help-card" id="xmlHelpCard" aria-labelledby="xmlHelpTitle">
+                        <div class="xml-help-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5M13.5 5l-3 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="xml-help-main">
+                            <div class="xml-help-title-row">
+                                <h3 id="xmlHelpTitle">XML 组件说明</h3>
+                                <code class="xml-help-tag" id="xmlHelpTag"></code>
+                                <span class="xml-help-role" id="xmlHelpRole"></span>
+                            </div>
+                            <p class="xml-help-text" id="xmlHelpText"></p>
+                            <p class="xml-help-context" id="xmlHelpContext"></p>
+                        </div>
+                    </section>
+
+                    <div class="editor-notes">
+                        <p>
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/>
+                                <path d="M12 11v5M12 8.1v.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                            </svg>
+                            <span>保存时会自动转义 XML 特殊字符，无需手动改成 <code>&amp;amp;</code> 或 <code>&amp;lt;</code>；可直接换行，文本里的字面量 <code>\n</code> 也会原样保留。</span>
+                        </p>
+                        <p>
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M12 4.5a7.5 7.5 0 1 1-7.1 5.1M5 4v5.5h5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span>修改会立即写回 Mod 文件。如果 RimWorld 正在运行，请重新加载存档或重启游戏后再查看效果。</span>
+                        </p>
+                    </div>
+
+                    <section class="related" id="relatedSection" hidden>
+                        <div class="section-heading">
+                            <div>
+                                <h3 id="relatedTitle">相关联的文字</h3>
+                                <p id="relatedHint"></p>
+                            </div>
+                        </div>
+                        <div class="related-grid" id="relatedList"></div>
+                    </section>
+                </article>
+            </section>
+        </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+        <div class="dialog-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 4.5 3.8 19h16.4L12 4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M12 9.5v4.2M12 16.4v.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <h2 id="confirmTitle">放弃未保存的修改？</h2>
+        <p id="confirmMessage"></p>
+        <div class="dialog-actions">
+            <button class="button button-quiet" id="confirmCancel" type="button">取消</button>
+            <button class="button button-danger" id="confirmOk" type="button">继续</button>
+        </div>
+    </dialog>
+
+    <noscript>
+        <div class="noscript">这个工具需要浏览器启用 JavaScript。请启用后刷新页面。</div>
+    </noscript>
+</body>
+</html>

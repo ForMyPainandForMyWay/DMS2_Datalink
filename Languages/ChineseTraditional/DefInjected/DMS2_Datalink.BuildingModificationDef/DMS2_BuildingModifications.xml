@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_CamouflageModification.label>偽裝模組</DMS2_CamouflageModification.label>
+    <DMS2_CamouflageModification.description>以樹枝和雜葉綑紮而成的偽裝套件，可安裝到無線接入點或基站上以混淆視線，避免該設施遭人惡意破壞。</DMS2_CamouflageModification.description>
+    <DMS2_AutoRepairModification.label>自動維修模組</DMS2_AutoRepairModification.label>
+    <DMS2_AutoRepairModification.description>整櫃額外耗電 100 W，各機位獨立維修。每次依序修復 1 點損傷、恢復 1 個缺失部件，或修復 1 點護甲耐久。\n\n普通櫃和三聯櫃每次需 52 遊戲刻（製作 15 級），中型櫃需 67 遊戲刻（製作 10 級），大型櫃需 92 遊戲刻（製作 5 級）。</DMS2_AutoRepairModification.description>
+    <DMS2_AutoAmmoFeederModification.label>自動供彈機</DMS2_AutoAmmoFeederModification.label>
+    <DMS2_AutoAmmoFeederModification.description>透過維護管道從維護終端補給彈藥，產生 50 W 的額外耗電。</DMS2_AutoAmmoFeederModification.description>
+    <DMS2_MaintenanceDataLinkModification.label>資料鏈模組</DMS2_MaintenanceDataLinkModification.label>
+    <DMS2_MaintenanceDataLinkModification.description>接入資料鏈網路，為櫃內指揮型機兵提供駐屯指揮接入，安裝後額外耗電 30 W。其下屬在安裝資料鏈路網路適配器後，可透過現有的無線接入點獲得指揮。</DMS2_MaintenanceDataLinkModification.description>
+    <DMS2_EcoModification.label>環保模組</DMS2_EcoModification.label>
+    <DMS2_EcoModification.description>抑制機兵充電時產生新的有毒廢料袋，並額外耗電 100 W。不會清除已經存在或儲存的有毒廢料。可安裝到機兵維護櫃或機械充電站。</DMS2_EcoModification.description>
+    <DMS2_PowerSavingModification.label>節能模組</DMS2_PowerSavingModification.label>
+    <DMS2_PowerSavingModification.description>將該建築的總耗電降低 50%，包含其他改裝件附加的耗電；與太陽能模組同時安裝時，會先將耗電減半，再結算太陽能供電。</DMS2_PowerSavingModification.description>
+    <DMS2_SolarModification.label>太陽能模組</DMS2_SolarModification.label>
+    <DMS2_SolarModification.description>依建築佔地提供太陽能，每格在露天環境下最多提供 110 W，會先抵扣自身耗電，剩餘電力送入電網。</DMS2_SolarModification.description>
+</LanguageData>

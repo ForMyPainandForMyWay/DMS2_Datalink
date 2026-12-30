@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_BattlefieldDeployment.label>Battlefield Deployment</DMS2_BattlefieldDeployment.label>
+    <DMS2_BattlefieldDeployment.description>Each completed servicing grants one use of this ability. When activated, it increases the automatroid's move speed by 20% and its melee hit chance and shooting accuracy by 10%, lasting for one hour.</DMS2_BattlefieldDeployment.description>
+</LanguageData>

@@ -106,12 +106,12 @@ public static class CeAmmoAdapter
         ThingDef current = Get(ammo, "CurrentAmmo") as ThingDef;
         // Keep an existing magazine usable; switching types requires unloading.
         if (Loaded(ammo) > 0 && allowed.Contains(current) &&
-            (Loaded(ammo) >= MagSize(ammo) || InventoryCount(pawn, current) > 0 || network.Peek(current) != null))
+            (Loaded(ammo) >= MagSize(ammo) || InventoryCount(pawn, current) > 0 || network?.Peek(current) != null))
         { SetSelectedAmmo(ammo, current); return; }
         ThingDef selected = SelectedAmmo(ammo);
-        if (configured && allowed.Contains(selected) && (InventoryCount(pawn, selected) > 0 || network.Peek(selected) != null)) return;
-        ThingDef available = pawn.inventory?.innerContainer.Select(thing => thing.def).Concat(
-            network.AmmoStacks().Select(thing => thing.def)).FirstOrDefault(allowed.Contains);
+        if (configured && allowed.Contains(selected) && (InventoryCount(pawn, selected) > 0 || network?.Peek(selected) != null)) return;
+        ThingDef available = pawn.inventory?.innerContainer.Select(thing => thing.def).FirstOrDefault(allowed.Contains)
+            ?? network?.AmmoStacks().Select(thing => thing.def).FirstOrDefault(allowed.Contains);
         if (available != null) SetSelectedAmmo(ammo, available);
     }
 
@@ -135,13 +135,15 @@ public static class CeAmmoAdapter
         return Call(inventory, "CanFitInInventory", args) is true ? (int)args[1] : 0;
     }
 
-    public static IEnumerable<Thing> Weapons(Pawn pawn)
+    public static IEnumerable<Thing> Weapons(Pawn pawn) => Weapons(pawn, includeInventory: true);
+
+    internal static IEnumerable<Thing> Weapons(Pawn pawn, bool includeInventory)
     {
         var seen = new HashSet<Thing>();
         if (pawn.equipment != null)
             foreach (Thing weapon in pawn.equipment.AllEquipmentListForReading)
                 if (seen.Add(weapon)) yield return weapon;
-        if (pawn.inventory != null)
+        if (includeInventory && pawn.inventory != null)
             foreach (Thing weapon in pawn.inventory.innerContainer)
                 if (weapon.def.IsWeapon && seen.Add(weapon)) yield return weapon;
         foreach (CompMultipleTurretGun comp in TurretComps(pawn))
@@ -159,9 +161,11 @@ public static class CeAmmoAdapter
 
     public static void RecoverWeapon(Pawn pawn)
     {
-        if (pawn.equipment == null || pawn.equipment.Primary != null || pawn.inventory == null) return;
+        if (pawn.equipment == null || pawn.equipment.Primary != null || pawn.inventory == null ||
+            !pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)) return;
         ThingWithComps weapon = pawn.inventory.innerContainer.OfType<ThingWithComps>()
-            .Where(thing => thing.def.IsWeapon && thing.TryGetComp<CompEquippable>() != null)
+            .Where(thing => thing.def.equipmentType == EquipmentType.Primary && thing.def.IsWeapon &&
+                thing.TryGetComp<CompEquippable>() != null)
             .OrderByDescending(thing => thing.def.IsRangedWeapon)
             .FirstOrDefault(thing => EquipmentUtility.CanEquip(thing, pawn));
         if (weapon == null) return;
@@ -213,11 +217,14 @@ public static class CeAmmoAdapter
 
     public static int InventoryCount(Pawn pawn, ThingDef def) => pawn?.inventory?.innerContainer.TotalStackCountOfDef(def) ?? 0;
 
+    internal static Dictionary<ThingDef, int> Carried(Pawn pawn) =>
+        pawn.inventory.innerContainer.GroupBy(thing => thing.def)
+            .ToDictionary(group => group.Key, group => group.Sum(thing => thing.stackCount));
+
     public static void FillReserves(Pawn pawn, MaintenanceNet network)
     {
         if (pawn.inventory == null) return;
-        var carried = pawn.inventory.innerContainer.GroupBy(thing => thing.def)
-            .ToDictionary(group => group.Key, group => group.Sum(thing => thing.stackCount));
+        var carried = Carried(pawn);
         var stock = network.AmmoStacks().GroupBy(thing => thing.def)
             .ToDictionary(group => group.Key, group => group.Sum(thing => thing.stackCount));
         foreach (var target in AmmoReservePlanner.Plan(ReserveRequests(pawn), carried, stock))
@@ -236,7 +243,12 @@ public static class CeAmmoAdapter
                 if (accepted <= 0) break;
             }
         }
-        foreach (Thing weapon in Weapons(pawn))
+    }
+
+    internal static void SelectCarriedTurretAmmo(Pawn pawn, IEnumerable<Thing> weapons)
+    {
+        if (pawn.inventory == null) return;
+        foreach (Thing weapon in weapons)
         {
             if (weapon.TryGetComp<CompTurretProjectile>() is not CompTurretProjectile direct ||
                 direct.ammoSettings.Count > 0 || direct.selectedAmmoDef == null ||
@@ -249,7 +261,7 @@ public static class CeAmmoAdapter
     public static bool CanSupply(Pawn pawn, ThingComp ammo, MaintenanceNet network)
     {
         ThingDef def = SelectedAmmo(ammo);
-        return def != null && (InventoryCount(pawn, def) > 0 || network.Peek(def) != null);
+        return def != null && (InventoryCount(pawn, def) > 0 || network?.Peek(def) != null);
     }
 
     public static bool Load(Pawn pawn, ThingComp ammo, MaintenanceNet network)
@@ -269,7 +281,7 @@ public static class CeAmmoAdapter
                 probe.Destroy();
                 if (!fits) return false;
             }
-            Call(ammo, "TryUnload", true);
+            if (Call(ammo, "TryUnload", true) is not true) return false;
         }
         int missing = Math.Max(0, Int(ammo, "MissingToFullMagazine"));
         bool oneAtATime = Bool(Get(ammo, "Props"), "reloadOneAtATime");
@@ -280,13 +292,17 @@ public static class CeAmmoAdapter
             Thing carried = pawn.inventory.innerContainer.FirstOrDefault(thing => thing.def == def);
             if (carried != null) delivery = pawn.inventory.innerContainer.Take(carried, Math.Min(wanted, carried.stackCount));
         }
-        delivery ??= network.Take(def, wanted);
+        delivery ??= network?.Take(def, wanted);
         if (delivery == null) return false;
         int before = Loaded(ammo);
         try { Call(ammo, "LoadAmmo", delivery, false); }
         finally
         {
-            if (!delivery.Destroyed && delivery.holdingOwner == null) network.Return(delivery);
+            if (!delivery.Destroyed && delivery.holdingOwner == null)
+            {
+                if (network != null) network.Return(delivery);
+                else pawn.inventory.innerContainer.TryAdd(delivery);
+            }
             RefreshInventory(pawn);
         }
         return Loaded(ammo) > before;

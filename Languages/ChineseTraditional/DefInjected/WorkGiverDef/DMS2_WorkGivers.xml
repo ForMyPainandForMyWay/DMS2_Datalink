@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_CabinetAmmoHauling.label>為櫃內機兵補彈</DMS2_CabinetAmmoHauling.label>
+    <DMS2_CabinetAmmoHauling.verb>補彈</DMS2_CabinetAmmoHauling.verb>
+    <DMS2_CabinetAmmoHauling.gerund>正在補彈</DMS2_CabinetAmmoHauling.gerund>
+    <DMS2_MaintenanceCargoStart.label>啟動維護終端</DMS2_MaintenanceCargoStart.label>
+    <DMS2_MaintenanceCargoStart.verb>啟動</DMS2_MaintenanceCargoStart.verb>
+    <DMS2_MaintenanceCargoStart.gerund>正在啟動</DMS2_MaintenanceCargoStart.gerund>
+    <DMS2_MaintenanceCargoHauling.label>為維護終端裝貨</DMS2_MaintenanceCargoHauling.label>
+    <DMS2_MaintenanceCargoHauling.verb>裝貨</DMS2_MaintenanceCargoHauling.verb>
+    <DMS2_MaintenanceCargoHauling.gerund>正在裝貨</DMS2_MaintenanceCargoHauling.gerund>
+    <DMS2_ModifyBuilding.label>改裝建築</DMS2_ModifyBuilding.label>
+    <DMS2_ModifyBuilding.verb>改裝</DMS2_ModifyBuilding.verb>
+    <DMS2_ModifyBuilding.gerund>正在改裝</DMS2_ModifyBuilding.gerund>
+</LanguageData>

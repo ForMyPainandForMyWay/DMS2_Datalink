@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_DataLink_AsteroidRelay.label>小行星軌道中繼器</DMS2_DataLink_AsteroidRelay.label>
+    <DMS2_DataLink_AsteroidRelay.description>固定在小行星上的軍用通訊陣列。通電後可持續涵蓋一個指定地區，訊號可穿透厚岩頂。\n\n可在中繼器或大型上行天線上指定地區。待機耗電 80 W，有機兵透過本機連線時自動升至 800 W。\n\n其他地圖的指揮源須與通電的大型上行天線接入同一資料網。小行星上的指揮源可用資料線直連中繼器。機兵仍需安裝網路介面卡。\n\n僅在小行星地圖保留時有效。離開前請確認地圖不會被放棄，必要時建造重力錨。</DMS2_DataLink_AsteroidRelay.description>
+</LanguageData>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_MilitaryDataLink.label>軍用資料鏈</DMS2_MilitaryDataLink.label>
+    <DMS2_MilitaryDataLink.description>用資料線纜連接通訊台、無線接入點和無線基站。為機兵安裝網路適配器後，御機使就能透過資料鏈指揮超出直接控制範圍的機兵。</DMS2_MilitaryDataLink.description>
+    <DMS2_WideAreaCommand.label>廣域指揮</DMS2_WideAreaCommand.label>
+    <DMS2_WideAreaCommand.description>利用大型上行天線，將指揮訊號轉發到遠方地圖。</DMS2_WideAreaCommand.description>
+    <DMS2_AutomatedLogistics.label>自動化後勤</DMS2_AutomatedLogistics.label>
+    <DMS2_AutomatedLogistics.description>建造不同規格的機兵維護櫃和維護管線，為機兵提供充電和保養服務。</DMS2_AutomatedLogistics.description>
+    <DMS2_BuildingUpgrades.label>建築改進模組</DMS2_BuildingUpgrades.label>
+    <DMS2_BuildingUpgrades.description>在機械加工桌製造可拆卸的建築模組，以強化建築能力。</DMS2_BuildingUpgrades.description>
+</LanguageData>

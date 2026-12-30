@@ -38,7 +38,6 @@ public sealed class JobDriver_RepairCabinetMech : JobDriver
         repair.initAction = () => ticksToNextRepair = TicksPerRepair();
         repair.tickAction = RepairTick;
         repair.FailOnCannotTouch(TargetIndex.A, PathEndMode.Touch);
-        repair.WithEffect(EffecterDefOf.MechRepairing, TargetIndex.A);
         repair.PlaySustainerOrSound(SoundDefOf.RepairMech_Touch);
         repair.AddEndCondition(() => Mech is Pawn mech && MechRepairUtility.CanRepair(mech)
             ? JobCondition.Ongoing
@@ -52,6 +51,7 @@ public sealed class JobDriver_RepairCabinetMech : JobDriver
     private void RepairTick()
     {
         pawn.rotationTracker.FaceTarget(job.targetA);
+        Cabinet.NotifyManualRepair(Mech);
         pawn.skills?.Learn(SkillDefOf.Crafting, 0.05f);
         if (--ticksToNextRepair > 0 || !MechRepairUtility.CanRepair(Mech)) return;
 

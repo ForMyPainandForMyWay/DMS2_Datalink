@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_DataLink_AsteroidCoverage.label>區域性無線網路：小行星中繼</DMS2_DataLink_AsteroidCoverage.label>
+    <DMS2_DataLink_AsteroidCoverage.description>小行星上的中繼器正涵蓋此地。機兵需要網路介面卡和有效的指揮源。中繼器斷電或更換目標後，該設備提供的涵蓋就會消失。</DMS2_DataLink_AsteroidCoverage.description>
+</LanguageData>

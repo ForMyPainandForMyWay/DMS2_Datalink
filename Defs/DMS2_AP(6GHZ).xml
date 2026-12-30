@@ -4,7 +4,7 @@
     <ThingDef ParentName="BuildingBase">
         <defName>DMS2_DataLink_AP_6G</defName>
         <label>无线接入点(6G)</label>
-        <description>工作在6GHZ频率的无线接入点(AP)</description>
+        <description>工作在6GHZ频率的无线接入点(AP)，可以通过数据线缆将其接入数据网络，进而将网络内的监管者的控制信号在其周围广播</description>
 
         <graphicData>
             <texPath>Things/Building/DMS2_DataLink_AP</texPath>
@@ -36,6 +36,7 @@
         </costList>
 
         <designationCategory>DMS_Category</designationCategory>
+        <researchPrerequisites><li>DMS2_MilitaryDataLink</li></researchPrerequisites>
 
         <placeWorkers>
             <li>DMS2_Datalink.PlaceWorker_ShowDataLinkRange</li>

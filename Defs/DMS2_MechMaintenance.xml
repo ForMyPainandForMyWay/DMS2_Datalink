@@ -33,7 +33,7 @@
             <Steel>180</Steel>
             <ComponentIndustrial>6</ComponentIndustrial>
         </costList>
-        <researchPrerequisites><li>BasicMechtech</li></researchPrerequisites>
+        <researchPrerequisites><li>DMS2_AutomatedLogistics</li></researchPrerequisites>
         <constructionSkillPrerequisite>5</constructionSkillPrerequisite>
         <building><destroySound>BuildingDestroyed_Metal_Big</destroySound></building>
         <inspectorTabs>
@@ -42,6 +42,14 @@
         </inspectorTabs>
         <comps>
             <li Class="DMS2_Datalink.CompProperties_BuildingModifications" />
+            <li Class="DMS2_Datalink.CompProperties_CabinetLauncher">
+                <fuelFilter>
+                    <thingDefs>
+                        <li>Chemfuel</li>
+                        <li MayRequire="Ludeon.RimWorld.Anomaly">Bioferrite</li>
+                    </thingDefs>
+                </fuelFilter>
+            </li>
             <li Class="DMS2_Datalink.CompProperties_MaintenanceCabinetDataLink">
                 <nodeKind>MaintenanceCabinet</nodeKind>
                 <RadioRange>0</RadioRange>
@@ -59,10 +67,18 @@
             </li>
             <li Class="CompProperties_Flickable" />
             <li Class="CompProperties_Breakdownable" />
+            <li Class="CompProperties_WasteProducer">
+                <showContentsInInspectPane>false</showContentsInInspectPane>
+            </li>
+            <li Class="CompProperties_ThingContainer">
+                <compClass>DMS2_Datalink.CompCabinetWasteContainer</compClass>
+                <stackLimit>10</stackLimit>
+                <drawContainedThing>false</drawContainedThing>
+                <dropEffecterDef>MechChargerWasteRemoved</dropEffecterDef>
+            </li>
         </comps>
         <modExtensions>
             <li Class="DMS2_Datalink.MaintenanceCabinetExtension">
-                <chargePerDay>50</chargePerDay>
                 <occupiedPowerConsumption>100</occupiedPowerConsumption>
             </li>
         </modExtensions>
@@ -72,14 +88,20 @@
 
     <ThingDef ParentName="DMS2_CabinetBase">
         <defName>DMS2_MechMaintenanceCabinet</defName>
+        <building>
+            <requiredMechWeightClasses><li>Light</li><li>Medium</li></requiredMechWeightClasses>
+        </building>
         <label>机兵维护柜</label>
-        <description>仅限轻型或中型机兵使用。可指定给一名机兵的驻屯设施。提供基础充电与保养；自动维护模式下的机兵会在未征召时返回自己的维护柜。未绑定时会自动认领附近可达、通电且尺寸合适的空柜。\n\n保养一天后获得整装待发，可主动使用一次战场投放：一小时内移动速度提高20%，近战命中率和射击精度提高10%。未完成的保养在离柜或断电时每小时衰减10个百分点。\n\n机械师可右键维护柜，在柜旁维修柜内机兵。\n\n点击部署后，机兵出柜到操作点并自动征召。\n\n安装数据链组件并接入数据网络后，柜内指挥型机兵的下属可通过现有无线接入点继续接受指挥。\n\n充电时会按机兵的原版垃圾产出属性产生有毒垃圾包并放在柜旁；安装环保组件可避免。</description>
+        <description>一个配备了充电保养机械与各类拓展组件接口的机兵维护柜，仅限轻型或中型机兵使用。指定给一名机兵后，为其提供基础的充电与保养，自动维护模式下的机兵会在未征召时返回自己的维护柜。\n\n机兵在其中保养一天后进入整装待发状态，可主动使用一次战场投放获得短暂的部署增益</description>
     </ThingDef>
 
     <ThingDef ParentName="DMS2_CabinetBase">
         <defName>DMS2_MechMaintenanceCabinetMedium</defName>
+        <building>
+            <requiredMechWeightClasses><li>Heavy</li></requiredMechWeightClasses>
+        </building>
         <label>中型机兵维护柜</label>
-        <description>仅限重型机兵使用。可指定给一名机兵的驻屯设施。提供基础充电与保养；自动维护模式下的机兵会在未征召时返回自己的维护柜。未绑定时会自动认领附近可达、通电且尺寸合适的空柜。\n\n保养一天后获得整装待发，可主动使用一次战场投放：一小时内移动速度提高20%，近战命中率和射击精度提高10%。未完成的保养在离柜或断电时每小时衰减10个百分点。\n\n机械师可右键维护柜，在柜旁维修柜内机兵。\n\n点击部署后，机兵出柜到操作点并自动征召。\n\n安装数据链组件并接入数据网络后，柜内指挥型机兵的下属可通过现有无线接入点继续接受指挥。\n\n充电时会按机兵的原版垃圾产出属性产生有毒垃圾包并放在柜旁；安装环保组件可避免。</description>
+        <description>一个配备了充电保养机械与各类拓展组件接口的机兵维护柜，仅限重型机兵使用。指定给一名机兵后，为其提供基础充电与保养，自动维护模式下的机兵会在未征召时返回自己的维护柜。\n\n机兵在其中保养一天后进入整装待发状态，可主动使用一次战场投放获得短暂的部署增益</description>
         <size>(2,2)</size>
         <graphicData>
             <texPath>Things/Building/DMSDataLink/MechMaintenanceCabinet_MediumFrame</texPath>
@@ -101,8 +123,11 @@
 
     <ThingDef ParentName="DMS2_CabinetBase">
         <defName>DMS2_MechMaintenanceCabinetLarge</defName>
+        <building>
+            <requiredMechWeightClasses><li>UltraHeavy</li></requiredMechWeightClasses>
+        </building>
         <label>大型机兵维护柜</label>
-        <description>仅限超重型机兵使用。可指定给一名机兵的驻屯设施。提供基础充电与保养；自动维护模式下的机兵会在未征召时返回自己的维护柜。未绑定时会自动认领附近可达、通电且尺寸合适的空柜。\n\n保养一天后获得整装待发，可主动使用一次战场投放：一小时内移动速度提高20%，近战命中率和射击精度提高10%。未完成的保养在离柜或断电时每小时衰减10个百分点。\n\n机械师可右键维护柜，在柜旁维修柜内机兵。\n\n点击部署后，机兵出柜到操作点并自动征召。\n\n安装数据链组件并接入数据网络后，柜内指挥型机兵的下属可通过现有无线接入点继续接受指挥。\n\n充电时会按机兵的原版垃圾产出属性产生有毒垃圾包并放在柜旁；安装环保组件可避免。</description>
+        <description>一个配备了充电保养机械与各类拓展组件接口的机兵维护柜，仅限超重型机兵使用。指定给一名机兵后，为其提供基础充电与保养，自动维护模式下的机兵会在未征召时返回自己的维护柜。\n\n机兵在其中保养一天后进入整装待发状态，可主动使用一次战场投放获得短暂的部署增益</description>
         <size>(3,3)</size>
         <graphicData>
             <texPath>Things/Building/DMSDataLink/MechMaintenanceCabinet_LargeFrame</texPath>
@@ -124,8 +149,11 @@
 
     <ThingDef ParentName="DMS2_CabinetBase">
         <defName>DMS2_MechMaintenanceCabinetRow</defName>
+        <building>
+            <requiredMechWeightClasses><li>Light</li><li>Medium</li></requiredMechWeightClasses>
+        </building>
         <label>三联机兵维护柜</label>
-        <description>共用顶棚和底座的三机位维护柜，可同时容纳三台轻型或中型机兵。整柜共用电源和改装件，各机位可分别指派、充电、保养和部署。自动维护模式下，机兵会返回自己的机位。请在柜前留出三个操作点。\n\n充电时各机位会按驻屯机兵的原版垃圾产出属性产生有毒垃圾包并放在柜旁；整柜安装一个环保组件即可避免新增污染。</description>
+        <description>共用顶棚和底座的三机位机兵维护柜，可同时容纳三台轻型或中型机兵。整柜共用电源和改装件，各机位可分别指派、充电、保养和部署</description>
         <thingClass>DMS2_Datalink.Building_MaintenanceCabinetRow</thingClass>
         <graphicData>
             <texPath>Things/Building/DMSDataLink/MechMaintenanceCabinet_Row</texPath>
@@ -153,6 +181,14 @@
         </costList>
         <comps Inherit="False">
             <li Class="DMS2_Datalink.CompProperties_BuildingModifications" />
+            <li Class="DMS2_Datalink.CompProperties_CabinetLauncher">
+                <fuelFilter>
+                    <thingDefs>
+                        <li>Chemfuel</li>
+                        <li MayRequire="Ludeon.RimWorld.Anomaly">Bioferrite</li>
+                    </thingDefs>
+                </fuelFilter>
+            </li>
             <li Class="DMS2_Datalink.CompProperties_MaintenanceCabinetDataLink" />
             <li Class="CompProperties_AssignableToPawn">
                 <compClass>DMS2_Datalink.CompAssignableToPawn_MechCabinet</compClass>
@@ -167,6 +203,15 @@
             </li>
             <li Class="CompProperties_Flickable" />
             <li Class="CompProperties_Breakdownable" />
+            <li Class="CompProperties_WasteProducer">
+                <showContentsInInspectPane>false</showContentsInInspectPane>
+            </li>
+            <li Class="CompProperties_ThingContainer">
+                <compClass>DMS2_Datalink.CompCabinetWasteContainer</compClass>
+                <stackLimit>10</stackLimit>
+                <drawContainedThing>false</drawContainedThing>
+                <dropEffecterDef>MechChargerWasteRemoved</dropEffecterDef>
+            </li>
         </comps>
         <placeWorkers Inherit="False"><li>DMS2_Datalink.PlaceWorker_MaintenanceCabinetRow</li></placeWorkers>
     </ThingDef>
@@ -174,7 +219,7 @@
     <MechWorkModeDef>
         <defName>DMS2_AutoMaintenance</defName>
         <label>自动维护</label>
-        <description>未绑定的机兵会自动认领尺寸合适的通电空柜。机兵未征召时自动返回归属维护柜，充电、保养并驻屯。保养完成后，机兵出柜即可使用一次战场投放。</description>
+        <description>未绑定的机兵会自动认领尺寸合适的通电空柜。机兵未征召时自动返回归属维护柜，保养完成后，机兵出柜即可使用一次战场投放。</description>
         <iconPath>UI/Icons/DMSDataLink/MaintenanceWorkMode</iconPath>
         <uiOrder>500</uiOrder>
     </MechWorkModeDef>
@@ -221,7 +266,7 @@
     <HediffDef>
         <defName>DMS2_BattlefieldDeploymentBoost</defName>
         <label>战场投放</label>
-        <description>机兵进入高效战斗状态：移动速度提高20%，近战命中率和射击精度提高10%，持续一个游戏小时。</description>
+        <description>由于精心保养，机兵进入高效战斗状态：移动速度提高20%，近战命中率和射击精度提高10%，持续一个小时。</description>
         <hediffClass>HediffWithComps</hediffClass>
         <isBad>false</isBad>
         <initialSeverity>1</initialSeverity>
@@ -247,7 +292,7 @@
     <AbilityDef>
         <defName>DMS2_BattlefieldDeployment</defName>
         <label>战场投放</label>
-        <description>机兵出柜后可主动激活。消耗整装待发状态，使自身移动速度提高20%，近战命中率和射击精度提高10%，持续一个游戏小时。再次完成保养后可重新获得此技能。</description>
+        <description>每次完成保养后获得一次该能力。激活后使自身移动速度提高20%，近战命中率和射击精度提高10%，持续一个小时。</description>
         <iconPath>UI/Icons/DMSDataLink/BattlefieldDeploymentAbility</iconPath>
         <targetRequired>false</targetRequired>
         <hostile>false</hostile>

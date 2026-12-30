@@ -4,10 +4,7 @@
     <ThingDef ParentName="BaseModificationItem">
         <defName>DMS2_DataLink_NetworkAdapter</defName>
         <label>数据链路网络适配器</label>
-        <description>一块为机兵设计的数据链路网络适配器，俗称网卡。
-            将它安装到脑部的人工大脑或机体的集成处理器后，机兵才能识别殖民地数据链协议并接入数据链路网络。
-            \n\n只有安装了适配器的机兵，才能在脱离机械师直接指挥范围后，通过通讯台与无线接入点维持指挥链路。
-            普通适配器同一时间只能连接一个无线接入点。适配器自身不占用指挥带宽，也不会增加能耗。</description>
+        <description>一块为机兵设计的数据链路网络适配器，俗称网卡。\n将它安装到脑部的人工大脑或机体的集成处理器后，机兵才能识别殖民地数据链协议并通过无线接入点(AP)接入数据链路网络。\n\n只有安装了适配器的机兵，才能在脱离机械师直接指挥范围后，通过通讯台与无线接入点维持指挥链路。普通适配器只能与一个无线接入点保持连接</description>
         <descriptionHyperlinks>
             <HediffDef>DMS2_DataLink_NetworkAdapter</HediffDef>
         </descriptionHyperlinks>
@@ -28,7 +25,7 @@
         </costList>
         <recipeMaker>
             <workAmount>100</workAmount>
-            <researchPrerequisite>DMS_Automatroid</researchPrerequisite>
+            <researchPrerequisite>DMS2_MilitaryDataLink</researchPrerequisite>
             <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
             <workSkill>Crafting</workSkill>
             <recipeUsers>
@@ -53,9 +50,7 @@
         <defName>DMS2_DataLink_NetworkAdapter</defName>
         <hediffClass>HediffWithComps</hediffClass>
         <label>数据链路网络适配器</label>
-        <description>已安装于机兵脑部或集成处理器的数据链路网络适配器。
-            该机兵可以在脱离机械师直接指挥范围后，通过覆盖当前位置的一个无线接入点执行命令。
-            \n\n拆除适配器会归还物品。</description>
+        <description>已安装的数据链路网络适配器。该机兵可以在脱离机械师直接指挥范围后，通过覆盖当前位置的一个无线接入点执行命令。\n\n拆除适配器会归还物品。</description>
         <descriptionHyperlinks>
             <ThingDef>DMS2_DataLink_NetworkAdapter</ThingDef>
         </descriptionHyperlinks>
@@ -73,8 +68,7 @@
     <ThingDef ParentName="BaseModificationItem">
         <defName>DMS2_DataLink_NetworkAdapter_MLO</defName>
         <label>MLO数据链路网络适配器</label>
-        <description>一块支持多链路聚合技术（MLO）的数据链路网络适配器，可安装于人工大脑或集成处理器。
-            在脱离机械师直接指挥范围后，机兵可同时连接同一数据链路网络中不同频段的无线接入点，通过链路聚合降低延迟。</description>
+        <description>一块支持多链路聚合技术（MLO）的数据链路网络适配器，可安装于人工大脑或集成处理器。\n在脱离机械师直接指挥范围后，机兵可同时连接同一数据链路网络中不同频段的无线接入点，通过链路聚合降低延迟。</description>
         <descriptionHyperlinks>
             <HediffDef>DMS2_DataLink_NetworkAdapter_MLO</HediffDef>
         </descriptionHyperlinks>
@@ -95,7 +89,10 @@
         </costList>
         <recipeMaker>
             <workAmount>100</workAmount>
-            <researchPrerequisite>DMS_Automatroid</researchPrerequisite>
+            <researchPrerequisites>
+                <li>DMS2_MilitaryDataLink</li>
+                <li>DMS_AdvancedControl</li>
+            </researchPrerequisites>
             <recipeUsers>
                 <li>TableMachining</li>
             </recipeUsers>
@@ -117,9 +114,7 @@
         <defName>DMS2_DataLink_NetworkAdapter_MLO</defName>
         <hediffClass>HediffWithComps</hediffClass>
         <label>MLO数据链路网络适配器</label>
-        <description>已安装于机兵脑部或集成处理器的MLO数据链路网络适配器。
-            该机兵可以同时连接同一数据链路网络中不同频段的无线接入点。
-            \n\n拆除适配器会归还物品。</description>
+        <description>已安装于机兵脑部或集成处理器的MLO数据链路网络适配器。\n该机兵可以同时连接同一数据链路网络中不同频段的无线接入点。\n\n拆除适配器会归还物品。</description>
         <descriptionHyperlinks>
             <ThingDef>DMS2_DataLink_NetworkAdapter_MLO</ThingDef>
         </descriptionHyperlinks>

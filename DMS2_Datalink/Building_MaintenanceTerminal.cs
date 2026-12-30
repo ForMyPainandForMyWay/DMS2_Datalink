@@ -14,8 +14,8 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
 
     private const int RiseTicks = 80;
     private const int PlatformPauseTicks = 35;
+    private const float CartTravelFraction = 232f / 512f;
     private static readonly string[] CartFrames = { "_Cart", "_CartE", "_CartD", "_CartC", "_CartB", "_CartA" };
-    private static readonly CachedTexture CargoIcon = new("Things/Building/DMS_LogisticTerminal/DMS_LogisticTerminal_Icon");
     private static readonly CachedTexture LoadIcon = new("UI/Commands/LoadTransporter");
     private static readonly CachedTexture CancelIcon = new("UI/Designators/Cancel");
 
@@ -72,14 +72,15 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
             Job job = !pawn.Drafted && !pawn.WorkTypeIsDisabled(WorkTypeDefOf.Hauling) &&
                 giver.MissingRequiredCapacity(pawn) == null ? giver.JobOnThing(pawn, this, forced: true) : null;
             yield return job != null
-                ? new FloatMenuOption("优先装货", () => pawn.jobs.TryTakeOrderedJobPrioritizedWork(job, giver, Position))
-                : new FloatMenuOption("优先装货", null);
+                ? new FloatMenuOption("DMS2_PrioritizeLoading".Translate(),
+                    () => pawn.jobs.TryTakeOrderedJobPrioritizedWork(job, giver, Position))
+                : new FloatMenuOption("DMS2_PrioritizeLoading".Translate(), null);
         }
 
         if (!CanStart || pawn.Drafted || pawn.WorkTypeIsDisabled(WorkTypeDefOf.Hauling) ||
             !pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation) ||
             !pawn.CanReserveAndReach(this, PathEndMode.Touch, Danger.Some)) yield break;
-        yield return new FloatMenuOption("启动维护终端", () =>
+        yield return new FloatMenuOption("DMS2_StartMaintenanceTerminal".Translate(), () =>
         {
             Job job = JobMaker.MakeJob(MaintenanceDefOf.DMS2_StartMaintenanceCargo, this);
             pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
@@ -94,11 +95,11 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
         {
             yield return new Command_Action
             {
-                defaultLabel = "货运计划",
+                defaultLabel = "DMS2_CargoPlanButton".Translate(),
                 defaultDesc = HasActiveCargoPlan
-                    ? "查看并调整本次货运尚未完成的装卸安排。"
-                    : "填写要从殖民地存入或从终端取出的弹药数量。确认后将安排搬运员启动维护终端。",
-                icon = CargoIcon.Texture,
+                    ? "DMS2_CargoPlanDescActive".Translate()
+                    : "DMS2_CargoPlanDescIdle".Translate(),
+                icon = def.uiIcon,
                 action = OpenDraft
             };
         }
@@ -107,18 +108,18 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
         {
             var finishLoading = new Command_Action
             {
-                defaultLabel = "立即存入",
-                defaultDesc = "结束本次装货，让货箱带着已装入的弹药收回。取消本次尚未送达的搬运。",
+                defaultLabel = "DMS2_StoreNow".Translate(),
+                defaultDesc = "DMS2_StoreNowDesc".Translate(),
                 icon = LoadIcon.Texture,
                 action = FinishLoadingNow
             };
-            if (!Operational) finishLoading.Disable("维护终端未通电。");
+            if (!Operational) finishLoading.Disable("DMS2_TerminalUnpowered".Translate());
             yield return finishLoading;
         }
         yield return new Command_Action
         {
-            defaultLabel = "撤销本次货运",
-            defaultDesc = "取消本次货运并收回货箱。尚未卸下的取货回到库存，已卸到地面的取货留在原地，已装入货箱的弹药在收回后退回地面。",
+            defaultLabel = "DMS2_CancelShipment".Translate(),
+            defaultDesc = "DMS2_CancelShipmentDesc".Translate(),
             icon = CancelIcon.Texture,
             action = AbortCargo
         };
@@ -140,25 +141,25 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
 
     internal AcceptanceReport ConfirmDraft()
     {
-        if (phase != CargoPhase.Idle || !Operational) return "维护终端未通电或不可用。";
+        if (phase != CargoPhase.Idle || !Operational) return "DMS2_TerminalUnavailable".Translate();
 
         var requests = draft.Where(pair => pair.Value != 0).ToList();
-        if (requests.Count == 0) return "请选择要存入或取出的弹药。";
+        if (requests.Count == 0) return "DMS2_CargoSelectAmmo".Translate();
 
         var availableOnMap = MapAmmo(Map).GroupBy(thing => thing.def)
             .ToDictionary(group => group.Key, group => group.Sum(thing => thing.stackCount));
         foreach (var request in requests)
         {
-            if (!CeAmmoAdapter.IsAmmo(request.Key)) return "只能存取弹药。";
+            if (!CeAmmoAdapter.IsAmmo(request.Key)) return "DMS2_CargoAmmoOnly".Translate();
             if (request.Value > availableOnMap.GetValueOrDefault(request.Key))
-                return "地图上的可搬运弹药不足。";
+                return "DMS2_CargoNotEnoughOnMap".Translate();
         }
 
         // The reservation is a physical move. The network can only see stock.
         var outbound = requests.Where(pair => pair.Value < 0)
             .Select(pair => new KeyValuePair<ThingDef, int>(pair.Key, -pair.Value));
         if (!MaintenanceCargoHold.ReserveFrom(stock, withdrawing.Items, outbound))
-            return "终端库存已变化，请调整取货数量。";
+            return "DMS2_CargoStockChanged".Translate();
 
         foreach (var request in requests)
             if (request.Value > 0) inbound.Add(request.Key, request.Value);
@@ -171,10 +172,10 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
 
     internal AcceptanceReport AdjustCargoPlan(Dictionary<ThingDef, int> requests)
     {
-        if (!HasActiveCargoPlan) return "当前没有进行中的货运计划。";
-        if (!Operational) return "维护终端未通电或不可用。";
+        if (!HasActiveCargoPlan) return "DMS2_CargoNoActivePlan".Translate();
+        if (!Operational) return "DMS2_TerminalUnavailable".Translate();
         if (requests.Count == 0)
-            return "请至少保留一项装卸安排；取消后可点击「立即存入」或「撤销本次货运」。";
+            return "DMS2_CargoKeepOne".Translate("DMS2_StoreNow".Translate(), "DMS2_CancelShipment".Translate());
 
         var mapAvailable = MapAmmo(Map).GroupBy(thing => thing.def)
             .ToDictionary(group => group.Key, group => group.Sum(thing => thing.stackCount));
@@ -183,18 +184,18 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
 
         foreach (var request in requests)
         {
-            if (!CeAmmoAdapter.IsAmmo(request.Key)) return "只能存取弹药。";
+            if (!CeAmmoAdapter.IsAmmo(request.Key)) return "DMS2_CargoAmmoOnly".Translate();
             if (request.Value > 0)
             {
                 int additional = request.Value - InboundCount(request.Key);
                 if (additional > 0 && additional > mapAvailable.GetValueOrDefault(request.Key))
-                    return "地图上的可搬运弹药不足。";
+                    return "DMS2_CargoNotEnoughOnMap".Translate();
             }
             else if (request.Value < 0)
             {
                 int additional = -request.Value - WithdrawingCount(request.Key);
                 if (additional > 0 && additional > storedByType.GetValueOrDefault(request.Key))
-                    return "终端库存已变化，请调整取货数量。";
+                    return "DMS2_CargoStockChanged".Translate();
             }
         }
 
@@ -208,7 +209,7 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
             if (requested > 0)
             {
                 if (staged > 0 && !ReturnWithdrawal(def, staged))
-                    return "终端库存已变化，请调整取货数量。";
+                    return "DMS2_CargoStockChanged".Translate();
                 inbound[def] = requested;
             }
             else if (requested < 0)
@@ -216,15 +217,15 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
                 inbound.Remove(def);
                 int target = -requested;
                 if (target > staged && !ReserveWithdrawal(def, target - staged))
-                    return "终端库存已变化，请调整取货数量。";
+                    return "DMS2_CargoStockChanged".Translate();
                 if (target < staged && !ReturnWithdrawal(def, staged - target))
-                    return "终端库存已变化，请调整取货数量。";
+                    return "DMS2_CargoStockChanged".Translate();
             }
             else
             {
                 inbound.Remove(def);
                 if (staged > 0 && !ReturnWithdrawal(def, staged))
-                    return "终端库存已变化，请调整取货数量。";
+                    return "DMS2_CargoStockChanged".Translate();
             }
         }
         return AcceptanceReport.WasAccepted;
@@ -396,7 +397,7 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
     {
         var lines = new List<string>
         {
-            base.GetInspectString(), "库存弹药：" + StoredAmmo.Sum(thing => thing.stackCount)
+            base.GetInspectString(), "DMS2_StoredAmmo".Translate(StoredAmmo.Sum(thing => thing.stackCount))
         };
         string cargoStatus = CargoStatus;
         if (cargoStatus != null) lines.Add(cargoStatus);
@@ -405,13 +406,13 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
 
     internal string CargoStatus => phase switch
     {
-        CargoPhase.Starting => "等待启动维护终端",
-        CargoPhase.Raising => "货箱上升中",
-        CargoPhase.Loading when withdrawing.Items.Count > 0 => "等待腾出卸货空间",
-        CargoPhase.Loading when inbound.Count > 0 => "等待装货：" + inbound.Values.Sum(),
-        CargoPhase.Loading => "货箱已到位",
-        CargoPhase.Lowering => "货箱收回中",
-        CargoPhase.Delivering => "等待腾出卸货空间",
+        CargoPhase.Starting => "DMS2_CargoWaitingForStart".Translate().ToString(),
+        CargoPhase.Raising => "DMS2_CargoRising".Translate().ToString(),
+        CargoPhase.Loading when withdrawing.Items.Count > 0 => "DMS2_CargoWaitingForSpace".Translate().ToString(),
+        CargoPhase.Loading when inbound.Count > 0 => "DMS2_CargoWaitingForLoad".Translate(inbound.Values.Sum()).ToString(),
+        CargoPhase.Loading => "DMS2_CargoInPosition".Translate().ToString(),
+        CargoPhase.Lowering => "DMS2_CargoRetracting".Translate().ToString(),
+        CargoPhase.Delivering => "DMS2_CargoWaitingForSpace".Translate().ToString(),
         _ => null
     };
 
@@ -422,14 +423,17 @@ public sealed class Building_MaintenanceTerminal : Building, IThingHolder
         Vector2 size = def.graphicData.drawSize;
         topGraphic ??= GraphicDatabase.Get<Graphic_Single>(path + "_Top", ShaderDatabase.Cutout, size, Color.white);
         drawLoc.y = AltitudeLayer.Building.AltitudeFor();
-        topGraphic.Draw(drawLoc, Rotation, this);
+        topGraphic.Draw(drawLoc, Rot4.North, this);
         if (phase is not (CargoPhase.Raising or CargoPhase.Loading or CargoPhase.Lowering)) return;
-        float offset = Mathf.Clamp01(1f - (float)animationTicks / RiseTicks) * 4f;
-        int frame = offset < 2f ? 0 : Mathf.Clamp(1 + Mathf.FloorToInt((offset - 2f) / 0.4f), 1, 5);
+
+        // The full cart covers the first half of the descent. Each subsequent
+        // tenth clips another strip below the front sill of the lift.
+        int downTicks = Mathf.Clamp(RiseTicks - animationTicks, 0, RiseTicks);
+        int frame = Mathf.Clamp(downTicks * 10 / RiseTicks - 4, 0, CartFrames.Length - 1);
         cartGraphics[frame] ??= GraphicDatabase.Get<Graphic_Single>(path + CartFrames[frame], ShaderDatabase.Cutout, size, Color.white);
-        drawLoc.z -= offset;
-        drawLoc.y = (offset < 1f ? AltitudeLayer.BuildingOnTop : AltitudeLayer.DoorMoveable).AltitudeFor();
-        cartGraphics[frame].Draw(drawLoc, Rotation, this);
+        drawLoc.z -= size.y * CartTravelFraction * downTicks / RiseTicks;
+        drawLoc.y = AltitudeLayer.DoorMoveable.AltitudeFor();
+        cartGraphics[frame].Draw(drawLoc, Rot4.North, this);
     }
 
     public ThingOwner GetDirectlyHeldThings() => stock;

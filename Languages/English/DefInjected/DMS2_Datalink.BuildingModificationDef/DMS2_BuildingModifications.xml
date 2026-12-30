@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_CamouflageModification.label>Camouflage Module</DMS2_CamouflageModification.label>
+    <DMS2_CamouflageModification.description>A camouflage kit made of bundled branches and leaves. It can be installed on a wireless access point or base station to obscure the facility from view and deter deliberate vandalism.</DMS2_CamouflageModification.description>
+    <DMS2_AutoRepairModification.label>Auto-repair Module</DMS2_AutoRepairModification.label>
+    <DMS2_AutoRepairModification.description>The whole cabinet draws 100 W extra, and each bay repairs independently. Each cycle, in priority order, repairs 1 point of damage, restores 1 missing part, or repairs 1 point of armor durability.\n\nStandard and triple cabinets take 52 ticks per cycle (crafting level 15), the medium cabinet takes 67 ticks (crafting level 10), and the large cabinet takes 92 ticks (crafting level 5).</DMS2_AutoRepairModification.description>
+    <DMS2_AutoAmmoFeederModification.label>Auto Ammo Feeder</DMS2_AutoAmmoFeederModification.label>
+    <DMS2_AutoAmmoFeederModification.description>Resupplies ammunition from a maintenance terminal through maintenance conduits, drawing 50 W extra.</DMS2_AutoAmmoFeederModification.description>
+    <DMS2_MaintenanceDataLinkModification.label>Datalink Module</DMS2_MaintenanceDataLinkModification.label>
+    <DMS2_MaintenanceDataLinkModification.description>Connects to the datalink network and provides docked command access for a command-variant automatroid in the cabinet. Draws 30 W extra once installed. Its subordinates can receive commands through existing wireless access points after installing a datalink network adapter.</DMS2_MaintenanceDataLinkModification.description>
+    <DMS2_EcoModification.label>Eco Module</DMS2_EcoModification.label>
+    <DMS2_EcoModification.description>Prevents an automatroid from producing new toxic wastepacks while charging, and draws 100 W extra. Does not clear toxic waste that already exists or is stored. Can be installed on automatroid maintenance cabinets or mech rechargers.</DMS2_EcoModification.description>
+    <DMS2_PowerSavingModification.label>Power-saving Module</DMS2_PowerSavingModification.label>
+    <DMS2_PowerSavingModification.description>Reduces the building's total power draw by 50%, including power draw added by other modifications. When installed together with a Solar Module, power consumption is halved first, then solar power supply is applied.</DMS2_PowerSavingModification.description>
+    <DMS2_SolarModification.label>Solar Module</DMS2_SolarModification.label>
+    <DMS2_SolarModification.description>Provides solar power based on the building's footprint: up to 110 W per tile when unroofed. It first offsets the building's own power draw, and any surplus is fed into the power grid.</DMS2_SolarModification.description>
+</LanguageData>

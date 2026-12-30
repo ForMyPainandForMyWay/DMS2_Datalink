@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_DataLink_OrbitalRelay.label>Regional Wireless Network: Orbital Satellite Hijacking</DMS2_DataLink_OrbitalRelay.label>
+    <DMS2_DataLink_OrbitalRelay.description>A hijacked ancient satellite is providing a cross-region communications window.\nLatency is high, and the signal cannot penetrate overhead mountain.</DMS2_DataLink_OrbitalRelay.description>
+    <DMS2_DataLink_OrbitalRelayFacility.label>Regional Wireless Network: Orbital Relay Facility</DMS2_DataLink_OrbitalRelayFacility.label>
+    <DMS2_DataLink_OrbitalRelayFacility.description>The fleet's orbital relay facility is providing a cross-region communications window.\nThe military relay facility's signal is strong enough to penetrate overhead mountain.</DMS2_DataLink_OrbitalRelayFacility.description>
+</LanguageData>

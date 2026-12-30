@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_CabinetLauncher.label>彈射部署組件</DMS2_CabinetLauncher.label>
+    <DMS2_CabinetLauncher.description>可加裝於完全露天的各型機兵維護櫃，將指定機位的機兵彈射至本地圖的空地，落地後自動徵召。每次消耗 20 單位燃料，不增加耗電。可用化合燃料加注，啟用異常 DLC 後也可使用活鐵。</DMS2_CabinetLauncher.description>
+    <DMS2_CabinetFlyer.label>彈射中的機兵</DMS2_CabinetFlyer.label>
+</LanguageData>

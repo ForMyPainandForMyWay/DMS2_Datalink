@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-    <DMS2_Modifications>Modify</DMS2_Modifications>
+    <DMS2_Modifications>Modifications</DMS2_Modifications>
     <DMS2_Module>Module</DMS2_Module>
     <DMS2_InstallModule>Install</DMS2_InstallModule>
     <DMS2_ModuleInstalled>Installed</DMS2_ModuleInstalled>
@@ -8,34 +8,43 @@
     <DMS2_ModulePendingInstall>Awaiting installation</DMS2_ModulePendingInstall>
     <DMS2_ModulePendingRemoval>Awaiting removal</DMS2_ModulePendingRemoval>
     <DMS2_ModuleRequiresCE>Requires Combat Extended</DMS2_ModuleRequiresCE>
+    <DMS2_ModuleRequiresResearch>Requires research: {0}</DMS2_ModuleRequiresResearch>
     <DMS2_MaintenanceTab>Maintenance</DMS2_MaintenanceTab>
     <DMS2_MaintenanceStatusLine>{0}: {1}</DMS2_MaintenanceStatusLine>
     <DMS2_CabinetBayName>Bay {0}</DMS2_CabinetBayName>
     <DMS2_CabinetUnassigned>Unassigned</DMS2_CabinetUnassigned>
-    <DMS2_CabinetOccupied>Occupied</DMS2_CabinetOccupied>
+    <DMS2_CabinetOccupied>Docked</DMS2_CabinetOccupied>
     <DMS2_CabinetEmpty>Empty</DMS2_CabinetEmpty>
     <DMS2_CabinetOnline>Operational</DMS2_CabinetOnline>
     <DMS2_CabinetPaused>Paused</DMS2_CabinetPaused>
     <DMS2_CabinetHeaderStatus>{0}  •  {1}</DMS2_CabinetHeaderStatus>
     <DMS2_CabinetEnergy>Energy</DMS2_CabinetEnergy>
     <DMS2_CabinetService>Servicing</DMS2_CabinetService>
-    <DMS2_CabinetMechReady>Battlefield deployment ready</DMS2_CabinetMechReady>
-    <DMS2_CabinetServiceTip>A full day of servicing prepares the mech for battlefield deployment.</DMS2_CabinetServiceTip>
-    <DMS2_CabinetServicePaused>Servicing progress decays while the cabinet is offline.</DMS2_CabinetServicePaused>
+    <DMS2_CabinetMechReady>Deployment Ready — Battlefield Deployment available</DMS2_CabinetMechReady>
+    <DMS2_CabinetServiceTip>After a full day of servicing, the automatroid can use Battlefield Deployment.</DMS2_CabinetServiceTip>
+    <DMS2_CabinetServicePaused>Servicing progress decays while the maintenance cabinet is not operational.</DMS2_CabinetServicePaused>
     <DMS2_CabinetAutoRepair>Auto-repair</DMS2_CabinetAutoRepair>
-    <DMS2_CabinetWaitingForMech>Waiting for a mech</DMS2_CabinetWaitingForMech>
+    <DMS2_CabinetWaitingForMech>Waiting for an available automatroid</DMS2_CabinetWaitingForMech>
     <DMS2_CabinetRepairing>{0} ({1})</DMS2_CabinetRepairing>
-    <DMS2_CabinetRepairingArmor>{0}: {1}/{2}</DMS2_CabinetRepairingArmor>
+    <DMS2_CabinetRepairingArmor>{0} durability: {1}/{2}</DMS2_CabinetRepairingArmor>
     <DMS2_CabinetNoRepairs>No repairs needed</DMS2_CabinetNoRepairs>
     <DMS2_CabinetCommand>Docked command</DMS2_CabinetCommand>
-    <DMS2_CabinetDataLinkDisconnected>Disconnected from the data network</DMS2_CabinetDataLinkDisconnected>
-    <DMS2_CabinetNoCommander>No active commander mech</DMS2_CabinetNoCommander>
-    <DMS2_CabinetDataLinkConnected>Connected to the data network</DMS2_CabinetDataLinkConnected>
-    <DMS2_CabinetAmmoSupply>Ammo supply</DMS2_CabinetAmmoSupply>
-    <DMS2_CabinetNoAmmoTerminal>No terminal on the maintenance network</DMS2_CabinetNoAmmoTerminal>
-    <DMS2_CabinetAmmoTerminalOffline>Maintenance terminals offline</DMS2_CabinetAmmoTerminalOffline>
+    <DMS2_CabinetDataLinkDisconnected>Not connected to the datalink network</DMS2_CabinetDataLinkDisconnected>
+    <DMS2_CabinetNoCommander>No command automatroid available</DMS2_CabinetNoCommander>
+    <DMS2_CabinetDataLinkConnected>Connected to the datalink network</DMS2_CabinetDataLinkConnected>
+    <DMS2_CabinetAmmoSupply>Auto ammo supply</DMS2_CabinetAmmoSupply>
+    <DMS2_CabinetAmmoHaul>Low ammo</DMS2_CabinetAmmoHaul>
+    <DMS2_RequestAmmoHaul>Request ammo resupply</DMS2_RequestAmmoHaul>
+    <DMS2_CancelAmmoHaul>Ammo requested (click to cancel)</DMS2_CancelAmmoHaul>
+    <DMS2_AmmoHaulTip>Haulers bring compatible ammunition from the map and place it in this automatroid's inventory. The request stays open while stock or space is unavailable, and cancels automatically once ammo is resupplied or the automatroid leaves the cabinet.</DMS2_AmmoHaulTip>
+    <DMS2_OrderAmmoHaul>Resupply {0}</DMS2_OrderAmmoHaul>
+    <DMS2_OrderBayAmmoHaul>Resupply bay {0} · {1}</DMS2_OrderBayAmmoHaul>
+    <DMS2_AmmoCabinetBusy> (cabinet unavailable or reserved)</DMS2_AmmoCabinetBusy>
+    <DMS2_AmmoHaulUnavailable> (no accessible ammo or inventory full)</DMS2_AmmoHaulUnavailable>
+    <DMS2_CabinetNoAmmoTerminal>No maintenance terminal connected</DMS2_CabinetNoAmmoTerminal>
+    <DMS2_CabinetAmmoTerminalOffline>Maintenance terminal offline</DMS2_CabinetAmmoTerminalOffline>
     <DMS2_AmmoLoaded>Loaded</DMS2_AmmoLoaded>
-    <DMS2_AmmoLoadFailed>Missing ammo or inventory space</DMS2_AmmoLoadFailed>
+    <DMS2_AmmoLoadFailed>Missing required ammo or inventory space</DMS2_AmmoLoadFailed>
     <DMS2_AmmoLoading>Reloading</DMS2_AmmoLoading>
     <DMS2_AmmoWaitingForCombatEnd>Waiting for combat to end</DMS2_AmmoWaitingForCombatEnd>
     <DMS2_AmmoUnavailable>Required ammo unavailable</DMS2_AmmoUnavailable>
@@ -47,14 +56,112 @@
     <DMS2_CargoColonyStock>Colony stock</DMS2_CargoColonyStock>
     <DMS2_CargoTerminalStock>Terminal stock</DMS2_CargoTerminalStock>
     <DMS2_CargoTransfer>Withdraw / Deposit</DMS2_CargoTransfer>
-    <DMS2_CargoTransferTip>Enter a negative count to withdraw from the terminal or a positive count to deposit from the colony.</DMS2_CargoTransferTip>
+    <DMS2_CargoTransferTip>Enter a negative number to withdraw ammo from the terminal, or a positive number to deposit ammo from the colony.</DMS2_CargoTransferTip>
     <DMS2_CargoEmpty>No ammo available to transfer.</DMS2_CargoEmpty>
-    <DMS2_CabinetBindingTitle>Triple mech maintenance cabinet: bay assignments</DMS2_CabinetBindingTitle>
-    <DMS2_CabinetBindingHint>Each mech is bound to one bay. A newly assigned mech takes a free bay automatically.</DMS2_CabinetBindingHint>
+    <DMS2_CabinetBindingTitle>Triple automatroid maintenance cabinet: bay assignments</DMS2_CabinetBindingTitle>
+    <DMS2_CabinetBindingHint>Each automatroid is bound to one bay. A newly assigned automatroid is placed in a free bay automatically.</DMS2_CabinetBindingHint>
     <DMS2_CabinetBindingRow>{0}: {1}</DMS2_CabinetBindingRow>
     <DMS2_CabinetBayUnbound>Unbound</DMS2_CabinetBayUnbound>
-    <DMS2_CabinetAssignableMechs>Assignable mechs</DMS2_CabinetAssignableMechs>
-    <DMS2_CabinetNoAssignableMechs>No mechs are available to assign.</DMS2_CabinetNoAssignableMechs>
+    <DMS2_CabinetAssignableMechs>Assignable automatroids</DMS2_CabinetAssignableMechs>
+    <DMS2_CabinetNoAssignableMechs>No automatroids are available to assign.</DMS2_CabinetNoAssignableMechs>
     <DMS2_CabinetBaysFull>All three bays are bound.</DMS2_CabinetBaysFull>
-    <DMS2_DeploymentRequiresReadyMech>Requires a standing, battle-ready mech outside the maintenance cabinet.</DMS2_DeploymentRequiresReadyMech>
+    <DMS2_DeploymentRequiresReadyMech>The automatroid must be outside the cabinet, not downed, and in the Deployment Ready state.</DMS2_DeploymentRequiresReadyMech>
+    <DMS2_CabinetUnavailable>Maintenance cabinet unavailable.</DMS2_CabinetUnavailable>
+    <DMS2_CabinetFull>The maintenance cabinet is full.</DMS2_CabinetFull>
+    <DMS2_CabinetOnlyHealthyMech>Only functional, conscious colony automatroids can be admitted.</DMS2_CabinetOnlyHealthyMech>
+    <DMS2_CabinetMechNotOnMap>The automatroid is not on this map.</DMS2_CabinetMechNotOnMap>
+    <DMS2_CabinetWrongSize>The automatroid's weight class does not fit this maintenance cabinet.</DMS2_CabinetWrongSize>
+    <DMS2_CabinetNotAssigned>Assign this maintenance cabinet to this automatroid first.</DMS2_CabinetNotAssigned>
+    <DMS2_CabinetBayOccupied>That bay is already occupied.</DMS2_CabinetBayOccupied>
+    <DMS2_CabinetNotPlaced>The maintenance cabinet is not on the map.</DMS2_CabinetNotPlaced>
+    <DMS2_CabinetBayEmpty>The bay is empty.</DMS2_CabinetBayEmpty>
+    <DMS2_CabinetBayNotFound>No matching bay was found.</DMS2_CabinetBayNotFound>
+    <DMS2_CabinetSpotBlocked>The interaction spot is blocked; the automatroid cannot be deployed.</DMS2_CabinetSpotBlocked>
+    <DMS2_CabinetNoDockedMech>There are no docked automatroids to deploy.</DMS2_CabinetNoDockedMech>
+    <DMS2_CabinetDeployFailed>{0} could not be deployed. Check its interaction spot.</DMS2_CabinetDeployFailed>
+    <DMS2_CabinetReleaseNoSpace>No free space nearby. Clear the area around the maintenance cabinet first.</DMS2_CabinetReleaseNoSpace>
+    <DMS2_CabinetUnreachableOrReserved>Cannot reach the cabinet, or it is already reserved.</DMS2_CabinetUnreachableOrReserved>
+    <DMS2_CabinetReturnLabel>Return to cabinet</DMS2_CabinetReturnLabel>
+    <DMS2_CabinetBayGizmoLabel>Bay {0} · {1}</DMS2_CabinetBayGizmoLabel>
+    <DMS2_ReturnToCabinetDesc>Orders {0} to undraft and return to this maintenance cabinet to dock.</DMS2_ReturnToCabinetDesc>
+    <DMS2_Deploy>Deploy</DMS2_Deploy>
+    <DMS2_DeployMechDesc>Deploys {0} to the bay's interaction spot and automatically drafts it. Its cabinet assignment and Deployment Ready status are retained.</DMS2_DeployMechDesc>
+    <DMS2_DeployEmptyBay>This bay has no docked automatroid.</DMS2_DeployEmptyBay>
+    <DMS2_DeployAll>Deploy all</DMS2_DeployAll>
+    <DMS2_DeployAllDesc>Deploys all docked automatroids from the three bays to their interaction spots and automatically drafts them. Their cabinet assignments and Deployment Ready statuses are retained.</DMS2_DeployAllDesc>
+    <DMS2_EnterCabinet>Enter maintenance cabinet</DMS2_EnterCabinet>
+    <DMS2_EnterCabinetUnreachable>unreachable or reserved</DMS2_EnterCabinetUnreachable>
+    <DMS2_RepairCabinetMech>Repair automatroid in cabinet</DMS2_RepairCabinetMech>
+    <DMS2_RepairBayMech>Repair bay {0} · {1}</DMS2_RepairBayMech>
+    <DMS2_RepairImpossible>cannot repair</DMS2_RepairImpossible>
+    <DMS2_RepairNotNeeded>no repairs needed</DMS2_RepairNotNeeded>
+    <DMS2_RepairCabinetUnavailable>cabinet forbidden, unreachable, or reserved</DMS2_RepairCabinetUnavailable>
+    <DMS2_LabelWithReason>{0}: {1}</DMS2_LabelWithReason>
+    <DMS2_UnassignedShort>Unassigned</DMS2_UnassignedShort>
+    <DMS2_CabinetInspectBayLine>Bay {0}: {1}{2}</DMS2_CabinetInspectBayLine>
+    <DMS2_CabinetInspectBayBlockedSuffix> ({0})</DMS2_CabinetInspectBayBlockedSuffix>
+    <DMS2_CabinetInspectAssigned>Assigned automatroid: {0}</DMS2_CabinetInspectAssigned>
+    <DMS2_CabinetInspectEnergy>Energy: {0}</DMS2_CabinetInspectEnergy>
+    <DMS2_CabinetInspectReady>Deployment Ready: Battlefield Deployment available</DMS2_CabinetInspectReady>
+    <DMS2_CabinetInspectService>Automatroid servicing: {0} {1}</DMS2_CabinetInspectService>
+    <DMS2_CabinetServicingSuffix>(servicing)</DMS2_CabinetServicingSuffix>
+    <DMS2_CabinetDecayingSuffix>(unpowered, decaying)</DMS2_CabinetDecayingSuffix>
+    <DMS2_AssignInvalidPawn>Only colony automatroids on this map can be assigned.</DMS2_AssignInvalidPawn>
+    <DMS2_AssignGizmoDesc>Assign automatroids to use this maintenance cabinet. Each automatroid can have only one maintenance cabinet. The triple cabinet's assignment window lists automatroids by bays 1, 2, and 3.</DMS2_AssignGizmoDesc>
+    <DMS2_CabinetInteractionSpots>Leave an interaction spot for each bay.</DMS2_CabinetInteractionSpots>
+    <DMS2_PrioritizeLoading>Prioritize loading</DMS2_PrioritizeLoading>
+    <DMS2_StartMaintenanceTerminal>Start maintenance terminal</DMS2_StartMaintenanceTerminal>
+    <DMS2_CargoPlanButton>Cargo plan</DMS2_CargoPlanButton>
+    <DMS2_CargoPlanDescActive>Review and adjust the loading and unloading still pending for this shipment.</DMS2_CargoPlanDescActive>
+    <DMS2_CargoPlanDescIdle>Enter the amount of ammo to deposit from the colony or withdraw from the terminal. Confirming will assign haulers to start the maintenance terminal.</DMS2_CargoPlanDescIdle>
+    <DMS2_StoreNow>Store now</DMS2_StoreNow>
+    <DMS2_StoreNowDesc>Finish loading and retract the cargo crate with its loaded ammo. Pending deliveries are cancelled.</DMS2_StoreNowDesc>
+    <DMS2_TerminalUnpowered>The maintenance terminal is unpowered.</DMS2_TerminalUnpowered>
+    <DMS2_CancelShipment>Cancel shipment</DMS2_CancelShipment>
+    <DMS2_CancelShipmentDesc>Cancel this shipment and retract the cargo crate. Withdrawn ammo that has not been unloaded returns to stock, ammo already dropped stays where it is, and ammo loaded into the crate is dropped when the crate retracts.</DMS2_CancelShipmentDesc>
+    <DMS2_TerminalUnavailable>The maintenance terminal is unpowered or unavailable.</DMS2_TerminalUnavailable>
+    <DMS2_CargoSelectAmmo>Select ammo to deposit or withdraw.</DMS2_CargoSelectAmmo>
+    <DMS2_CargoAmmoOnly>Only ammo can be deposited or withdrawn.</DMS2_CargoAmmoOnly>
+    <DMS2_CargoNotEnoughOnMap>Not enough haulable ammo on the map.</DMS2_CargoNotEnoughOnMap>
+    <DMS2_CargoStockChanged>Terminal stock has changed. Adjust the withdrawal amounts.</DMS2_CargoStockChanged>
+    <DMS2_CargoNoActivePlan>There is no active cargo plan.</DMS2_CargoNoActivePlan>
+    <DMS2_CargoKeepOne>Keep at least one loading or unloading entry. If you cancel, you can still use "{0}" or "{1}".</DMS2_CargoKeepOne>
+    <DMS2_StoredAmmo>Stored ammo: {0}</DMS2_StoredAmmo>
+    <DMS2_CargoWaitingForStart>Waiting for maintenance terminal to start</DMS2_CargoWaitingForStart>
+    <DMS2_CargoRising>Cargo crate rising</DMS2_CargoRising>
+    <DMS2_CargoWaitingForSpace>Waiting for unloading space</DMS2_CargoWaitingForSpace>
+    <DMS2_CargoWaitingForLoad>Waiting for loading: {0}</DMS2_CargoWaitingForLoad>
+    <DMS2_CargoInPosition>Cargo crate in position</DMS2_CargoInPosition>
+    <DMS2_CargoRetracting>Cargo crate retracting</DMS2_CargoRetracting>
+    <DMS2_CommsConsoleUnpowered>Comms console is unpowered</DMS2_CommsConsoleUnpowered>
+    <DMS2_CommsConsoleUnreachable>Cannot reach the comms console</DMS2_CommsConsoleUnreachable>
+    <DMS2_ConnectDatalink>Connect to the datalink network</DMS2_ConnectDatalink>
+    <DMS2_NodeKind_Cable>Data cable</DMS2_NodeKind_Cable>
+    <DMS2_NodeKind_Console>Control console</DMS2_NodeKind_Console>
+    <DMS2_NodeKind_AP24>Wireless access point (2.4G)</DMS2_NodeKind_AP24>
+    <DMS2_NodeKind_AP5>Wireless access point (5G)</DMS2_NodeKind_AP5>
+    <DMS2_NodeKind_AP6>Wireless access point (6G)</DMS2_NodeKind_AP6>
+    <DMS2_NodeKind_UplinkAntenna>Large uplink antenna</DMS2_NodeKind_UplinkAntenna>
+    <DMS2_NodeKind_Television>Television</DMS2_NodeKind_Television>
+    <DMS2_NodeKind_MaintenanceCabinet>Maintenance cabinet</DMS2_NodeKind_MaintenanceCabinet>
+    <DMS2_NodeInspectDisconnected>Datalink node: {0}, not connected</DMS2_NodeInspectDisconnected>
+    <DMS2_NodeInspectConnected>Datalink node: {0}, connected</DMS2_NodeInspectConnected>
+    <DMS2_NodeConnectedMechs>Connected automatroids: {0}</DMS2_NodeConnectedMechs>
+    <DMS2_NodeExtraPower>Extra power draw: {0} W</DMS2_NodeExtraPower>
+    <DMS2_MaintenanceNetworkDisconnected>Maintenance network: not connected</DMS2_MaintenanceNetworkDisconnected>
+    <DMS2_MaintenanceNetworkStatus>Maintenance network: terminals {0}, ammo supply points {1}</DMS2_MaintenanceNetworkStatus>
+    <DMS2_HijackerRequiresColonist>Requires a player-controlled colonist.</DMS2_HijackerRequiresColonist>
+    <DMS2_HijackerRequiresColonyMap>Can only be used on a colony map.</DMS2_HijackerRequiresColonyMap>
+    <DMS2_FleetRelayUnavailable>{0} ({1})</DMS2_FleetRelayUnavailable>
+    <DMS2_FleetRelayRequiresPermit>Requires the Orbital Relay Facility permit</DMS2_FleetRelayRequiresPermit>
+    <DMS2_FleetRelayRequiresColonyMap>Can only be requested from a colony map</DMS2_FleetRelayRequiresColonyMap>
+    <DMS2_FleetRelayCooldown>On cooldown: {0} remaining</DMS2_FleetRelayCooldown>
+    <DMS2_FleetRelayRequiresPoweredUplink>Requires a powered uplink antenna</DMS2_FleetRelayRequiresPoweredUplink>
+    <DMS2_Launch>Launch</DMS2_Launch>
+    <DMS2_LaunchDesc>Launch {0} to a position on this map and draft it on landing. Costs {1} fuel.</DMS2_LaunchDesc>
+    <DMS2_LaunchRoofed>The entire cabinet must be unroofed to install or launch.</DMS2_LaunchRoofed>
+    <DMS2_LaunchOffline>The launcher is missing or the cabinet is offline.</DMS2_LaunchOffline>
+    <DMS2_LaunchUnavailable>This mech cannot launch right now.</DMS2_LaunchUnavailable>
+    <DMS2_LaunchFuel>Launching requires {0} fuel.</DMS2_LaunchFuel>
+    <DMS2_LaunchInvalid>Choose a revealed, unoccupied, standable cell without a thick roof.</DMS2_LaunchInvalid>
 </LanguageData>

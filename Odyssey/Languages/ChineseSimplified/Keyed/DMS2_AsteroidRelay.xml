@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_AsteroidOnly>只能建在小行星地图上。</DMS2_AsteroidOnly>
+    <DMS2_RelayAssign>指定中继地区</DMS2_RelayAssign>
+    <DMS2_RelayAssignDesc>在世界地图上选择一个地区。新目标将替换原目标，取消选点则保留原目标。</DMS2_RelayAssignDesc>
+    <DMS2_RelayClear>取消中继</DMS2_RelayClear>
+    <DMS2_RelayClearDesc>清除目标地区，中继器返回待机状态。</DMS2_RelayClearDesc>
+    <DMS2_RelayLocation>{0}（地块 {1}）</DMS2_RelayLocation>
+    <DMS2_RelaySelect>中继至 {0}</DMS2_RelaySelect>
+    <DMS2_RelayChooseOther>请选择其他地区</DMS2_RelayChooseOther>
+    <DMS2_RelayUnassigned>尚未指定中继地区</DMS2_RelayUnassigned>
+    <DMS2_RelayOnline>正在向 {0} 转发信号</DMS2_RelayOnline>
+    <DMS2_RelayOffline>中继暂停，目标为 {0}</DMS2_RelayOffline>
+    <DMS2_UplinkAssignDesc>指定小行星中继器的覆盖地区。天线会自动对准，无需手动启动。改派将替换原目标，取消选点则保留原目标。</DMS2_UplinkAssignDesc>
+    <DMS2_RelayStandby>中继待机，目标为 {0}</DMS2_RelayStandby>
+    <DMS2_RelaySignals>信号来源</DMS2_RelaySignals>
+    <DMS2_SourceWired>本地直连</DMS2_SourceWired>
+    <DMS2_SourceUplink>天线上行</DMS2_SourceUplink>
+    <DMS2_NoUplink>上行天线离线</DMS2_NoUplink>
+    <DMS2_SourceOff>设备离线</DMS2_SourceOff>
+    <DMS2_SourceIdle>无指挥信号</DMS2_SourceIdle>
+    <DMS2_SourceReady>信号就绪</DMS2_SourceReady>
+    <DMS2_ForwardedMechs>转发中 · {0} 台机兵</DMS2_ForwardedMechs>
+    <DMS2_NoRelaySources>暂无信号来源。将指挥源用数据线接入本机，或在其他地图将指挥源接入大型上行天线所在的网络。</DMS2_NoRelaySources>
+</LanguageData>

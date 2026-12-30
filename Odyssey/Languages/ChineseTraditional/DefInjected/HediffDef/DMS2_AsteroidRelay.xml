@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_DataLink_WirelessLatency_Asteroid.label>無線延遲：小行星中繼</DMS2_DataLink_WirelessLatency_Asteroid.label>
+    <DMS2_DataLink_WirelessLatency_Asteroid.description>該機兵透過自建的小行星軌道中繼器接收指令。厚岩頂會使延遲從低檔升至高檔。</DMS2_DataLink_WirelessLatency_Asteroid.description>
+</LanguageData>

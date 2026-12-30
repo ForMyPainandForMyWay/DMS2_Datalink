@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_DataLink_OrbitalRelay.label>區域性無線網路：軌道衛星劫持</DMS2_DataLink_OrbitalRelay.label>
+    <DMS2_DataLink_OrbitalRelay.description>一顆被劫持的古代衛星正在提供跨地區通訊窗口。\n延遲較高，無法穿透山岩頂。</DMS2_DataLink_OrbitalRelay.description>
+    <DMS2_DataLink_OrbitalRelayFacility.label>區域性無線網路：軌道中繼設施</DMS2_DataLink_OrbitalRelayFacility.label>
+    <DMS2_DataLink_OrbitalRelayFacility.description>艦隊的軌道中繼設施正在提供跨地區通訊窗口。\n該軍用中繼設施的訊號強度足以穿透山岩頂。</DMS2_DataLink_OrbitalRelayFacility.description>
+</LanguageData>

@@ -33,6 +33,7 @@ public sealed class WorkGiver_ModifyBuilding : WorkGiver_Scanner
                 modification = def;
                 return true;
             }
+            if (!comp.CanInstall(def)) continue;
             Thing found = FindItem(pawn, def);
             if (found == null) continue;
             modification = def;
@@ -80,7 +81,8 @@ public sealed class JobDriver_ModifyBuilding : JobDriver
     protected override IEnumerable<Toil> MakeNewToils()
     {
         this.FailOnDespawnedNullOrForbidden(TargetIndex.A);
-        this.FailOn(() => modification == null || Comp == null || Comp.Desired(modification) != installing ||
+        this.FailOn(() => modification == null || Comp == null || (installing && !Comp.CanInstall(modification)) ||
+            Comp.Desired(modification) != installing ||
             Comp.Installed(modification) == installing || job.targetA.Thing.Faction != pawn.Faction);
         AddFinishAction(condition =>
         {
@@ -115,7 +117,8 @@ public sealed class JobDriver_ModifyBuilding : JobDriver
             if (installing)
             {
                 Thing item = pawn.carryTracker.CarriedThing;
-                if (item?.def != modification.installationItem) { EndJobWith(JobCondition.Incompletable); return; }
+                if (item?.def != modification.installationItem || !Comp.CanInstall(modification))
+                { EndJobWith(JobCondition.Incompletable); return; }
                 item.SplitOff(1).Destroy();
             }
             else

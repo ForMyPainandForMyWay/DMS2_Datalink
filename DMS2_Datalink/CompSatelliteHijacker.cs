@@ -19,11 +19,11 @@ public sealed class CompSatelliteHijacker : CompUseEffect
     public override AcceptanceReport CanBeUsedBy(Pawn pawn)
     {
         if (!pawn.IsColonistPlayerControlled)
-            return "需要可操控的殖民者使用。";
+            return "DMS2_HijackerRequiresColonist".Translate();
 
         Map map = parent.Map;
         if (map == null || !map.IsPlayerHome || !map.Tile.Valid || map.IsPocketMap)
-            return "需要在殖民地地图上使用。";
+            return "DMS2_HijackerRequiresColonyMap".Translate();
 
         return AcceptanceReport.WasAccepted;
     }

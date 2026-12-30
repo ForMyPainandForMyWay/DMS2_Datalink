@@ -92,6 +92,22 @@ public sealed class JobGiver_ReturnToMaintenanceCabinet : ThinkNode_JobGiver
             pawn.IsFormingCaravan() || !MechMaintenanceUtility.AutoMaintenance(pawn)) return null;
         Building_MechMaintenanceCabinet cabinet = MechMaintenanceUtility.FindCabinet(pawn);
         if (cabinet == null) return null;
+        return ReturnJob(pawn, cabinet);
+    }
+
+    internal static Job ReturnJob(Pawn pawn, Building_MechMaintenanceCabinet cabinet)
+    {
+        // Only automatic returns pass through this job giver. A failed search
+        // falls through to docking, and each successful trip reduces the deficit.
+        if (CeAmmoAdapter.Available && !cabinet.Modifications.HasOnlineAmmoSupply &&
+            pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation) &&
+            pawn.needs?.energy?.CurLevel is not (<= JobGiver_GetEnergy.DefaultEnergyLevelThreshold) &&
+            CabinetAmmoUtility.FindPickup(pawn, pawn) is { Thing: not null, Count: > 0 } pickup)
+        {
+            Job take = JobMaker.MakeJob(JobDefOf.TakeCountToInventory, pickup.Thing);
+            take.count = pickup.Count;
+            return take;
+        }
         return JobMaker.MakeJob(MaintenanceDefOf.DMS2_EnterMaintenanceCabinet, cabinet);
     }
 }
