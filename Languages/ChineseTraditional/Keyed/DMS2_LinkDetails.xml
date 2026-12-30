@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_Link_Tab>資料鏈</DMS2_Link_Tab>
+    <DMS2_Link_Clients>接入設備</DMS2_Link_Clients>
+    <DMS2_Link_State>連接狀態</DMS2_Link_State>
+    <DMS2_Link_Overseer>監管者</DMS2_Link_Overseer>
+    <DMS2_Link_Adapter>網路適配器</DMS2_Link_Adapter>
+    <DMS2_Link_NoOwner>監管者未連接或已離線</DMS2_Link_NoOwner>
+    <DMS2_Link_Standby>未徵召，資料鏈待機</DMS2_Link_Standby>
+    <DMS2_Link_Direct>直接指揮</DMS2_Link_Direct>
+    <DMS2_Link_Latency>最終延遲</DMS2_Link_Latency>
+    <DMS2_Link_None>無無線延遲</DMS2_Link_None>
+    <DMS2_Link_MissingAdapter>未安裝網路適配器</DMS2_Link_MissingAdapter>
+    <DMS2_Link_Signal>訊號來源</DMS2_Link_Signal>
+    <DMS2_Link_Orbital>跨地圖指揮</DMS2_Link_Orbital>
+    <DMS2_Link_Antenna>上行天線</DMS2_Link_Antenna>
+    <DMS2_Link_Relay>軌道中繼</DMS2_Link_Relay>
+    <DMS2_Link_Hijack>劫持軌道衛星</DMS2_Link_Hijack>
+    <DMS2_Link_Fleet>艦隊軌道中繼</DMS2_Link_Fleet>
+    <DMS2_Link_Remaining>剩餘時間</DMS2_Link_Remaining>
+    <DMS2_Link_Target>接收位置</DMS2_Link_Target>
+    <DMS2_Link_MLO>多鏈路聚合（MLO）</DMS2_Link_MLO>
+    <DMS2_Link_Local>本地無線</DMS2_Link_Local>
+    <DMS2_Link_NoSource>沒有在線的對應指揮源</DMS2_Link_NoSource>
+    <DMS2_Link_NoPower>接入點斷電</DMS2_Link_NoPower>
+    <DMS2_Link_NoRadio>同一子網內沒有接入點</DMS2_Link_NoRadio>
+    <DMS2_Link_OutOfRange>超出無線覆蓋範圍</DMS2_Link_OutOfRange>
+    <DMS2_Link_NoService>目標地區無中繼或服務已到期</DMS2_Link_NoService>
+    <DMS2_Link_RelayOff>目標地區的中繼器離線</DMS2_Link_RelayOff>
+    <DMS2_Link_Roof>厚巖頂阻斷衛星訊號</DMS2_Link_Roof>
+    <DMS2_Link_NoAntenna>指揮源所在子網缺少上行天線</DMS2_Link_NoAntenna>
+    <DMS2_Link_AntennaOff>上行天線斷電</DMS2_Link_AntennaOff>
+    <DMS2_Link_NoTV>同網缺少通電的電視設備</DMS2_Link_NoTV>
+    <DMS2_Link_Unwired>未接入子網</DMS2_Link_Unwired>
+    <DMS2_Link_Online>接入點在線</DMS2_Link_Online>
+    <DMS2_Link_Subnet>本地子網</DMS2_Link_Subnet>
+    <DMS2_Link_Power>基礎 / 附加功耗</DMS2_Link_Power>
+    <DMS2_Link_Watts>{0} W / +{1} W</DMS2_Link_Watts>
+    <DMS2_Link_Ready>可用</DMS2_Link_Ready>
+    <DMS2_Link_Idle>待機</DMS2_Link_Idle>
+    <DMS2_Link_Off>離線</DMS2_Link_Off>
+    <DMS2_Link_VeryLow>極低延遲</DMS2_Link_VeryLow>
+    <DMS2_Link_Low>低延遲</DMS2_Link_Low>
+    <DMS2_Link_Medium>中等延遲</DMS2_Link_Medium>
+    <DMS2_Link_High>高延遲</DMS2_Link_High>
+    <DMS2_BatchPending>機兵正在等待彈射。</DMS2_BatchPending>
+    <DMS2_BatchCancel>取消排隊</DMS2_BatchCancel>
+    <DMS2_BatchCancelDesc>取消所選維護櫃尚未發射的彈射任務，已升空的機兵繼續飛行。</DMS2_BatchCancelDesc>
+    <DMS2_BatchDeploy>批量部署</DMS2_BatchDeploy>
+    <DMS2_BatchDeployDesc>讓所選維護櫃內的機兵在各自出口部署並徵召，自動跳過出口被佔用的機位。</DMS2_BatchDeployDesc>
+    <DMS2_BatchDeployed>已部署 {0} 臺機兵，跳過 {1} 臺。</DMS2_BatchDeployed>
+    <DMS2_BatchLaunch>全部彈射</DMS2_BatchLaunch>
+    <DMS2_BatchLaunchDesc>選擇集結中心，在周圍 6 格內分配落點，每隔 0.2 秒彈射一臺機兵。每臺消耗 {0} 單位燃料，自動跳過無法彈射的機位。</DMS2_BatchLaunchDesc>
+    <DMS2_BatchInvalid>集結點附近沒有可用落點，或已無可彈射的機兵。</DMS2_BatchInvalid>
+    <DMS2_BatchQueued>已安排 {0} 臺機兵彈射，跳過 {1} 臺。</DMS2_BatchQueued>
+</LanguageData>

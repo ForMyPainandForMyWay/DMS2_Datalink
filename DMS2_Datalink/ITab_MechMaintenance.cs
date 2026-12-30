@@ -151,7 +151,7 @@ public sealed class ITab_MechMaintenance : ITab
         float x = content.x + (hasMech ? 51f : 4f);
         Rect name = new(x, content.y + 1f, content.xMax - x, 24f);
         string label = hasMech ? displayed.LabelShortCap : "DMS2_CabinetUnassigned".Translate();
-        if (!string.IsNullOrEmpty(bayLabel)) label = $"{bayLabel} · {label}";
+        if (!string.IsNullOrEmpty(bayLabel)) label = $"{bayLabel} {label}";
         Widgets.Label(name, label.Truncate(name.width));
         if (hasMech) TooltipHandler.TipRegion(name, label);
 

@@ -13,6 +13,7 @@ public sealed class Hediff_MechMaintenance : Hediff
     public override bool ShouldRemove => completed || (!receivingMaintenance && progress <= 0d);
     internal float Progress => (float)progress;
     public override string SeverityLabel => Progress.ToStringPercent();
+    public override TextureAndColor StateIcon => CachedTexture.Get("UI/Icons/DMSDataLink/MechMaintenance");
 
     public void SetReceivingMaintenance(bool value)
     {
@@ -77,6 +78,16 @@ public sealed class Hediff_MechMaintenance : Hediff
         }
         maintenance?.SetReceivingMaintenance(active);
     }
+}
+
+public sealed class Hediff_MechReady : Hediff
+{
+    public override TextureAndColor StateIcon => CachedTexture.Get("UI/Icons/DMSDataLink/MechReady");
+}
+
+public sealed class Hediff_BattlefieldBoost : HediffWithComps
+{
+    public override TextureAndColor StateIcon => CachedTexture.Get("UI/Icons/DMSDataLink/BattlefieldBoost");
 }
 
 public sealed class CompProperties_AbilityBattlefieldDeployment : CompProperties_AbilityEffect

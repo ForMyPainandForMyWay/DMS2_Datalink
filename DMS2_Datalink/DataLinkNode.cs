@@ -121,6 +121,8 @@ public class CompDataTrader : CompDataNode
     public int RadioRange => ((CompProperties_CompDataTrader)props).RadioRange;
     // 额外功耗
     public float ExtraPowerPerLink => ((CompProperties_CompDataTrader)props).ExtraPowerPerLink;
+    internal float PowerFactor => parent.TryGetComp<CompBuildingModifications>()?.HasPowerSaving == true ? 0.5f : 1f;
+    internal float LinkWatts => ExtraPowerPerLink * PowerFactor;
     // 延迟水平
     public int LatencyLevel => ((CompProperties_CompDataTrader)props).LatencyLevel;
     // 延迟判定是否计入穿墙数量
@@ -193,8 +195,7 @@ public class CompDataTrader : CompDataNode
         if (Kind != DataLinkNodeKind.Console)
         {
             re += "\n" + "DMS2_NodeConnectedMechs".Translate(ActiveLinkCount);
-            float extraDraw = ActiveLinkCount * ExtraPowerPerLink;
-            if (parent.TryGetComp<CompBuildingModifications>()?.HasPowerSaving == true) extraDraw *= 0.5f;
+            float extraDraw = ActiveLinkCount * LinkWatts;
             re += "\n" + "DMS2_NodeExtraPower".Translate(extraDraw.ToString("0.#"));
         }
         return re;
@@ -232,7 +233,25 @@ public class CompDataTrader : CompDataNode
     }
 
     
-    // 检查监管者是否在这台设备接入网络
+    internal string SourceLabel(Thing commander) =>
+        commander == null || commander == parent ? parent.LabelCap : $"{parent.LabelCap} {commander.LabelShortCap}";
+
+    // The AP and relay inspectors must resolve the same command sources.
+    internal IEnumerable<(Pawn proxy, Pawn commander)> Commanders()
+    {
+        if (parent is Building_MechMaintenanceCabinet cabinet)
+        {
+            for (int i = 0; i < cabinet.Capacity; i++)
+                if (cabinet.OccupantAt(i) is Pawn pawn && pawn.GetComp<CompOverseer>() is { } comp)
+                    yield return (comp.dummyPawn ?? pawn, pawn);
+        }
+        else if (parent.GetComp<CompOverseer>() is { } gestalt)
+            yield return (gestalt.dummyPawn, null);
+        else if (parent.InteractionCell.InBounds(parent.Map))
+            foreach (Thing thing in parent.InteractionCell.GetThingList(parent.Map))
+                if (thing is Pawn pawn && IsWorkedBy(pawn)) yield return (pawn, pawn);
+    }
+
     public bool IsWorkedBy(Pawn pawn)
     {
         return pawn?.jobs?.curDriver is JobDriver_UseCommsConsoleDataLink driver &&

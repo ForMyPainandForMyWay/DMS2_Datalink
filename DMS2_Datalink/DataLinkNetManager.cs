@@ -17,6 +17,7 @@ public class DataLinkNetManager : MapComponent
 
     private bool firstRefresh = true;
     private Dictionary<Pawn, RadioLinks> mechLinks = new();
+    internal IReadOnlyDictionary<Pawn, RadioLinks> ActiveLinks => mechLinks;
     private Dictionary<Pawn, RadioLinks> previousLinks = new();
     private readonly Dictionary<Pawn, DataNet> signalNets = new();
     private static readonly Color NetworkRangeColor = new Color(0.25f, 0.65f, 1f, 1f);
@@ -164,51 +165,66 @@ public class DataLinkNetManager : MapComponent
             radio.UpdatePowerDraw();
     }
 
+    internal static bool DirectRange(Pawn mech)
+    {
+        // Hide only the network extension while checking the vanilla/docked range.
+        bool previous = Patch_InMechanitorCommandRange.skipDataLinkExtension;
+        Patch_InMechanitorCommandRange.skipDataLinkExtension = true;
+        try
+        {
+            return MechanitorUtility.InMechanitorCommandRange(mech, mech.Position);
+        }
+        finally
+        {
+            Patch_InMechanitorCommandRange.skipDataLinkExtension = previous;
+        }
+    }
+
+    // Only the scheduled refresh may reuse its per-overseer cache or commit
+    // power, latency and connection counts. Inspectors evaluate live instead.
+    internal readonly record struct Route(DataNet Net, RadioLinks Radios, HediffDef Orbital = null,
+        float Severity = 0f, CompOrbitalAntenna Antenna = null, CompAsteroidRelay Asteroid = null);
+
+    internal Route Evaluate(Pawn mech, Pawn overseer, Hediff adapter, OrbitalRelayWorld relay, bool refresh = false)
+    {
+        if (relay != null)
+        {
+            var orbital = relay.GetUsableLink(mech, overseer, CommandSourceMap(overseer), mech.Position,
+                out float severity, out var uplink, out var asteroid);
+            if (orbital != null)
+                return new Route(uplink?.dataNet ?? asteroid?.dataNet, default, orbital, severity, uplink, asteroid);
+        }
+
+        // A console, command core or docked commander belongs to one subnet.
+        // Share its lookup only within this refresh, including negative results.
+        DataNet net = null;
+        if (!refresh || !signalNets.TryGetValue(overseer, out net))
+        {
+            foreach (var candidate in GetAllNets)
+                if (candidate.HasPoweredSigFor(overseer)) { net = candidate; break; }
+            if (refresh) signalNets.Add(overseer, net);
+        }
+        return net == null ? default : new Route(net, SelectRadios(net, mech.Position,
+            adapter.def == DataLinkDefOf.DMS2_DataLink_NetworkAdapter_MLO));
+    }
+
     private bool TryConnect(Pawn mech, OrbitalRelayWorld relay, out RadioLinks links)
     {
         links = default;
         Hediff adapter = GetNetworkAdapter(mech);
         if (adapter?.Part == null) return false;
         Pawn overseer = mech.GetOverseer();
-        if (overseer?.mechanitor == null) return false;
-
-        // Hide only the network extension while checking the vanilla/docked range.
-        bool previous = Patch_InMechanitorCommandRange.skipDataLinkExtension;
-        Patch_InMechanitorCommandRange.skipDataLinkExtension = true;
-        try
+        if (overseer?.mechanitor == null || DirectRange(mech)) return false;
+        Route route = Evaluate(mech, overseer, adapter, relay, refresh: true);
+        if (route.Orbital != null)
         {
-            if (MechanitorUtility.InMechanitorCommandRange(mech, mech.Position)) return false;
+            int now = Find.TickManager.TicksGame;
+            route.Antenna?.NotifyTransmitting(now);
+            route.Asteroid?.NotifyForwarding(now, overseer);
+            SetLatency(mech, route.Orbital, route.Severity, adapter.Part);
+            return true;
         }
-        finally
-        {
-            Patch_InMechanitorCommandRange.skipDataLinkExtension = previous;
-        }
-
-        if (relay != null)
-        {
-            var orbital = relay.GetUsableLink(mech, overseer, CommandSourceMap(overseer), mech.Position,
-                out float severity, out var uplink, out var asteroid);
-            if (orbital != null)
-            {
-                // A commander wired to a relay on its own asteroid needs no antenna.
-                int now = Find.TickManager.TicksGame;
-                uplink?.NotifyTransmitting(now);
-                asteroid?.NotifyForwarding(now, overseer);
-                SetLatency(mech, orbital, severity, adapter.Part);
-                return true;
-            }
-        }
-
-        // A console, command core or docked commander belongs to one subnet.
-        // Share its lookup only within this refresh, including negative results.
-        if (!signalNets.TryGetValue(overseer, out var net))
-        {
-            foreach (var candidate in allNets)
-                if (candidate.HasPoweredSigFor(overseer)) { net = candidate; break; }
-            signalNets.Add(overseer, net);
-        }
-        if (net == null) return false;
-        links = SelectRadios(net, mech.Position, adapter.def == DataLinkDefOf.DMS2_DataLink_NetworkAdapter_MLO);
+        links = route.Radios;
         if (links.Count == 0) return false;
         for (int i = 0; i < links.Count; i++) links[i].ActiveLinkCount++;
         SetLatency(mech, links.LatencyDef, links.Severity, adapter.Part);
@@ -386,7 +402,7 @@ public class DataLinkNetManager : MapComponent
     // 适配器是机兵接入数据链路的硬件前提；拆除后会在下一次重建连接时自动断链。
     internal static bool HasNetworkAdapter(Pawn mech) => GetNetworkAdapter(mech) != null;
 
-    private static Hediff GetNetworkAdapter(Pawn mech)
+    internal static Hediff GetNetworkAdapter(Pawn mech)
     {
         HediffSet hediffSet = mech?.health?.hediffSet;
         return hediffSet?.GetFirstHediffOfDef(DataLinkDefOf.DMS2_DataLink_NetworkAdapter_MLO) ??

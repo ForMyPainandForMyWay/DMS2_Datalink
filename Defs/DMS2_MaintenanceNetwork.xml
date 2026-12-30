@@ -116,14 +116,12 @@
         <label>维护管线</label>
         <description>连接维护终端和安装了自动供弹机的建筑，将维护终端内部的弹药运输到需要的地方</description>
         <graphicData>
-            <texPath>Things/Building/Linked/PowerConduit_Atlas</texPath>
+            <texPath>Things/Building/Linked/MaintenancePipe_Atlas</texPath>
             <graphicClass>Graphic_Single</graphicClass>
-            <color>(0.9,0.55,0.15)</color>
             <linkType>Basic</linkType>
             <linkFlags><li>Custom2</li></linkFlags>
         </graphicData>
-        <uiIconPath>Things/Building/Linked/PowerConduit_MenuIcon</uiIconPath>
-        <uiIconColor>(0.9,0.55,0.15)</uiIconColor>
+        <uiIconPath>Things/Building/Linked/MaintenancePipe_MenuIcon</uiIconPath>
         <uiIconScale>0.7</uiIconScale>
         <size>(1,1)</size>
         <altitudeLayer>Conduits</altitudeLayer>
@@ -139,7 +137,7 @@
             <canConstructInCorner>true</canConstructInCorner>
             <ai_chillDestination>false</ai_chillDestination>
             <blueprintGraphicData>
-                <texPath>Things/Building/Linked/PowerConduit_Blueprint_Atlas</texPath>
+                <texPath>Things/Building/Linked/MaintenancePipe_Blueprint_Atlas</texPath>
             </blueprintGraphicData>
         </building>
         <statBases><MaxHitPoints>60</MaxHitPoints><WorkToBuild>20</WorkToBuild><Mass>0.2</Mass><Flammability>0</Flammability></statBases>
@@ -158,7 +156,7 @@
             <color>(0,0,0,0)</color>
             <shaderType>Transparent</shaderType>
         </graphicData>
-        <uiIconPath>Things/Building/Linked/HiddenConduit_MenuIcon</uiIconPath>
+        <uiIconPath>Things/Building/Linked/MaintenancePipe_Hidden</uiIconPath>
         <statBases>
             <MaxHitPoints>120</MaxHitPoints>
             <WorkToBuild>160</WorkToBuild>

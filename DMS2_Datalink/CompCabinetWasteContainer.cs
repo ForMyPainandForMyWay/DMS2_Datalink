@@ -42,8 +42,8 @@ public sealed class CompCabinetWasteContainer : CompThingContainer
     public override string CompInspectStringExtra()
     {
         string level = Mathf.Clamp01((float)pendingWaste / Props.stackLimit).ToStringPercent();
-        if (!Empty) level += " · " + LabelCapWithTotalCount;
-        if (IsFullOfWaste) level += " · " + "WasteContainerFull".Translate();
+        if (!Empty) level += " " + LabelCapWithTotalCount;
+        if (IsFullOfWaste) level += " " + "WasteContainerFull".Translate();
         return "DMS2_MaintenanceStatusLine".Translate("WasteLevel".Translate(), level);
     }
 

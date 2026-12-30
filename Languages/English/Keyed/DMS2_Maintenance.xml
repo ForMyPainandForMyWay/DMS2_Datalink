@@ -17,7 +17,7 @@
     <DMS2_CabinetEmpty>Empty</DMS2_CabinetEmpty>
     <DMS2_CabinetOnline>Operational</DMS2_CabinetOnline>
     <DMS2_CabinetPaused>Paused</DMS2_CabinetPaused>
-    <DMS2_CabinetHeaderStatus>{0}  •  {1}</DMS2_CabinetHeaderStatus>
+    <DMS2_CabinetHeaderStatus>{0} {1}</DMS2_CabinetHeaderStatus>
     <DMS2_CabinetEnergy>Energy</DMS2_CabinetEnergy>
     <DMS2_CabinetService>Servicing</DMS2_CabinetService>
     <DMS2_CabinetMechReady>Deployment Ready — Battlefield Deployment available</DMS2_CabinetMechReady>
@@ -38,7 +38,7 @@
     <DMS2_CancelAmmoHaul>Ammo requested (click to cancel)</DMS2_CancelAmmoHaul>
     <DMS2_AmmoHaulTip>Haulers bring compatible ammunition from the map and place it in this automatroid's inventory. The request stays open while stock or space is unavailable, and cancels automatically once ammo is resupplied or the automatroid leaves the cabinet.</DMS2_AmmoHaulTip>
     <DMS2_OrderAmmoHaul>Resupply {0}</DMS2_OrderAmmoHaul>
-    <DMS2_OrderBayAmmoHaul>Resupply bay {0} · {1}</DMS2_OrderBayAmmoHaul>
+    <DMS2_OrderBayAmmoHaul>Resupply bay {0} {1}</DMS2_OrderBayAmmoHaul>
     <DMS2_AmmoCabinetBusy> (cabinet unavailable or reserved)</DMS2_AmmoCabinetBusy>
     <DMS2_AmmoHaulUnavailable> (no accessible ammo or inventory full)</DMS2_AmmoHaulUnavailable>
     <DMS2_CabinetNoAmmoTerminal>No maintenance terminal connected</DMS2_CabinetNoAmmoTerminal>
@@ -82,7 +82,7 @@
     <DMS2_CabinetReleaseNoSpace>No free space nearby. Clear the area around the maintenance cabinet first.</DMS2_CabinetReleaseNoSpace>
     <DMS2_CabinetUnreachableOrReserved>Cannot reach the cabinet, or it is already reserved.</DMS2_CabinetUnreachableOrReserved>
     <DMS2_CabinetReturnLabel>Return to cabinet</DMS2_CabinetReturnLabel>
-    <DMS2_CabinetBayGizmoLabel>Bay {0} · {1}</DMS2_CabinetBayGizmoLabel>
+    <DMS2_CabinetBayGizmoLabel>Bay {0} {1}</DMS2_CabinetBayGizmoLabel>
     <DMS2_ReturnToCabinetDesc>Orders {0} to undraft and return to this maintenance cabinet to dock.</DMS2_ReturnToCabinetDesc>
     <DMS2_Deploy>Deploy</DMS2_Deploy>
     <DMS2_DeployMechDesc>Deploys {0} to the bay's interaction spot and automatically drafts it. Its cabinet assignment and Deployment Ready status are retained.</DMS2_DeployMechDesc>
@@ -92,7 +92,7 @@
     <DMS2_EnterCabinet>Enter maintenance cabinet</DMS2_EnterCabinet>
     <DMS2_EnterCabinetUnreachable>unreachable or reserved</DMS2_EnterCabinetUnreachable>
     <DMS2_RepairCabinetMech>Repair automatroid in cabinet</DMS2_RepairCabinetMech>
-    <DMS2_RepairBayMech>Repair bay {0} · {1}</DMS2_RepairBayMech>
+    <DMS2_RepairBayMech>Repair bay {0} {1}</DMS2_RepairBayMech>
     <DMS2_RepairImpossible>cannot repair</DMS2_RepairImpossible>
     <DMS2_RepairNotNeeded>no repairs needed</DMS2_RepairNotNeeded>
     <DMS2_RepairCabinetUnavailable>cabinet forbidden, unreachable, or reserved</DMS2_RepairCabinetUnavailable>

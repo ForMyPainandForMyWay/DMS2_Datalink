@@ -43,9 +43,10 @@ public sealed class CompAssignableToPawn_MechCabinet : CompAssignableToPawn
     {
         if (!CanAssignTo(pawn).Accepted || AssignedPawnsForReading.Contains(pawn)) return;
         var cabinet = (Building_MechMaintenanceCabinet)parent;
-        int preferred = cabinet.FreeBay(pawn);
+        int preferred = -1;
         if (cabinet.Capacity > 1)
         {
+            preferred = cabinet.FreeBay(pawn);
             if (preferred < 0) preferred = cabinet.FreeBay();
             if (preferred < 0) return;
         }

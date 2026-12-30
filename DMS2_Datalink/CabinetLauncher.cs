@@ -91,6 +91,7 @@ public sealed class CompCabinetLauncher : CompRefuelable
     {
         if (!parent.Spawned || parent.Faction != Faction.OfPlayer || !Installed) yield break;
         foreach (var gizmo in base.CompGetGizmosExtra()) yield return gizmo;
+        if (CabinetDeploymentQueue.MultiSelected(Cabinet)) yield break;
         for (int i = 0; i < Cabinet.Capacity; i++)
         {
             int index = i;
@@ -110,14 +111,29 @@ public sealed class CompCabinetLauncher : CompRefuelable
         }
     }
 
-    private string Blocked(int index, Pawn pawn)
+    internal string Blocked(int index, Pawn pawn)
     {
         if (!Installed || !Cabinet.Operational) return "DMS2_LaunchOffline".Translate();
         if (!HasOpenSky(parent)) return "DMS2_LaunchRoofed".Translate();
         if (Cabinet.OccupantAt(index) != pawn || pawn.DeadOrDowned || pawn.InMentalState ||
             pawn.Faction != Faction.OfPlayer) return "DMS2_LaunchUnavailable".Translate();
         if (Fuel < Cost) return "DMS2_LaunchFuel".Translate(Cost);
+        if (parent.Map.GetComponent<CabinetDeploymentQueue>()?.Pending(pawn) == true)
+            return "DMS2_BatchPending".Translate();
         return null;
+    }
+
+    internal bool Launch(int index, Pawn pawn, IntVec3 cell)
+    {
+        Map map = parent.Map;
+        if (map == null || parent.Faction != Faction.OfPlayer || Blocked(index, pawn) != null ||
+            !CabinetMechFlyer.CanLand(cell, map, pawn) ||
+            !CabinetMechFlyer.TryLaunch(Cabinet, index, pawn, cell)) return false;
+        Hediff_MechMaintenance.UpdateService(pawn, false, false);
+        Cabinet.FinishDeparture(index);
+        ConsumeFuel(Cost);
+        CabinetMechFlyer.Burst(Cabinet.BayDrawCenter(index, parent.DrawPos), map);
+        return true;
     }
 
     private void ChooseLanding(int index, Pawn pawn)
@@ -133,11 +149,7 @@ public sealed class CompCabinetLauncher : CompRefuelable
                 Messages.Message(reason, MessageTypeDefOf.RejectInput, false);
                 return;
             }
-            if (!CabinetMechFlyer.TryLaunch(Cabinet, index, pawn, t.Cell)) return;
-            Hediff_MechMaintenance.UpdateService(pawn, false, false);
-            Cabinet.FinishDeparture(index);
-            ConsumeFuel(Cost);
-            CabinetMechFlyer.Burst(Cabinet.BayDrawCenter(index, parent.DrawPos), map);
+            Launch(index, pawn, t.Cell);
         }, highlightAction: t =>
         {
             if (Valid(t)) GenDraw.DrawTargetHighlight(t);
@@ -152,12 +164,22 @@ public sealed class CompCabinetLauncher : CompRefuelable
 
 public sealed class CabinetMechFlyer : PawnFlyer
 {
+    // The Biotech jump effect emits flame and glow for 14 ticks and smoke
+    // for 16. Start the second burst close enough to see it at the drop site.
+    private const int BurnTicks = 16;
     private Effecter jets;
+    // Optional visuals only. No CE projectile, ammo or assembly reference.
+    private readonly FleckDef rocketFlame = DefDatabase<FleckDef>.GetNamedSilentFail("Fleck_CERocketFlame");
+    private readonly FleckDef rocketTrail = DefDatabase<FleckDef>.GetNamedSilentFail("Fleck_CERocketSmokeTrail");
+    private readonly FleckDef rocketSmoke = DefDatabase<FleckDef>.GetNamedSilentFail("Fleck_CERocketSmoke");
+    private Vector3? lastSmoke;
+    private bool emitLongSmoke;
 
     // PawnFlyer.MakeFlyer expects a spawned pawn. Initialize the same two
     // serialized fields without spawning a docked mech at the cabinet door.
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "destCell")]
     private static extern ref IntVec3 Destination(PawnFlyer flyer);
+    internal IntVec3 LandingCell => Destination(this);
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "flightDistance")]
     private static extern ref float FlightDistance(PawnFlyer flyer);
 
@@ -168,8 +190,7 @@ public sealed class CabinetMechFlyer : PawnFlyer
         flyer.startVec = cabinet.BayDrawCenter(index, cabinet.DrawPos);
         flyer.startVec.y = pawn.def.Altitude;
         Destination(flyer) = target;
-        // The duration covers two vertical legs regardless of horizontal range.
-        FlightDistance(flyer) = 2f * flyer.def.pawnFlyer.heightFactor;
+        FlightDistance(flyer) = (target.ToVector3Shifted() - flyer.startVec).MagnitudeHorizontal();
         var source = cabinet.GetDirectlyHeldThings();
         var cargo = flyer.GetDirectlyHeldThings();
         if (!source.TryTransferToContainer(pawn, cargo)) return false;
@@ -185,49 +206,46 @@ public sealed class CabinetMechFlyer : PawnFlyer
         }
     }
 
-    // The pawn stays inside one saved flyer across both legs. A visual height
-    // offset lets the launch work even at the northern edge of the map.
-    private bool Descending => ticksFlying * 2 >= ticksFlightTime;
-    private Vector3 Ground => Descending ? Destination(this).ToVector3Shifted() : startVec;
-    private float Lift
+    private float Progress(int tick) => Mathf.Clamp01(tick / (float)System.Math.Max(1, ticksFlightTime));
+    private Vector3 GroundAt(float t) => Vector3.Lerp(startVec, Destination(this).ToVector3Shifted(), t);
+    private static float Lift(float t) => 4f * t * (1f - t);
+
+    private float ArcHeight
     {
         get
         {
-            float t = Mathf.Clamp01(ticksFlying / (float)System.Math.Max(1, ticksFlightTime));
-            float progress = 1f - Mathf.Abs(2f * t - 1f);
-            return progress + 0.08f * GenMath.InverseParabola(progress);
+            float height = Mathf.Clamp(FlightDistance(this) * 0.4f, 3f, def.pawnFlyer.heightFactor);
+            if (Map == null) return height;
+            // Projected height points north. Limit the whole parabola, not
+            // individual frames, so it never flattens against the map edge.
+            float north = Map.Size.z - 0.05f;
+            float clearance = Mathf.Sqrt(Mathf.Max(0f, north - startVec.z)) +
+                Mathf.Sqrt(Mathf.Max(0f, north - Destination(this).ToVector3Shifted().z));
+            return Mathf.Min(height, 0.25f * clearance * clearance);
         }
     }
 
-    public override Vector3 DrawPos
+    private Vector3 PositionAt(int tick)
     {
-        get
-        {
-            Vector3 pos = Ground;
-            pos.y = def.Altitude;
-            pos.z += Lift * def.pawnFlyer.heightFactor;
-            return pos;
-        }
+        float t = Progress(tick);
+        Vector3 pos = GroundAt(t);
+        pos.y = def.Altitude;
+        pos.z += Lift(t) * ArcHeight;
+        return pos;
     }
+
+    public override Vector3 DrawPos => PositionAt(ticksFlying);
 
     public override void DynamicDrawPhaseAt(DrawPhase phase, Vector3 drawLoc, bool flip = false)
     {
-        // PawnFlyer normally interpolates the pawn all the way across the map.
-        // Keep the shadow at the launch bay or the drop point instead.
-        if (Lift >= 0.97f) return;
         FlyingThing?.DynamicDrawPhaseAt(phase, DrawPos, flip);
         if (phase != DrawPhase.Draw || def.pawnFlyer.ShadowMaterial == null) return;
-        Vector3 shadow = Ground;
+        float t = Progress(ticksFlying);
+        Vector3 shadow = GroundAt(t);
         shadow.y = AltitudeLayer.Shadows.AltitudeFor();
-        float scale = Mathf.Lerp(1f, 0.35f, Lift);
+        float scale = Mathf.Lerp(1f, 0.35f, Lift(t));
         var matrix = Matrix4x4.TRS(shadow, Quaternion.identity, new Vector3(scale, 1f, scale));
         Graphics.DrawMesh(MeshPool.plane10, matrix, def.pawnFlyer.ShadowMaterial, 0);
-    }
-
-    public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
-    {
-        jets?.Cleanup();
-        base.Destroy(mode);
     }
 
     internal static bool CanLand(IntVec3 cell, Map map, Pawn pawn) =>
@@ -237,39 +255,98 @@ public sealed class CabinetMechFlyer : PawnFlyer
 
     internal static void Burst(Vector3 center, Map map)
     {
-        for (int i = 0; i < 12; i++)
+        // Exhaust vents radially. Leave a clear center for the pawn and use
+        // short-lived puffs instead of a persistent column across the map.
+        for (int i = 0; i < 16; i++)
         {
-            Vector3 p = center + Gen.RandomHorizontalVector(1.1f);
-            if (!p.ToIntVec3().InBounds(map)) continue;
-            FleckMaker.ThrowSmoke(p, map, Rand.Range(1.1f, 2.2f));
-            if (i % 2 == 0) FleckMaker.ThrowDustPuff(p, map, Rand.Range(1.5f, 2.8f));
+            float angle = i * 22.5f + Rand.Range(-8f, 8f);
+            Vector3 pos = center + Vector3.forward.RotatedBy(angle) * Rand.Range(0.45f, 0.8f);
+            if (!pos.ToIntVec3().InBounds(map)) continue;
+            var puff = FleckMaker.GetDataStatic(pos, map, i % 2 == 0 ? FleckDefOf.AirPuff : FleckDefOf.DustPuff,
+                Rand.Range(1.6f, 2.6f));
+            puff.velocityAngle = angle;
+            puff.velocitySpeed = Rand.Range(1.6f, 3.8f);
+            puff.rotationRate = Rand.Range(-70f, 70f);
+            puff.solidTimeOverride = 0.15f;
+            map.flecks.CreateFleck(puff);
         }
+    }
+
+    private void TickJets()
+    {
+        int elapsed = ticksFlying * 2 >= ticksFlightTime ? ticksFlying - (ticksFlightTime - BurnTicks) : ticksFlying;
+        if (rocketFlame != null && rocketTrail != null && rocketSmoke != null)
+        {
+            if (elapsed == 0) MaintenanceDefOf.JumpMechFlightEffect.Spawn().Trigger(this, TargetInfo.Invalid).Cleanup();
+            if (ticksFlying > 0) EmitRocketTrail();
+            return;
+        }
+        if (elapsed < 0 || elapsed >= BurnTicks)
+        {
+            StopJets();
+            return;
+        }
+
+        // Attach the native effect to the flyer so its particles follow DrawPos.
+        // On reload resume the particles without replaying the flash and sound.
+        jets ??= MaintenanceDefOf.JumpMechFlightEffect.Spawn();
+        if (elapsed == 0) jets.Trigger(this, TargetInfo.Invalid);
+        else if (DrawPos.ToIntVec3().InBounds(Map)) jets.EffectTick(this, TargetInfo.Invalid);
+    }
+
+    private void EmitRocketTrail()
+    {
+        // Reconstruct the last segment from saved flight time, including on
+        // the first tick after loading. Exhaust trails the local tangent.
+        Vector3 current = DrawPos;
+        if (!current.ShouldSpawnMotesAt(Map, drawOffscreen: false)) return;
+        Vector3 step = current - PositionAt(ticksFlying - 1);
+        float length = step.magnitude;
+        if (length < 0.001f) return;
+        // Shorten the offset as projected motion reverses on north/south shots.
+        Vector3 nozzle = current - step * Mathf.Min(0.4f / length, Mathf.Min(2, ticksFlying - 1));
+        if (!nozzle.ToIntVec3().InBounds(Map)) return;
+
+        // Reduce overlap on slow, short hops, especially near the apex.
+        int samples = Mathf.Clamp(Mathf.CeilToInt(length * 10f), 1, 7);
+        for (int i = 0; i < samples; i++)
+        {
+            Vector3 point = nozzle - step * (i / (float)samples);
+            if (!point.ToIntVec3().InBounds(Map)) continue;
+            var glow = FleckMaker.GetDataStatic(point, Map, rocketFlame);
+            for (int j = 0; j < 3; j++) Map.flecks.CreateFleck(glow);
+        }
+
+        // Space smoke by distance so a near-stationary mech stays visible.
+        if (lastSmoke.HasValue && (nozzle - lastSmoke.Value).sqrMagnitude < 0.45f * 0.45f) return;
+        var smoke = FleckMaker.GetDataStatic(nozzle, Map, emitLongSmoke ? rocketTrail : rocketSmoke, emitLongSmoke ? 2f : 1f);
+        smoke.rotation = ticksFlying * 137.5f % 360f;
+        Map.flecks.CreateFleck(smoke);
+        lastSmoke = nozzle;
+        emitLongSmoke = !emitLongSmoke;
+    }
+
+    private void StopJets()
+    {
+        jets?.Cleanup();
+        jets = null;
+    }
+
+    public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
+    {
+        StopJets();
+        base.Destroy(mode);
     }
 
     protected override void TickInterval(int delta)
     {
         if (ticksFlying < ticksFlightTime)
         {
-            bool wasDescending = Descending;
+            TickJets();
             ticksFlying = System.Math.Min(ticksFlightTime, ticksFlying + delta);
-            if (Descending != wasDescending)
-            {
-                Position = Destination(this);
-                jets?.Cleanup();
-                jets = null;
-            }
-            Vector3 pos = DrawPos;
-            if (Lift < 0.97f && pos.ToIntVec3().InBounds(Map))
-            {
-                if (jets == null)
-                {
-                    jets = MaintenanceDefOf.JumpMechFlightEffect.Spawn();
-                    jets.Trigger(this, TargetInfo.Invalid);
-                }
-                jets.EffectTick(this, TargetInfo.Invalid);
-                if (ticksFlying % 3 == 0) FleckMaker.ThrowSmoke(pos, Map, 0.95f);
-            }
+            Position = GroundAt(Progress(ticksFlying)).ToIntVec3();
             if (ticksFlying < ticksFlightTime) return;
+            StopJets();
         }
         else if (!this.IsHashIntervalTick(30, delta)) return;
 

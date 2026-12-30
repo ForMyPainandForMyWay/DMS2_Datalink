@@ -17,6 +17,7 @@ public static class DataLinkMod
         // Static startup occurs after the first implied-def pass. Also register
         // here so existing retrofit targets receive their components on this startup.
         Patch_RegisterRetrofitTargets.Postfix();
+        ITab_LinkDetails.Register();
     }
 }
 

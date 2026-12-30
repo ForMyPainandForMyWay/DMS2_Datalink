@@ -27,9 +27,8 @@ public sealed class MaintenanceCabinetExtension : DefModExtension
 
 public class Building_MechMaintenanceCabinet : Building, IThingHolder
 {
-    private static readonly CachedTexture DeployIcon = new("UI/Commands/PodEject");
+    internal static readonly CachedTexture DeployIcon = new("UI/Icons/DMSDataLink/Deploy");
 
-    private const float DockedScale = 0.95f;
     private sealed class Bay
     {
         public Pawn owner;
@@ -72,7 +71,7 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
     protected internal virtual Vector3 BayDrawCenter(int index, Vector3 drawLoc)
     {
         drawLoc.y = AltitudeLayer.BuildingBelowTop.AltitudeFor();
-        drawLoc.z += def.size.x switch { 1 => 0.055f, 3 => 0.165f, _ => 0.085f };
+        drawLoc.z += def.size.x switch { 1 => 0.055f, 3 => 0.35f, _ => 0.12f };
         return drawLoc;
     }
 
@@ -105,18 +104,16 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         return -1;
     }
 
-    internal int FreeBay(Pawn pawn = null)
+    internal int FreeBay(Pawn pawn = null, int distance = int.MaxValue)
     {
         int best = -1;
-        int distance = int.MaxValue;
         for (int i = 0; i < Capacity; i++)
         {
             if (OwnerAt(i) != null || OccupantAt(i) != null) continue;
-            if (Capacity == 1 || pawn?.Spawned != true) return i;
+            if (pawn?.Spawned != true) return i;
             IntVec3 spot = SpotAt(i);
             int d = pawn.Position.DistanceToSquared(spot);
-            if (d >= distance || !spot.InBounds(Map) || !spot.Standable(Map) ||
-                !pawn.CanReach(spot, PathEndMode.OnCell, Danger.Some)) continue;
+            if (d >= distance || !CanReachEntry(pawn, spot)) continue;
             best = i;
             distance = d;
         }
@@ -144,16 +141,27 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
     internal IntVec3 SpotAt(int index) => Capacity == 1 ? InteractionCell :
         Position + BayOffset(index) + CabinetFacing.Opposite.FacingCell;
 
-    internal IntVec3 EntryCell(Pawn pawn)
+    // Only the assigned bay is exclusive. A builder can reserve the cabinet
+    // itself while a mech walks to its entry cell.
+    private bool CanReachEntry(Pawn pawn, IntVec3 spot) =>
+        spot.InBounds(Map) && spot.Standable(Map) && pawn.CanReach(spot, PathEndMode.OnCell, Danger.Some);
+
+    internal AcceptanceReport CanReturn(Pawn pawn, string unreachableKey = "DMS2_CabinetUnreachableOrReserved")
     {
-        int index = BayOf(pawn);
-        if (index < 0) index = FreeBay(pawn);
-        return index >= 0 ? SpotAt(index) : IntVec3.Invalid;
+        AcceptanceReport report = CanAccept(pawn);
+        if (!report.Accepted) return report;
+        if (this.IsForbidden(pawn) || !CanReachEntry(pawn, SpotAt(BayOf(pawn))))
+            return unreachableKey.Translate();
+        return AcceptanceReport.WasAccepted;
     }
 
-    private bool CanReachAssignedBay(Pawn pawn) => Capacity == 1
-        ? pawn.CanReserveAndReach(this, PathEndMode.InteractionCell, Danger.Some)
-        : pawn.CanReach(EntryCell(pawn), PathEndMode.OnCell, Danger.Some);
+    private void OrderReturn(Pawn pawn)
+    {
+        // A float menu can outlive its assignment or a clear path.
+        if (!CanReturn(pawn).Accepted) return;
+        if (pawn.drafter != null) pawn.drafter.Drafted = false;
+        pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(MaintenanceDefOf.DMS2_EnterMaintenanceCabinet, this), JobTag.Misc);
+    }
 
     private MaintenanceCabinetExtension Settings => def.GetModExtension<MaintenanceCabinetExtension>();
     private int RepairTicksPerPoint => Settings.RepairIntervalFor(def.size.x);
@@ -198,7 +206,7 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
     internal bool Fits(Pawn pawn) => pawn.RaceProps.mechWeightClass is { } weight &&
         def.building.requiredMechWeightClasses.NotNullAndContains(weight);
 
-    public AcceptanceReport CanAccept(Pawn pawn, bool allowUnassigned = false)
+    internal AcceptanceReport CanHouse(Pawn pawn)
     {
         if (!Spawned || Faction != Faction.OfPlayer) return "DMS2_CabinetUnavailable".Translate();
         if (innerContainer.Count >= Capacity) return "DMS2_CabinetFull".Translate();
@@ -206,6 +214,13 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
             return "DMS2_CabinetOnlyHealthyMech".Translate();
         if (pawn.Map != Map) return "DMS2_CabinetMechNotOnMap".Translate();
         if (!Fits(pawn)) return "DMS2_CabinetWrongSize".Translate();
+        return AcceptanceReport.WasAccepted;
+    }
+
+    public AcceptanceReport CanAccept(Pawn pawn, bool allowUnassigned = false)
+    {
+        AcceptanceReport report = CanHouse(pawn);
+        if (!report.Accepted) return report;
         int index = BayOf(pawn);
         if (index < 0 && allowUnassigned) index = FreeBay(pawn);
         if (index < 0) return "DMS2_CabinetNotAssigned".Translate();
@@ -337,6 +352,7 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
     internal void FinishDeparture(int index)
     {
         if (index < 0) return;
+        Map?.GetComponent<CabinetDeploymentQueue>()?.Cancel(this, index);
         bays[index].automatic = false;
         bays[index].needsAmmo = false;
         bays[index].ammoRequested = false;
@@ -505,7 +521,12 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
     public override IEnumerable<Gizmo> GetGizmos()
     {
         foreach (Gizmo gizmo in base.GetGizmos()) yield return gizmo;
-        if (Faction != Faction.OfPlayer) yield break;
+        if (!Spawned || Faction != Faction.OfPlayer) yield break;
+        var selected = CabinetDeploymentQueue.Selection(this);
+        if (selected == null) yield break;
+        foreach (var action in Map.GetComponent<CabinetDeploymentQueue>().Commands(selected))
+            yield return action;
+        if (selected.Count > 1) yield break;
         for (int i = 0; i < Capacity; i++)
             foreach (Gizmo command in BayCommands(i)) yield return command;
         if (Capacity > 1)
@@ -538,16 +559,10 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
                 defaultLabel = label,
                 defaultDesc = "DMS2_ReturnToCabinetDesc".Translate(pawn.LabelShortCap),
                 icon = MaintenanceDefOf.DMS2_AutoMaintenance.uiIcon,
-                action = () =>
-                {
-                    if (!CanAccept(pawn).Accepted) return;
-                    if (pawn.drafter != null) pawn.drafter.Drafted = false;
-                    pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(MaintenanceDefOf.DMS2_EnterMaintenanceCabinet, this), JobTag.Misc);
-                }
+                action = () => OrderReturn(pawn)
             };
-            AcceptanceReport report = CanAccept(pawn);
+            AcceptanceReport report = CanReturn(pawn);
             if (!report.Accepted) enter.Disable(report.Reason);
-            else if (!CanReachAssignedBay(pawn)) enter.Disable("DMS2_CabinetUnreachableOrReserved".Translate());
             yield return enter;
         }
     }
@@ -611,25 +626,14 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
                 if (OccupantAt(i) is Pawn mech) yield return RepairOccupantOption(selPawn, mech, i);
 
         if (selPawn?.IsColonyMech != true) yield break;
-        AcceptanceReport report = CanAccept(selPawn);
+        AcceptanceReport report = CanReturn(selPawn, "DMS2_EnterCabinetUnreachable");
         if (!report.Accepted)
         {
             yield return new FloatMenuOption(
                 "DMS2_LabelWithReason".Translate("DMS2_EnterCabinet".Translate(), report.Reason).ToString(), null);
             yield break;
         }
-        if (!CanReachAssignedBay(selPawn))
-        {
-            yield return new FloatMenuOption(
-                "DMS2_LabelWithReason".Translate("DMS2_EnterCabinet".Translate(),
-                    "DMS2_EnterCabinetUnreachable".Translate()).ToString(), null);
-            yield break;
-        }
-        yield return new FloatMenuOption("DMS2_EnterCabinet".Translate(), () =>
-        {
-            if (selPawn.drafter != null) selPawn.drafter.Drafted = false;
-            selPawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(MaintenanceDefOf.DMS2_EnterMaintenanceCabinet, this), JobTag.Misc);
-        });
+        yield return new FloatMenuOption("DMS2_EnterCabinet".Translate(), () => OrderReturn(selPawn));
     }
 
     private FloatMenuOption RepairOccupantOption(Pawn mechanitor, Pawn mech, int index)
@@ -746,27 +750,30 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         frontFrame.Draw(drawLoc + data.DrawOffsetForRot(facing), facing, this);
     }
 
-    // Maximum sprite span in cells, measured against the outer posts in all four
-    // views. The foreground hides the overlap with the lintel, rails and sill.
+    // Single and triple cabinets share the same bay width. Keep the tighter
+    // limits for wide chassis so adjacent bays remain distinct.
     private static float SingleCabinetSpan(string race) => race switch
     {
-        "DMS_Mech_Siegebreaker" => 0.85f,
-        "DMS_Mech_Falcon" or "DMS_Mech_Noctula" => 0.90f,
-        "DMS_Mech_Gladiator" => 0.91f,
-        "DMS_Mech_Sniper" => 0.94f,
-        "DMS_Mech_Lanius" => 0.96f,
-        _ => 1.05f
+        "DMS_Mech_Siegebreaker" => 0.89f,
+        "DMS_Mech_Falcon" or "DMS_Mech_Noctula" => 0.94f,
+        "DMS_Mech_Gladiator" => 0.96f,
+        "DMS_Mech_Sniper" => 0.99f,
+        "DMS_Mech_Lanius" => 1.01f,
+        _ => 1.10f
     };
 
     private static float DockedScaleFor(int cabinetWidth, Vector2 size, string race)
     {
         float span = Mathf.Max(size.x, size.y);
-        // Keep the original fit for the ultra-heavy cabinet.
-        if (cabinetWidth == 3)
-            return 2.85f / Mathf.Max(2.85f, span);
-
-        float limit = cabinetWidth == 1 ? SingleCabinetSpan(race) : 1.90f;
-        return span * DockedScale > limit ? limit / span : DockedScale;
+        // BodyGraphic includes transparent margins. A 4-cell Tarbosaurus
+        // sprite fits at 95% in the large frame. Never upscale small mechs.
+        float limit = cabinetWidth switch
+        {
+            1 => SingleCabinetSpan(race),
+            3 => 3.80f,
+            _ => 2.20f
+        };
+        return limit / Mathf.Max(limit, span);
     }
 
     private PawnDrawParms PrepareOccupant(Pawn pawn, Vector3 center, Rot4 facing)

@@ -17,7 +17,7 @@
     <DMS2_CabinetEmpty>柜内为空</DMS2_CabinetEmpty>
     <DMS2_CabinetOnline>运行中</DMS2_CabinetOnline>
     <DMS2_CabinetPaused>已暂停</DMS2_CabinetPaused>
-    <DMS2_CabinetHeaderStatus>{0}  ·  {1}</DMS2_CabinetHeaderStatus>
+    <DMS2_CabinetHeaderStatus>{0} {1}</DMS2_CabinetHeaderStatus>
     <DMS2_CabinetEnergy>能量</DMS2_CabinetEnergy>
     <DMS2_CabinetService>机兵保养</DMS2_CabinetService>
     <DMS2_CabinetMechReady>整装待发，可使用战场投放</DMS2_CabinetMechReady>
@@ -36,9 +36,9 @@
     <DMS2_CabinetAmmoHaul>弹药不足</DMS2_CabinetAmmoHaul>
     <DMS2_RequestAmmoHaul>请求搬运补弹</DMS2_RequestAmmoHaul>
     <DMS2_CancelAmmoHaul>已请求补弹，点击取消</DMS2_CancelAmmoHaul>
-    <DMS2_AmmoHaulTip>搬运员会从地图上取来兼容弹药，放入这台机兵的背包。缺货或背包已满时保留请求，补足或出柜后自动取消。</DMS2_AmmoHaulTip>
+    <DMS2_AmmoHaulTip>从地图上取来兼容弹药，放入这台机兵的背包。缺货或背包已满时保留请求，补足或出柜后自动取消。</DMS2_AmmoHaulTip>
     <DMS2_OrderAmmoHaul>给 {0} 补弹</DMS2_OrderAmmoHaul>
-    <DMS2_OrderBayAmmoHaul>给 {0} 号位 · {1} 补弹</DMS2_OrderBayAmmoHaul>
+    <DMS2_OrderBayAmmoHaul>给 {0} 号位 {1} 补弹</DMS2_OrderBayAmmoHaul>
     <DMS2_AmmoCabinetBusy>（维护柜不可用或已被预约）</DMS2_AmmoCabinetBusy>
     <DMS2_AmmoHaulUnavailable>（没有可取的弹药或背包已满）</DMS2_AmmoHaulUnavailable>
     <DMS2_CabinetNoAmmoTerminal>未连接维护终端</DMS2_CabinetNoAmmoTerminal>
@@ -82,7 +82,7 @@
     <DMS2_CabinetReleaseNoSpace>附近没有可释放的位置，请先清理维护柜周围。</DMS2_CabinetReleaseNoSpace>
     <DMS2_CabinetUnreachableOrReserved>无法到达或维护柜已被预约。</DMS2_CabinetUnreachableOrReserved>
     <DMS2_CabinetReturnLabel>返回维护柜</DMS2_CabinetReturnLabel>
-    <DMS2_CabinetBayGizmoLabel>{0} 号位 · {1}</DMS2_CabinetBayGizmoLabel>
+    <DMS2_CabinetBayGizmoLabel>{0}号位{1}</DMS2_CabinetBayGizmoLabel>
     <DMS2_ReturnToCabinetDesc>令{0}取消征召并返回此维护柜驻屯。</DMS2_ReturnToCabinetDesc>
     <DMS2_Deploy>部署</DMS2_Deploy>
     <DMS2_DeployMechDesc>将{0}部署到机位操作点并自动征召。保留维护柜归属及整装待发状态。</DMS2_DeployMechDesc>
@@ -92,7 +92,7 @@
     <DMS2_EnterCabinet>进入维护柜</DMS2_EnterCabinet>
     <DMS2_EnterCabinetUnreachable>无法到达或已被预约</DMS2_EnterCabinetUnreachable>
     <DMS2_RepairCabinetMech>维修柜内机兵</DMS2_RepairCabinetMech>
-    <DMS2_RepairBayMech>维修 {0} 号位 · {1}</DMS2_RepairBayMech>
+    <DMS2_RepairBayMech>维修 {0} 号位 {1}</DMS2_RepairBayMech>
     <DMS2_RepairImpossible>无法执行维修</DMS2_RepairImpossible>
     <DMS2_RepairNotNeeded>机兵无需维修</DMS2_RepairNotNeeded>
     <DMS2_RepairCabinetUnavailable>维护柜禁止使用、无法到达或已被预约</DMS2_RepairCabinetUnavailable>
@@ -113,7 +113,7 @@
     <DMS2_StartMaintenanceTerminal>启动维护终端</DMS2_StartMaintenanceTerminal>
     <DMS2_CargoPlanButton>货运计划</DMS2_CargoPlanButton>
     <DMS2_CargoPlanDescActive>查看并调整本次货运尚未完成的装卸安排。</DMS2_CargoPlanDescActive>
-    <DMS2_CargoPlanDescIdle>填写要从殖民地存入或从终端取出的弹药数量。确认后将安排搬运员启动维护终端。</DMS2_CargoPlanDescIdle>
+    <DMS2_CargoPlanDescIdle>填写要存取的弹药数量</DMS2_CargoPlanDescIdle>
     <DMS2_StoreNow>立即存入</DMS2_StoreNow>
     <DMS2_StoreNowDesc>结束本次装货，让货箱带着已装入的弹药收回。取消本次尚未送达的搬运。</DMS2_StoreNowDesc>
     <DMS2_TerminalUnpowered>维护终端未通电。</DMS2_TerminalUnpowered>

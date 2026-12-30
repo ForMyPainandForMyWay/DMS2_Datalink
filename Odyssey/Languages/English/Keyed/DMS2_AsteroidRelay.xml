@@ -20,6 +20,6 @@
     <DMS2_SourceOff>Source offline</DMS2_SourceOff>
     <DMS2_SourceIdle>No command signal</DMS2_SourceIdle>
     <DMS2_SourceReady>Signal ready</DMS2_SourceReady>
-    <DMS2_ForwardedMechs>Relaying · {0} mechs</DMS2_ForwardedMechs>
+    <DMS2_ForwardedMechs>Relaying for {0} mechs</DMS2_ForwardedMechs>
     <DMS2_NoRelaySources>No sources found. Wire a command source to this relay or connect it to a large uplink antenna on another map.</DMS2_NoRelaySources>
 </LanguageData>

@@ -29,10 +29,10 @@ public sealed class JobDriver_EnterMaintenanceCabinet : JobDriver
         this.FailOn(() => job.targetA.Thing is not Building_MechMaintenanceCabinet cabinet ||
             !cabinet.CanAccept(pawn).Accepted || pawn.Drafted || pawn.InMentalState || pawn.Downed ||
             (!job.playerForced && !MechMaintenanceUtility.AutoMaintenance(pawn)));
-        if (job.targetA.Thing is Building_MaintenanceCabinetRow row)
-            yield return Toils_Goto.GotoCell(row.EntryCell(pawn), PathEndMode.OnCell);
-        else
-            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.InteractionCell);
+        var target = job.targetA.Thing as Building_MechMaintenanceCabinet;
+        int bay = target?.BayOf(pawn) ?? -1;
+        this.FailOn(() => bay < 0 || target.OwnerAt(bay) != pawn);
+        yield return Toils_Goto.GotoCell(bay >= 0 ? target.SpotAt(bay) : IntVec3.Invalid, PathEndMode.OnCell);
         Toil enter = ToilMaker.MakeToil();
         enter.initAction = () => ((Building_MechMaintenanceCabinet)job.targetA.Thing).TryAccept(pawn);
         enter.defaultCompleteMode = ToilCompleteMode.Instant;
@@ -57,20 +57,17 @@ public static class MechMaintenanceUtility
     {
         if (!pawn.Spawned) return null;
         var assigned = AssignedCabinet(pawn);
-        if (assigned != null)
-            return assigned.CanAccept(pawn).Accepted && !assigned.IsForbidden(pawn) &&
-                pawn.CanReach(assigned.EntryCell(pawn), PathEndMode.OnCell, Danger.Some) ? assigned : null;
+        if (assigned != null) return assigned.CanReturn(pawn).Accepted ? assigned : null;
 
         Building_MechMaintenanceCabinet best = null;
         int nearest = int.MaxValue;
         foreach (var candidate in Building_MechMaintenanceCabinet.OnMap(pawn.Map))
         {
-            if (!candidate.Operational || !candidate.CanAccept(pawn, true).Accepted || candidate.IsForbidden(pawn)) continue;
-            IntVec3 spot = candidate.EntryCell(pawn);
-            int distance = pawn.Position.DistanceToSquared(spot);
-            if (distance >= nearest || !pawn.CanReach(spot, PathEndMode.OnCell, Danger.Some)) continue;
+            if (!candidate.Operational || !candidate.CanHouse(pawn).Accepted || candidate.IsForbidden(pawn)) continue;
+            int bay = candidate.FreeBay(pawn, nearest);
+            if (bay < 0) continue;
             best = candidate;
-            nearest = distance;
+            nearest = pawn.Position.DistanceToSquared(candidate.SpotAt(bay));
         }
         return best;
     }

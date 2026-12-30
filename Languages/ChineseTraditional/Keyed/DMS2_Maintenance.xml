@@ -17,7 +17,7 @@
     <DMS2_CabinetEmpty>櫃內為空</DMS2_CabinetEmpty>
     <DMS2_CabinetOnline>運作中</DMS2_CabinetOnline>
     <DMS2_CabinetPaused>已暫停</DMS2_CabinetPaused>
-    <DMS2_CabinetHeaderStatus>{0}  ·  {1}</DMS2_CabinetHeaderStatus>
+    <DMS2_CabinetHeaderStatus>{0} {1}</DMS2_CabinetHeaderStatus>
     <DMS2_CabinetEnergy>能量</DMS2_CabinetEnergy>
     <DMS2_CabinetService>機兵保養</DMS2_CabinetService>
     <DMS2_CabinetMechReady>整裝待發，可使用戰場投放</DMS2_CabinetMechReady>
@@ -38,7 +38,7 @@
     <DMS2_CancelAmmoHaul>已請求補彈，點擊取消</DMS2_CancelAmmoHaul>
     <DMS2_AmmoHaulTip>搬運工會從地圖上取來相容彈藥，放入這台機兵的背包。缺貨或背包已滿時保留請求，補足或出櫃後自動取消。</DMS2_AmmoHaulTip>
     <DMS2_OrderAmmoHaul>給 {0} 補彈</DMS2_OrderAmmoHaul>
-    <DMS2_OrderBayAmmoHaul>給 {0} 號位 · {1} 補彈</DMS2_OrderBayAmmoHaul>
+    <DMS2_OrderBayAmmoHaul>給 {0} 號位 {1} 補彈</DMS2_OrderBayAmmoHaul>
     <DMS2_AmmoCabinetBusy>（維護櫃不可用或已被預約）</DMS2_AmmoCabinetBusy>
     <DMS2_AmmoHaulUnavailable>（沒有可取的彈藥或背包已滿）</DMS2_AmmoHaulUnavailable>
     <DMS2_CabinetNoAmmoTerminal>未連接維護終端</DMS2_CabinetNoAmmoTerminal>
@@ -82,7 +82,7 @@
     <DMS2_CabinetReleaseNoSpace>附近沒有可釋放的位置，請先清理維護櫃周圍。</DMS2_CabinetReleaseNoSpace>
     <DMS2_CabinetUnreachableOrReserved>無法到達或維護櫃已被預約。</DMS2_CabinetUnreachableOrReserved>
     <DMS2_CabinetReturnLabel>返回維護櫃</DMS2_CabinetReturnLabel>
-    <DMS2_CabinetBayGizmoLabel>{0} 號位 · {1}</DMS2_CabinetBayGizmoLabel>
+    <DMS2_CabinetBayGizmoLabel>{0}號位{1}</DMS2_CabinetBayGizmoLabel>
     <DMS2_ReturnToCabinetDesc>令{0}取消徵召並返回此維護櫃駐屯。</DMS2_ReturnToCabinetDesc>
     <DMS2_Deploy>部署</DMS2_Deploy>
     <DMS2_DeployMechDesc>將{0}部署到機位互動點並自動徵召。保留維護櫃歸屬及整裝待發狀態。</DMS2_DeployMechDesc>
@@ -92,7 +92,7 @@
     <DMS2_EnterCabinet>進入維護櫃</DMS2_EnterCabinet>
     <DMS2_EnterCabinetUnreachable>無法到達或已被預約</DMS2_EnterCabinetUnreachable>
     <DMS2_RepairCabinetMech>維修櫃內機兵</DMS2_RepairCabinetMech>
-    <DMS2_RepairBayMech>維修 {0} 號位 · {1}</DMS2_RepairBayMech>
+    <DMS2_RepairBayMech>維修 {0} 號位 {1}</DMS2_RepairBayMech>
     <DMS2_RepairImpossible>無法執行維修</DMS2_RepairImpossible>
     <DMS2_RepairNotNeeded>機兵無需維修</DMS2_RepairNotNeeded>
     <DMS2_RepairCabinetUnavailable>維護櫃禁止使用、無法到達或已被預約</DMS2_RepairCabinetUnavailable>

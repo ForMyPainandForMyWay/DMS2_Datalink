@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Fortified;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -40,7 +39,7 @@ public sealed class ITab_RelaySignals : ITab
                 {
                     bool ready = online && signal.IsPowered && proxy != null && signal.ProvidesSignalFor(proxy);
                     int count = ready ? relay.ForwardingCount(proxy) : 0;
-                    string name = commander == null ? source.LabelCap.ToString() : $"{source.LabelCap} · {commander.LabelShortCap}";
+                    string name = signal.SourceLabel(commander);
                     string status = !online ? "DMS2_NoUplink".Translate() :
                         !signal.IsPowered ? "DMS2_SourceOff".Translate() :
                         !ready ? "DMS2_SourceIdle".Translate() :
@@ -50,24 +49,9 @@ public sealed class ITab_RelaySignals : ITab
                     rows.Add(new Row(source, name, wired, status, color));
                 }
 
-                if (source is Building_MechMaintenanceCabinet cabinet)
-                {
-                    int before = rows.Count;
-                    for (int i = 0; i < cabinet.Capacity; i++)
-                        if (cabinet.OccupantAt(i) is Pawn pawn && pawn.GetComp<CompOverseer>() is { } comp)
-                            Add(comp.dummyPawn ?? pawn, pawn);
-                    if (rows.Count == before) Add(null);
-                }
-                else if (source.GetComp<CompOverseer>() is { } gestalt)
-                    Add(gestalt.dummyPawn);
-                else
-                {
-                    Pawn worker = null;
-                    if (source.InteractionCell.InBounds(map))
-                        foreach (Thing thing in source.InteractionCell.GetThingList(map))
-                            if (thing is Pawn pawn && signal.IsWorkedBy(pawn)) { worker = pawn; break; }
-                    Add(worker, worker);
-                }
+                int before = rows.Count;
+                foreach (var (proxy, commander) in signal.Commanders()) Add(proxy, commander);
+                if (rows.Count == before) Add(null);
             }
         }
     }
@@ -101,12 +85,11 @@ public sealed class ITab_RelaySignals : ITab
             Widgets.ThingIcon(new Rect(6f, rect.y + 7f, 36f, 36f), r.Source);
             Widgets.Label(new Rect(50f, rect.y + 3f, 278f, 24f), r.Name.Truncate(278f));
             string route = (r.Wired ? "DMS2_SourceWired" : "DMS2_SourceUplink").Translate();
-            string location = $"{route} · {r.Source.Map.Parent.LabelCap} ({r.Source.Position.x}, {r.Source.Position.z})";
             using (new TextBlock(GameFont.Tiny, ColoredText.SubtleGrayColor))
-                Widgets.Label(new Rect(50f, rect.y + 26f, 278f, 21f), location.Truncate(278f));
+                Widgets.Label(new Rect(50f, rect.y + 26f, 278f, 21f), route.Truncate(278f));
             using (new TextBlock(TextAnchor.MiddleRight, r.Color))
                 Widgets.Label(new Rect(330f, rect.y, rect.width - 338f, RowHeight), r.Status);
-            TooltipHandler.TipRegion(rect, $"{r.Name}\n{location}\n{r.Status}");
+            TooltipHandler.TipRegion(rect, $"{r.Name}\n{route}\n{r.Status}");
         }
         Widgets.EndScrollView();
         rows.Clear();

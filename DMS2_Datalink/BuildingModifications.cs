@@ -220,9 +220,10 @@ public sealed class CompBuildingModifications : CompMaintenancePort
 
     public override string CompInspectStringExtra()
     {
-        if (!HasAmmoFeeder) return null;
+        // All cabinet sizes show per-bay supply status in the maintenance tab.
+        if (parent is Building_MechMaintenanceCabinet || !HasAmmoFeeder) return null;
         string text = base.CompInspectStringExtra();
-        if (parent is not Building_MechMaintenanceCabinet && supply.Status is string status)
+        if (supply.Status is string status)
             text += "\n" + "DMS2_MaintenanceStatusLine".Translate("DMS2_CabinetAmmoSupply".Translate(), status);
         return text;
     }

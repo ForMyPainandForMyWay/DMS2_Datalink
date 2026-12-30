@@ -255,7 +255,7 @@
         <defName>DMS2_MechReady</defName>
         <label>整装待发</label>
         <description>保养完成，可主动使用一次战场投放。此状态保留至技能成功激活，返柜不会重复积累保养。</description>
-        <hediffClass>Hediff</hediffClass>
+        <hediffClass>DMS2_Datalink.Hediff_MechReady</hediffClass>
         <isBad>false</isBad>
         <initialSeverity>1</initialSeverity>
         <maxSeverity>1</maxSeverity>
@@ -267,7 +267,7 @@
         <defName>DMS2_BattlefieldDeploymentBoost</defName>
         <label>战场投放</label>
         <description>由于精心保养，机兵进入高效战斗状态：移动速度提高20%，近战命中率和射击精度提高10%，持续一个小时。</description>
-        <hediffClass>HediffWithComps</hediffClass>
+        <hediffClass>DMS2_Datalink.Hediff_BattlefieldBoost</hediffClass>
         <isBad>false</isBad>
         <initialSeverity>1</initialSeverity>
         <maxSeverity>1</maxSeverity>

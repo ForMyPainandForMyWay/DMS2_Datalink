@@ -20,6 +20,6 @@
     <DMS2_SourceOff>设备离线</DMS2_SourceOff>
     <DMS2_SourceIdle>无指挥信号</DMS2_SourceIdle>
     <DMS2_SourceReady>信号就绪</DMS2_SourceReady>
-    <DMS2_ForwardedMechs>转发中 · {0} 台机兵</DMS2_ForwardedMechs>
+    <DMS2_ForwardedMechs>正在为 {0} 台机兵转发</DMS2_ForwardedMechs>
     <DMS2_NoRelaySources>暂无信号来源。将指挥源用数据线接入本机，或在其他地图将指挥源接入大型上行天线所在的网络。</DMS2_NoRelaySources>
 </LanguageData>

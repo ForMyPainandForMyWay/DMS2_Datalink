@@ -67,9 +67,10 @@
         <defName>DMS2_CabinetFlyer</defName>
         <label>弹射中的机兵</label>
         <thingClass>DMS2_Datalink.CabinetMechFlyer</thingClass>
+        <seeThroughFog>true</seeThroughFog>
         <pawnFlyer>
-            <flightDurationMin>0.01</flightDurationMin>
-            <flightSpeed>55</flightSpeed>
+            <flightDurationMin>1.38</flightDurationMin>
+            <flightSpeed>36</flightSpeed>
             <heightFactor>25</heightFactor>
         </pawnFlyer>
     </ThingDef>

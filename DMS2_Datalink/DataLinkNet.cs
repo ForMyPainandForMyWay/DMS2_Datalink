@@ -65,12 +65,14 @@ public class DataNet
         return false;
     }
 
-    public bool HasPoweredSigFor(Pawn overseer)
+    public bool HasPoweredSigFor(Pawn overseer) => SourceFor(overseer) != null;
+
+    internal CompDataTrader SourceFor(Pawn overseer)
     {
-        if (overseer == null) return false;
+        if (overseer == null) return null;
         foreach (var sig in Signal)
-            if (sig.parent.Spawned && sig.IsPowered && sig.ProvidesSignalFor(overseer)) return true;
-        return false;
+            if (sig.parent.Spawned && sig.IsPowered && sig.ProvidesSignalFor(overseer)) return sig;
+        return null;
     }
 
     internal bool HasUplinkAntenna => antennas.Count != 0;
