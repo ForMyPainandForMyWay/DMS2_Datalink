@@ -18,6 +18,7 @@ public sealed class CompProperties_CabinetLauncher : CompProperties_Refuelable
         targetFuelLevelConfigurable = true;
         initialAllowAutoRefuel = false;
         drawOutOfFuelOverlay = false;
+        drawFuelGaugeInMap = false;
         // Zero until installed. Vanilla refuel jobs (including forced jobs)
         // reject an already full tank, even on cabinets from an older save.
         initialConfigurableTargetFuelLevel = 0f;
@@ -48,7 +49,8 @@ public sealed class CompCabinetLauncher : CompRefuelable
 
     private void SetFuelVisibility(bool visible)
     {
-        Props.showFuelGizmo = Props.drawFuelGaugeInMap = Props.showAllowAutoRefuelToggle = visible;
+        Props.showFuelGizmo = Props.showAllowAutoRefuelToggle = visible;
+        Props.drawFuelGaugeInMap = false;
     }
 
     internal void SetInstalled(bool installed)
