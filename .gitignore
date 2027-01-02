@@ -10,6 +10,7 @@ Docs/
 Tests/
 .dotnet-home/
 .scratch/
+Tools/
 # macOS / Python / Blender local noise
 .DS_Store
 __pycache__/
