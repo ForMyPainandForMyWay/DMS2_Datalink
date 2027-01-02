@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-    <name>失能机关2-数据链</name>
+    <name>失能机关 - 战备</name>
     <author>dongyu</author>
-    <packageId>dongyu.dms2.datalink</packageId>
+    <packageId>dongyu.dms2.readiness</packageId>
     <supportedVersions>
         <li>1.7</li>
     </supportedVersions>
     <modVersion>0.1.0</modVersion>
-    <description>失能机关2的数据链拓展</description>
+    <description>为《失能机关》增添机兵指挥与战备设施。铺设数据链，通过轨道中继跨地图指挥机兵。让机兵在维护柜中充电、维修和补弹，战斗时将它们成批弹射到指定位置。</description>
 
     <modDependencies>
         <li>

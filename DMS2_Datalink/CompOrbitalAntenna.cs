@@ -24,6 +24,12 @@ public abstract class CompOrbitalTransmitter : CompDataNode
 {
     private int lastTransmission = -1;
     protected bool Transmitting => lastTransmission >= 0;
+    internal void DebugSetTransmitting(bool active)
+    {
+        if (!Prefs.DevMode || !parent.Spawned) return;
+        if (active && IsPowered) NotifyTransmitting(Find.TickManager.TicksGame);
+        else StandBy();
+    }
 
     public override void PostSpawnSetup(bool respawningAfterLoad)
     {

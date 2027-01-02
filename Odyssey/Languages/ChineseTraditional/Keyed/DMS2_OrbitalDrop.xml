@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_OrbitalDrop>軌道空降</DMS2_OrbitalDrop>
+    <DMS2_OrbitalDropDesc>在世界地圖手動選擇已載入的地表地區，再在目標地圖選擇落點，將 {0} 從軌道空降至地面。未載入或空白地區會顯示「內容物會丟失」，不會空降。機兵噴射起降，世界地圖上可見運輸艙圖示沿航線移動，落地後自動徵召。消耗 {1} 單位燃料及 {2} 單位防護材料。</DMS2_OrbitalDropDesc>
+    <DMS2_BatchDrop>全部空降</DMS2_BatchDrop>
+    <DMS2_DropQueued>已安排 {0} 臺機兵空降，跳過 {1} 臺。</DMS2_DropQueued>
+    <DMS2_DropInvalid>集結點附近沒有可用落點，或已無可空降的機兵。</DMS2_DropInvalid>
+    <DMS2_BatchDropDesc>在世界地圖手動選擇已載入的地表地區，再在目標地圖選擇集結點，在周圍 6 格內分配落點，每隔 0.2 秒空降一臺機兵。未載入或空白地區會顯示「內容物會丟失」，不會空降。機兵噴射起降，世界地圖上可見運輸艙圖示沿航線移動。每臺消耗 {0} 單位燃料及 {1} 單位防護材料，自動跳過無法空降的機位。</DMS2_BatchDropDesc>
+    <DMS2_DropSpaceOnly>僅可在太空中安裝和使用軌道空降組件。</DMS2_DropSpaceOnly>
+    <DMS2_DropOffline>軌道空降組件未安裝或維護櫃未運行。</DMS2_DropOffline>
+    <DMS2_DropSelectRegion>請在世界地圖選擇空降地區，右鍵取消。</DMS2_DropSelectRegion>
+    <DMS2_DropTargetSurfaceOnly>只能空降到地表地區。</DMS2_DropTargetSurfaceOnly>
+    <DMS2_DropTargetInvalid>該地區無法空降。</DMS2_DropTargetInvalid>
+    <DMS2_DropDiverted>空降目標地圖已關閉，機兵已改降至其他可用地圖。</DMS2_DropDiverted>
+    <DMS2_DropMapMissing>目標地表地圖已無法使用，空降取消。</DMS2_DropMapMissing>
+    <DMS2_DropSourceLost>維護櫃或待空降機兵已不可用，空降取消。</DMS2_DropSourceLost>
+    <DMS2_DropMetal>櫃內需要 {0} 單位防護材料，可混裝鎢鋼和鈾。</DMS2_DropMetal>
+    <DMS2_DropMetalTitle>防護材料</DMS2_DropMetalTitle>
+    <DMS2_DropMetalLevel>防護材料：{0} / {1}</DMS2_DropMetalLevel>
+    <DMS2_DropMetalTip>進入大氣層時保護機兵的材料。每次空降消耗 {0} 單位；每份鎢鋼或鈾提供 1 單位，可任意混裝。拖動調整自動裝填目標，目前為 {1}。</DMS2_DropMetalTip>
+    <DMS2_DropMetalAuto>自動裝填鎢鋼或鈾</DMS2_DropMetalAuto>
+</LanguageData>

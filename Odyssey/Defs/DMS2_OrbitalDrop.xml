@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="DMS2_RetrofitModuleBase">
+        <defName>DMS2_OrbitalDropModule</defName>
+        <label>轨道空降组件</label>
+        <description>可安装在太空中任意型号的机兵维护柜上，无需露天。点击空降后，先在世界地图选择已加载的地表地区，再在目标地图选择落点；未加载或空白地区会像运输舱一样提示“内容物会丢失”，不会空降。落地后自动征召。机兵以喷射推进方式起降，在世界地图上以运输舱图标显示飞行轨迹。每台消耗柜内 50 单位常规燃料和 10 单位防护材料；普通弹射仍只消耗 20 单位常规燃料。防护材料槽容量为 20，可混装钨钢和铀。拆下组件后余量保留在原柜。</description>
+        <graphicData>
+            <texPath>Things/Item/DMSDataLink/OrbitalDropModule</texPath>
+        </graphicData>
+        <statBases><WorkToMake>4000</WorkToMake></statBases>
+        <costList><Steel>40</Steel><ComponentIndustrial>3</ComponentIndustrial></costList>
+        <recipeMaker>
+            <researchPrerequisites><li>DMS_AdvancedControl</li></researchPrerequisites>
+        </recipeMaker>
+    </ThingDef>
+
+    <ThingDef ParentName="PawnFlyerBase">
+        <defName>DMS2_OrbitalMechFlyer</defName>
+        <label>轨道空降中的机兵</label>
+        <thingClass>DMS2_Datalink.OrbitalMechFlyer</thingClass>
+        <seeThroughFog>true</seeThroughFog>
+        <pawnFlyer>
+            <flightDurationMin>0.01</flightDurationMin>
+            <flightSpeed>55</flightSpeed>
+        </pawnFlyer>
+    </ThingDef>
+
+    <!-- Only for saves with a mech already descending in the old version. -->
+    <ThingDef ParentName="MeteoriteIncoming">
+        <defName>DMS2_OrbitalDropMeteor</defName>
+        <label>轨道空降陨石</label>
+        <thingClass>DMS2_Datalink.OrbitalDropMeteor</thingClass>
+        <skyfaller>
+            <ticksToImpactRange>90~130</ticksToImpactRange>
+            <explosionRadius>0</explosionRadius>
+            <impactSound>DropPod_Impact_Mechanoid</impactSound>
+        </skyfaller>
+    </ThingDef>
+
+    <DMS2_Datalink.BuildingModificationDef>
+        <defName>DMS2_OrbitalDropModification</defName>
+        <label>轨道空降组件</label>
+        <description>仅可在太空中安装和使用，舱内也可空降。可单独或批量投送机兵：先在世界地图选择已加载的地表地区，再在目标地图选择落点或集结点；未加载或空白地区会像运输舱一样提示“内容物会丢失”，不会空降。落地后自动征召。机兵以喷射推进方式起降，在世界地图上以运输舱图标显示飞行轨迹。无需安装弹射部署组件。两种组件共用柜内燃料，不额外耗电。每台消耗柜内 50 单位常规燃料和 10 单位防护材料；普通弹射仍只消耗 20 单位常规燃料。防护材料槽容量为 20，可混装钨钢和铀。拆下组件后余量保留在原柜。</description>
+        <installationItem>DMS2_OrbitalDropModule</installationItem>
+        <onMaintenanceCabinets>true</onMaintenanceCabinets>
+        <enablesOrbitalDrop>true</enablesOrbitalDrop>
+    </DMS2_Datalink.BuildingModificationDef>
+    <JobDef>
+        <defName>DMS2_RefuelOrbitalDrop</defName>
+        <driverClass>DMS2_Datalink.JobDriver_RefuelOrbitalDrop</driverClass>
+        <reportString>正在为TargetA装填防护材料。</reportString>
+        <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+        <suspendable>false</suspendable>
+    </JobDef>
+    <WorkGiverDef>
+        <defName>DMS2_RefuelOrbitalDrop</defName>
+        <label>装填防护材料</label>
+        <giverClass>DMS2_Datalink.WorkGiver_RefuelOrbitalDrop</giverClass>
+        <workType>Hauling</workType>
+        <priorityInType>139</priorityInType>
+        <verb>装填防护材料</verb>
+        <gerund>正在装填防护材料</gerund>
+        <requiredCapacities><li>Manipulation</li></requiredCapacities>
+        <prioritizeSustains>true</prioritizeSustains>
+        <scanThings>true</scanThings>
+    </WorkGiverDef>
+</Defs>

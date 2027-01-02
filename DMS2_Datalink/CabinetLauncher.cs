@@ -32,8 +32,10 @@ public sealed class CompProperties_CabinetLauncher : CompProperties_Refuelable
 public sealed class CompCabinetLauncher : CompRefuelable
 {
     internal const int Cost = 20;
+    internal static int FuelCost(bool orbital) => orbital ? OrbitalDrop.FuelCost : Cost;
+    internal readonly OrbitalMetalTank Metal = new();
     private Building_MechMaintenanceCabinet Cabinet => (Building_MechMaintenanceCabinet)parent;
-    private bool Installed => Cabinet.Modifications.HasLauncher;
+    private bool Installed => Cabinet.Modifications.UsesLaunchFuel;
 
     public override void Initialize(CompProperties properties) =>
         base.Initialize(((CompProperties_CabinetLauncher)properties).ForCabinet());
@@ -66,6 +68,7 @@ public sealed class CompCabinetLauncher : CompRefuelable
         // when its toggle is hidden. Restore visibility before that check.
         if (Scribe.mode == LoadSaveMode.PostLoadInit) SetFuelVisibility(Installed);
         base.PostExposeData();
+        Metal.ExposeData();
     }
 
     public override void PostSpawnSetup(bool respawningAfterLoad)
@@ -84,72 +87,121 @@ public sealed class CompCabinetLauncher : CompRefuelable
     {
         if (!Installed) return null;
         string details = base.CompInspectStringExtra();
-        return HasOpenSky(parent) ? details : details + "\n" + "DMS2_LaunchRoofed".Translate();
+        if (Cabinet.Modifications.HasLauncher && !HasOpenSky(parent))
+            details += "\n" + "DMS2_LaunchRoofed".Translate();
+        if (Cabinet.Modifications.HasOrbitalDrop)
+        {
+            details += "\n" + "DMS2_DropMetalLevel".Translate(Metal.Amount, OrbitalMetalTank.Capacity);
+            if (!OrbitalDrop.InSpace(parent.Map)) details += "\n" + "DMS2_DropSpaceOnly".Translate();
+        }
+        return details;
     }
 
     public override IEnumerable<Gizmo> CompGetGizmosExtra()
     {
         if (!parent.Spawned || parent.Faction != Faction.OfPlayer || !Installed) yield break;
         foreach (var gizmo in base.CompGetGizmosExtra()) yield return gizmo;
+        if (Cabinet.Modifications.HasOrbitalDrop && Find.Selector.SelectedObjects.Count == 1)
+            yield return new Gizmo_OrbitalMetal(Metal);
         if (CabinetDeploymentQueue.MultiSelected(Cabinet)) yield break;
         for (int i = 0; i < Cabinet.Capacity; i++)
         {
             int index = i;
             var pawn = Cabinet.OccupantAt(index);
             if (pawn == null) continue;
-            string label = "DMS2_Launch".Translate();
-            var launch = new Command_Action
-            {
-                defaultLabel = Cabinet.Capacity == 1 ? label : "DMS2_CabinetBayGizmoLabel".Translate(index + 1, label).ToString(),
-                defaultDesc = "DMS2_LaunchDesc".Translate(pawn.LabelShortCap, Cost),
-                icon = MaintenanceDefOf.DMS2_CabinetLauncher.uiIcon,
-                groupable = false,
-                action = () => ChooseLanding(index, pawn)
-            };
-            if (Blocked(index, pawn) is string reason) launch.Disable(reason);
-            yield return launch;
+            if (Cabinet.Modifications.HasLauncher) yield return LaunchCommand(index, pawn, false);
+            if (Cabinet.Modifications.HasOrbitalDrop) yield return LaunchCommand(index, pawn, true);
         }
     }
 
-    internal string Blocked(int index, Pawn pawn)
+    internal static ThingDef Module(bool orbital) =>
+        orbital ? MaintenanceDefOf.DMS2_OrbitalDropModule : MaintenanceDefOf.DMS2_CabinetLauncher;
+
+    private Command_Action LaunchCommand(int index, Pawn pawn, bool orbital)
     {
-        if (!Installed || !Cabinet.Operational) return "DMS2_LaunchOffline".Translate();
-        if (!HasOpenSky(parent)) return "DMS2_LaunchRoofed".Translate();
+        string label = (orbital ? "DMS2_OrbitalDrop" : "DMS2_Launch").Translate();
+        var module = Module(orbital);
+        Map source = parent.Map;
+        var launch = new Command_Action
+        {
+            defaultLabel = Cabinet.Capacity == 1 ? label : "DMS2_CabinetBayGizmoLabel".Translate(index + 1, label).ToString(),
+            defaultDesc = orbital
+                ? "DMS2_OrbitalDropDesc".Translate(pawn.LabelShortCap, OrbitalDrop.FuelCost, OrbitalDrop.MetalCost)
+                : "DMS2_LaunchDesc".Translate(pawn.LabelShortCap, Cost),
+            icon = module.uiIcon, defaultIconColor = module.uiIconColor, groupable = false,
+            action = () =>
+            {
+                if (orbital)
+                    OrbitalDrop.ChooseDestination(source,
+                        destination => ChooseLanding(index, pawn, source, destination),
+                        () => source == null || source.Disposed || parent.Map != source
+                            ? "DMS2_DropSourceLost".Translate()
+                            : SingleBlocked(index, pawn, true));
+                else ChooseLanding(index, pawn, source, source);
+            }
+        };
+        string reason = SingleBlocked(index, pawn, orbital);
+        if (reason != null) launch.Disable(reason);
+        return launch;
+    }
+
+    internal string Blocked(int index, Pawn pawn, bool orbital)
+    {
+        if (!Cabinet.Operational || !(orbital ? Cabinet.Modifications.HasOrbitalDrop : Cabinet.Modifications.HasLauncher))
+            return (orbital ? "DMS2_DropOffline" : "DMS2_LaunchOffline").Translate();
+        if (orbital && !OrbitalDrop.InSpace(parent.Map)) return "DMS2_DropSpaceOnly".Translate();
+        if (!orbital && !HasOpenSky(parent)) return "DMS2_LaunchRoofed".Translate();
         if (Cabinet.OccupantAt(index) != pawn || pawn.DeadOrDowned || pawn.InMentalState ||
             pawn.Faction != Faction.OfPlayer) return "DMS2_LaunchUnavailable".Translate();
-        if (Fuel < Cost) return "DMS2_LaunchFuel".Translate(Cost);
+        if (Fuel < FuelCost(orbital)) return "DMS2_LaunchFuel".Translate(FuelCost(orbital));
+        if (orbital && Metal.Amount < OrbitalDrop.MetalCost) return OrbitalDrop.MissingMetal;
         if (parent.Map.GetComponent<CabinetDeploymentQueue>()?.Pending(pawn) == true)
             return "DMS2_BatchPending".Translate();
         return null;
     }
 
-    internal bool Launch(int index, Pawn pawn, IntVec3 cell)
+    private string SingleBlocked(int index, Pawn pawn, bool orbital)
     {
-        Map map = parent.Map;
-        if (map == null || parent.Faction != Faction.OfPlayer || Blocked(index, pawn) != null ||
-            !CabinetMechFlyer.CanLand(cell, map, pawn) ||
-            !CabinetMechFlyer.TryLaunch(Cabinet, index, pawn, cell)) return false;
-        Hediff_MechMaintenance.UpdateService(pawn, false, false);
-        Cabinet.FinishDeparture(index);
-        ConsumeFuel(Cost);
-        CabinetMechFlyer.Burst(Cabinet.BayDrawCenter(index, parent.DrawPos), map);
-        return true;
+        if (Blocked(index, pawn, orbital) is string reason) return reason;
+        var queue = parent.Map.GetComponent<CabinetDeploymentQueue>();
+        if (Fuel - queue.ReservedFuel(Cabinet) < FuelCost(orbital))
+            return "DMS2_LaunchFuel".Translate(FuelCost(orbital));
+        return orbital && Metal.Amount - queue.ReservedMetal(Cabinet) < OrbitalDrop.MetalCost
+            ? OrbitalDrop.MissingMetal : null;
     }
 
-    private void ChooseLanding(int index, Pawn pawn)
+    internal string Launch(int index, Pawn pawn, IntVec3 cell, Map destination, bool queued, bool follow)
     {
         Map map = parent.Map;
-        bool Valid(LocalTargetInfo t) => map != null && map == Find.CurrentMap && parent.Map == map &&
+        bool orbital = destination != map;
+        string reason = queued ? Blocked(index, pawn, orbital) : SingleBlocked(index, pawn, orbital);
+        if (reason != null) return reason;
+        if (orbital && !OrbitalDrop.CanTarget(destination)) return "DMS2_DropMapMissing".Translate();
+        if (!CabinetMechFlyer.CanLand(cell, destination, pawn)) return "DMS2_LaunchInvalid".Translate();
+        bool launched = orbital
+            ? OrbitalMechFlyer.TakeOff(Cabinet, index, pawn, destination, cell, follow)
+            : CabinetMechFlyer.TryLaunch(Cabinet, index, pawn, cell);
+        if (!launched) return "DMS2_LaunchUnavailable".Translate();
+        if (orbital) Metal.Amount -= OrbitalDrop.MetalCost;
+        ConsumeFuel(FuelCost(orbital));
+        Hediff_MechMaintenance.UpdateService(pawn, false, false);
+        Cabinet.FinishDeparture(index);
+        if (!orbital) CabinetMechFlyer.Burst(Cabinet.BayDrawCenter(index, parent.DrawPos), map);
+        else if (follow) CameraJumper.TryJump(Cabinet.Position, map, CameraJumper.MovementMode.Cut);
+        return null;
+    }
+
+    private void ChooseLanding(int index, Pawn pawn, Map source, Map map)
+    {
+        bool orbital = source != map;
+        bool Valid(LocalTargetInfo t) => map != null && map == Find.CurrentMap && parent.Map == source &&
+            (!orbital || OrbitalDrop.CanTarget(map)) &&
             t.IsValid && CabinetMechFlyer.CanLand(t.Cell, map, pawn);
         Find.Targeter.BeginTargeting(TargetingParameters.ForCell(), t =>
         {
             if (!Valid(t)) return;
-            if (Blocked(index, pawn) is string reason)
-            {
+            if (Launch(index, pawn, t.Cell, map, queued: false, follow: orbital) is string reason)
                 Messages.Message(reason, MessageTypeDefOf.RejectInput, false);
-                return;
-            }
-            Launch(index, pawn, t.Cell);
         }, highlightAction: t =>
         {
             if (Valid(t)) GenDraw.DrawTargetHighlight(t);
@@ -158,7 +210,7 @@ public sealed class CompCabinetLauncher : CompRefuelable
             if (Valid(t)) return true;
             Messages.Message("DMS2_LaunchInvalid".Translate(), MessageTypeDefOf.RejectInput, false);
             return false;
-        }, mouseAttachment: MaintenanceDefOf.DMS2_CabinetLauncher.uiIcon);
+        }, mouseAttachment: Module(orbital).uiIcon);
     }
 }
 
@@ -178,16 +230,22 @@ public sealed class CabinetMechFlyer : PawnFlyer
     // PawnFlyer.MakeFlyer expects a spawned pawn. Initialize the same two
     // serialized fields without spawning a docked mech at the cabinet door.
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "destCell")]
-    private static extern ref IntVec3 Destination(PawnFlyer flyer);
+    internal static extern ref IntVec3 Destination(PawnFlyer flyer);
     internal IntVec3 LandingCell => Destination(this);
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "flightDistance")]
-    private static extern ref float FlightDistance(PawnFlyer flyer);
+    internal static extern ref float FlightDistance(PawnFlyer flyer);
 
     internal static bool TryLaunch(Building_MechMaintenanceCabinet cabinet, int index, Pawn pawn, IntVec3 target)
     {
         if (!CompCabinetLauncher.HasOpenSky(cabinet)) return false;
+        return SpawnFlight(cabinet, pawn, cabinet.Map, cabinet.BayDrawCenter(index, cabinet.DrawPos), target);
+    }
+
+    private static bool SpawnFlight(Building_MechMaintenanceCabinet cabinet, Pawn pawn, Map destination,
+        Vector3 start, IntVec3 target)
+    {
         var flyer = (CabinetMechFlyer)ThingMaker.MakeThing(MaintenanceDefOf.DMS2_CabinetFlyer);
-        flyer.startVec = cabinet.BayDrawCenter(index, cabinet.DrawPos);
+        flyer.startVec = start;
         flyer.startVec.y = pawn.def.Altitude;
         Destination(flyer) = target;
         FlightDistance(flyer) = (target.ToVector3Shifted() - flyer.startVec).MagnitudeHorizontal();
@@ -196,7 +254,7 @@ public sealed class CabinetMechFlyer : PawnFlyer
         if (!source.TryTransferToContainer(pawn, cargo)) return false;
         try
         {
-            GenSpawn.Spawn(flyer, flyer.startVec.ToIntVec3(), cabinet.Map, Rot4.South);
+            GenSpawn.Spawn(flyer, flyer.startVec.ToIntVec3(), destination, Rot4.South);
             if (flyer.Spawned) pawn.Rotation = Rot4.South;
             return flyer.Spawned;
         }
@@ -208,7 +266,7 @@ public sealed class CabinetMechFlyer : PawnFlyer
 
     private float Progress(int tick) => Mathf.Clamp01(tick / (float)System.Math.Max(1, ticksFlightTime));
     private Vector3 GroundAt(float t) => Vector3.Lerp(startVec, Destination(this).ToVector3Shifted(), t);
-    private static float Lift(float t) => 4f * t * (1f - t);
+    private float Lift(float t) => 4f * t * (1f - t);
 
     private float ArcHeight
     {

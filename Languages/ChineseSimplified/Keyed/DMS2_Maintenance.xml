@@ -58,6 +58,10 @@
     <DMS2_CargoTransfer>取出 / 存入</DMS2_CargoTransfer>
     <DMS2_CargoTransferTip>填负数从终端取出弹药，填正数从殖民地存入弹药。</DMS2_CargoTransferTip>
     <DMS2_CargoEmpty>暂无可存取的弹药。</DMS2_CargoEmpty>
+    <DMS2_CabinetRowBindingTitle>{0} 号位绑定</DMS2_CabinetRowBindingTitle>
+    <DMS2_DoubleBaysFull>两个号位均已绑定。</DMS2_DoubleBaysFull>
+    <DMS2_DoubleDeployAllDesc>将两个机位中驻屯的机兵全部部署到各自的操作点并自动征召。保留维护柜归属及整装待发状态。</DMS2_DoubleDeployAllDesc>
+    <DMS2_DoubleAssignGizmoDesc>为 1 号位和 2 号位分别指定机兵。每名机兵只能拥有一个维护柜。</DMS2_DoubleAssignGizmoDesc>
     <DMS2_CabinetBindingTitle>三联机兵维护柜：号位绑定</DMS2_CabinetBindingTitle>
     <DMS2_CabinetBindingHint>每名机兵对应一个号位；新指定时自动分配到空闲号位。</DMS2_CabinetBindingHint>
     <DMS2_CabinetBindingRow>{0}：{1}</DMS2_CabinetBindingRow>

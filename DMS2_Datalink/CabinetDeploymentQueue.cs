@@ -20,6 +20,11 @@ public sealed class CabinetDeploymentQueue : MapComponent
         public Pawn pawn;
         public int bay;
         public IntVec3 center, cell;
+        // Old saves have only local orders. Never fall back to a local shot
+        // when a surface map disappears, even if its tile is later revisited.
+        public int surfaceMapId = -1;
+        // Camera intent belongs to the current UI session only.
+        public bool follow;
 
         public void ExposeData()
         {
@@ -28,6 +33,7 @@ public sealed class CabinetDeploymentQueue : MapComponent
             Scribe_Values.Look(ref bay, "bay");
             Scribe_Values.Look(ref center, "center");
             Scribe_Values.Look(ref cell, "cell");
+            Scribe_Values.Look(ref surfaceMapId, "surfaceMapId", -1);
         }
     }
 
@@ -45,6 +51,12 @@ public sealed class CabinetDeploymentQueue : MapComponent
     }
 
     internal bool Pending(Pawn pawn) => orders.Exists(o => o.pawn == pawn);
+    internal int ReservedFuel(Building_MechMaintenanceCabinet cabinet) =>
+        orders.Sum(o => o.cabinet == cabinet ? CompCabinetLauncher.FuelCost(o.surfaceMapId >= 0) : 0);
+
+    internal int ReservedMetal(Building_MechMaintenanceCabinet cabinet) =>
+        orders.Count(o => o.cabinet == cabinet && o.surfaceMapId >= 0) * OrbitalDrop.MetalCost;
+
     internal void Cancel(Building_MechMaintenanceCabinet cabinet, int bay) =>
         orders.RemoveAll(o => o.cabinet == cabinet && o.bay == bay);
 
@@ -108,55 +120,84 @@ public sealed class CabinetDeploymentQueue : MapComponent
                 }
             };
         }
-        if (!selected.Any(c => c.Modifications.HasLauncher)) yield break;
-        var command = new Command_Action
-        {
-            defaultLabel = "DMS2_BatchLaunch".Translate(),
-            defaultDesc = "DMS2_BatchLaunchDesc".Translate(CompCabinetLauncher.Cost),
-            icon = MaintenanceDefOf.DMS2_CabinetLauncher.uiIcon, groupable = false,
-            action = () => Target(selected)
-        };
-        if (Candidates(selected, out string reason, out _).Count == 0) command.Disable(reason);
-        yield return command;
+        if (selected.Any(c => c.Modifications.HasLauncher)) yield return LaunchCommand(selected, false);
+        if (selected.Any(c => c.Modifications.HasOrbitalDrop)) yield return LaunchCommand(selected, true);
     }
 
-    private List<Order> Candidates(List<Building_MechMaintenanceCabinet> selected, out string reason, out int occupied)
+    private Command_Action LaunchCommand(List<Building_MechMaintenanceCabinet> selected, bool orbital)
+    {
+        var module = CompCabinetLauncher.Module(orbital);
+        var command = new Command_Action
+        {
+            defaultLabel = (orbital ? "DMS2_BatchDrop" : "DMS2_BatchLaunch").Translate(),
+            defaultDesc = orbital
+                ? "DMS2_BatchDropDesc".Translate(OrbitalDrop.FuelCost, OrbitalDrop.MetalCost)
+                : "DMS2_BatchLaunchDesc".Translate(CompCabinetLauncher.Cost),
+            icon = module.uiIcon, defaultIconColor = module.uiIconColor, groupable = false,
+            action = () =>
+            {
+                if (orbital)
+                    OrbitalDrop.ChooseDestination(map, destination => Target(selected, destination),
+                        () => map == null || map.Disposed
+                            ? "DMS2_DropSourceLost".Translate()
+                            : Candidates(selected, true, out string blockedReason, out _).Count == 0
+                                ? blockedReason : null);
+                else Target(selected, map);
+            }
+        };
+        if (Candidates(selected, orbital, out string reason, out _).Count == 0) command.Disable(reason);
+        return command;
+    }
+
+    private List<Order> Candidates(List<Building_MechMaintenanceCabinet> selected, bool orbital, out string reason, out int occupied)
     {
         reason = "DMS2_CabinetNoDockedMech".Translate();
         occupied = 0;
         var result = new List<Order>();
+        int cost = CompCabinetLauncher.FuelCost(orbital);
         foreach (var c in selected)
         {
             if (c.Map != map || c.Faction != Faction.OfPlayer) continue;
             var launcher = c.GetComp<CompCabinetLauncher>();
-            int remaining = (int)(launcher.Fuel / CompCabinetLauncher.Cost) - orders.Count(o => o.cabinet == c);
+            int remaining = (int)(launcher.Fuel - ReservedFuel(c));
+            int metal = orbital ? launcher.Metal.Amount - ReservedMetal(c) : 0;
             for (int i = 0; i < c.Capacity; i++)
             {
                 if (c.OccupantAt(i) is not Pawn pawn) continue;
                 occupied++;
-                if (launcher.Blocked(i, pawn) is string blocked) { reason = blocked; continue; }
-                if (remaining <= 0) { reason = "DMS2_LaunchFuel".Translate(CompCabinetLauncher.Cost); continue; }
+                if (launcher.Blocked(i, pawn, orbital) is string blocked) { reason = blocked; continue; }
+                if (remaining < cost) { reason = "DMS2_LaunchFuel".Translate(cost); continue; }
+                if (orbital && metal < OrbitalDrop.MetalCost) { reason = OrbitalDrop.MissingMetal; continue; }
                 result.Add(new Order { cabinet = c, pawn = pawn, bay = i });
-                remaining--;
+                remaining -= cost;
+                if (orbital) metal -= OrbitalDrop.MetalCost;
             }
         }
         return result;
     }
 
-    private HashSet<IntVec3> Reserved()
+    private static HashSet<IntVec3> Reserved(Map destination)
     {
         var cells = new HashSet<IntVec3>();
-        foreach (var o in orders) cells.Add(o.cell);
-        foreach (var thing in map.listerThings.ThingsOfDef(MaintenanceDefOf.DMS2_CabinetFlyer))
+        foreach (Map source in Find.Maps)
+        {
+            var queue = source.GetComponent<CabinetDeploymentQueue>();
+            if (queue == null) continue;
+            foreach (var o in queue.orders)
+                if (o.surfaceMapId < 0 ? source == destination : o.surfaceMapId == destination.uniqueID)
+                    cells.Add(o.cell);
+        }
+        foreach (var thing in destination.listerThings.ThingsOfDef(MaintenanceDefOf.DMS2_CabinetFlyer))
             if (thing is CabinetMechFlyer flyer) cells.Add(flyer.LandingCell);
+        OrbitalMechFlyer.AddReservations(destination, cells);
         return cells;
     }
 
-    private bool Assign(Order order, HashSet<IntVec3> used)
+    private static bool Assign(Order order, HashSet<IntVec3> used, Map destination)
     {
         foreach (var cell in GenRadial.RadialCellsAround(order.center, Radius, true))
         {
-            if (used.Contains(cell) || !CabinetMechFlyer.CanLand(cell, map, order.pawn)) continue;
+            if (used.Contains(cell) || !CabinetMechFlyer.CanLand(cell, destination, order.pawn)) continue;
             order.cell = cell;
             used.Add(cell);
             return true;
@@ -164,44 +205,54 @@ public sealed class CabinetDeploymentQueue : MapComponent
         return false;
     }
 
-    private List<Order> Plan(List<Building_MechMaintenanceCabinet> selected, IntVec3 center, out int occupied)
+    private List<Order> Plan(List<Building_MechMaintenanceCabinet> selected, IntVec3 center, out int occupied, Map destination)
     {
-        var plan = Candidates(selected, out _, out occupied);
-        var used = Reserved();
-        plan.RemoveAll(o => { o.center = center; return !Assign(o, used); });
+        bool orbital = destination != map;
+        var plan = Candidates(selected, orbital, out _, out occupied);
+        var used = Reserved(destination);
+        plan.RemoveAll(o =>
+        {
+            o.center = center;
+            if (orbital) o.surfaceMapId = destination.uniqueID;
+            return !Assign(o, used, destination);
+        });
         return plan;
     }
 
-    private void Target(List<Building_MechMaintenanceCabinet> selected)
+    private void Target(List<Building_MechMaintenanceCabinet> selected, Map destination)
     {
+        bool orbital = map != destination;
         int previewTick = -1;
         IntVec3 previewCell = IntVec3.Invalid;
         List<Order> preview = null;
-        bool OnMap(LocalTargetInfo t) => map == Find.CurrentMap && t.IsValid && t.Cell.InBounds(map) && !t.Cell.Fogged(map);
+        bool OnMap(LocalTargetInfo t) => destination == Find.CurrentMap &&
+            (!orbital || OrbitalDrop.CanTarget(destination)) &&
+            t.IsValid && t.Cell.InBounds(destination) && !t.Cell.Fogged(destination);
         Find.Targeter.BeginTargeting(TargetingParameters.ForCell(), t =>
         {
             if (!OnMap(t)) return;
-            var plan = Plan(selected, t.Cell, out int occupied);
+            var plan = Plan(selected, t.Cell, out int occupied, destination);
             if (plan.Count == 0) return;
+            plan[0].follow = orbital;
             orders.AddRange(plan);
-            Messages.Message("DMS2_BatchQueued".Translate(plan.Count, occupied - plan.Count),
+            Messages.Message((orbital ? "DMS2_DropQueued" : "DMS2_BatchQueued").Translate(plan.Count, occupied - plan.Count),
                 MessageTypeDefOf.NeutralEvent, false);
         }, highlightAction: t =>
         {
             if (!OnMap(t)) return;
             if (previewCell != t.Cell || previewTick != Find.TickManager.TicksGame)
             {
-                preview = Plan(selected, t.Cell, out _);
+                preview = Plan(selected, t.Cell, out _, destination);
                 previewCell = t.Cell;
                 previewTick = Find.TickManager.TicksGame;
             }
             foreach (var o in preview) GenDraw.DrawTargetHighlight(o.cell);
         }, targetValidator: t =>
         {
-            if (OnMap(t) && Plan(selected, t.Cell, out _).Count > 0) return true;
-            Messages.Message("DMS2_BatchInvalid".Translate(), MessageTypeDefOf.RejectInput, false);
+            if (OnMap(t) && Plan(selected, t.Cell, out _, destination).Count > 0) return true;
+            Messages.Message((orbital ? "DMS2_DropInvalid" : "DMS2_BatchInvalid").Translate(), MessageTypeDefOf.RejectInput, false);
             return false;
-        }, mouseAttachment: MaintenanceDefOf.DMS2_CabinetLauncher.uiIcon);
+        }, mouseAttachment: CompCabinetLauncher.Module(orbital).uiIcon);
     }
 
     public override void MapComponentTick()
@@ -212,18 +263,24 @@ public sealed class CabinetDeploymentQueue : MapComponent
         var c = o.cabinet;
         if (c?.Map != map || o.pawn == null || o.bay < 0 || o.bay >= c.Capacity || c.OccupantAt(o.bay) != o.pawn) return;
         var launcher = c.GetComp<CompCabinetLauncher>();
-        string reason = launcher.Blocked(o.bay, o.pawn);
+        bool orbital = o.surfaceMapId >= 0;
+        Map destination = orbital ? Find.Maps.Find(m => m.uniqueID == o.surfaceMapId) : map;
+        string reason = launcher.Blocked(o.bay, o.pawn, orbital);
+        if (orbital && !OrbitalDrop.CanTarget(destination)) reason = "DMS2_DropMapMissing".Translate();
         if (reason == null)
         {
-            var used = Reserved();
-            if ((used.Contains(o.cell) || !CabinetMechFlyer.CanLand(o.cell, map, o.pawn)) && !Assign(o, used))
-                reason = "DMS2_BatchInvalid".Translate();
-            else if (launcher.Launch(o.bay, o.pawn, o.cell))
+            var used = Reserved(destination);
+            if ((used.Contains(o.cell) || !CabinetMechFlyer.CanLand(o.cell, destination, o.pawn)) &&
+                !Assign(o, used, destination))
+                reason = (orbital ? "DMS2_DropInvalid" : "DMS2_BatchInvalid").Translate();
+            else reason = launcher.Launch(o.bay, o.pawn, o.cell, destination, queued: true,
+                follow: o.follow && destination == Find.CurrentMap && !RimWorld.Planet.WorldRendererUtility.WorldSelected &&
+                        !Find.Targeter.IsTargeting);
+            if (reason == null)
             {
                 nextTick = Find.TickManager.TicksGame + Interval;
                 return;
             }
-            else reason = "DMS2_LaunchUnavailable".Translate();
         }
         Messages.Message("DMS2_LabelWithReason".Translate(o.pawn.LabelShortCap, reason), c, MessageTypeDefOf.RejectInput, false);
     }

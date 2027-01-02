@@ -35,7 +35,9 @@ public sealed class Dialog_AssignMechCabinetBays : Dialog_AssignBuildingOwner
 
         Text.Font = GameFont.Medium;
         Widgets.Label(new Rect(0f, 0f, inRect.width, 32f),
-            "DMS2_CabinetBindingTitle".Translate());
+            cabinet is Building_WideCabinetRow
+                ? "DMS2_CabinetRowBindingTitle".Translate(cabinet.def.LabelCap)
+                : "DMS2_CabinetBindingTitle".Translate());
         Text.Font = GameFont.Small;
         using (new TextBlock(ColoredText.SubtleGrayColor))
             Widgets.Label(new Rect(0f, 31f, inRect.width, 24f),
@@ -130,6 +132,6 @@ public sealed class Dialog_AssignMechCabinetBays : Dialog_AssignBuildingOwner
             : "BuildingAssign".Translate();
         if (Widgets.ButtonText(buttonRect, buttonLabel, true, true, hasFreeBay))
             assignment.TryAssignPawn(pawn);
-        if (!hasFreeBay) TooltipHandler.TipRegion(buttonRect, "DMS2_CabinetBaysFull".Translate());
+        if (!hasFreeBay) TooltipHandler.TipRegion(buttonRect, (cabinet.Capacity == 2 ? "DMS2_DoubleBaysFull" : "DMS2_CabinetBaysFull").Translate());
     }
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_OrbitalDropModule.label>orbital drop module</DMS2_OrbitalDropModule.label>
+    <DMS2_OrbitalDropModule.description>Install on any mech maintenance cabinet in space, even under a roof. Choose a loaded surface region on the world map, then choose a landing spot on the target map to deploy a mech from orbit; unloaded or empty regions warn that contents will be lost and cannot be targeted. The mech uses its jets to take off and land. A transport pod icon shows its progress on the world map. The mech is drafted on landing. Each drop uses 50 fuel and 10 units of protective material from the cabinet. The separate protective material tank holds 20 units of tungsteel and uranium in any combination; ordinary launches still use 20 fuel. Removing the module leaves the contents in the cabinet.</DMS2_OrbitalDropModule.description>
+    <DMS2_OrbitalMechFlyer.label>mech in orbital flight</DMS2_OrbitalMechFlyer.label>
+</LanguageData>

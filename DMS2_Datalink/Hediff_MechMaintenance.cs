@@ -12,6 +12,22 @@ public sealed class Hediff_MechMaintenance : Hediff
 
     public override bool ShouldRemove => completed || (!receivingMaintenance && progress <= 0d);
     internal float Progress => (float)progress;
+    internal static void DebugSetProgress(Pawn mech, float value, bool powered)
+    {
+        if (!Prefs.DevMode || mech?.health == null || mech.Dead) return;
+        var ready = mech.health.hediffSet.GetFirstHediffOfDef(MaintenanceDefOf.DMS2_MechReady);
+        if (ready != null)
+        {
+            if (value >= 1f) return;
+            mech.health.RemoveHediff(ready);
+        }
+        UpdateService(mech, powered, true);
+        if (mech.health.hediffSet.GetFirstHediffOfDef(MaintenanceDefOf.DMS2_MechMaintenance)
+            is not Hediff_MechMaintenance maintenance) return;
+        maintenance.progress = value;
+        maintenance.lastUpdateTick = Find.TickManager.TicksGame;
+        maintenance.Settle();
+    }
     public override string SeverityLabel => Progress.ToStringPercent();
     public override TextureAndColor StateIcon => CachedTexture.Get("UI/Icons/DMSDataLink/MechMaintenance");
 

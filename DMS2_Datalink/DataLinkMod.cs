@@ -9,7 +9,7 @@ namespace DMS2_Datalink;
 [StaticConstructorOnStartup]
 public static class DataLinkMod
 {
-    public const string HarmonyId = "dongyu.dms2.datalink";
+    public const string HarmonyId = "dongyu.dms2.readiness";
 
     static DataLinkMod()
     {

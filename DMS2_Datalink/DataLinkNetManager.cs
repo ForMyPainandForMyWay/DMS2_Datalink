@@ -16,6 +16,7 @@ public class DataLinkNetManager : MapComponent
     }
 
     private bool firstRefresh = true;
+    internal LinkRefreshProfile DebugProfile;
     private Dictionary<Pawn, RadioLinks> mechLinks = new();
     internal IReadOnlyDictionary<Pawn, RadioLinks> ActiveLinks => mechLinks;
     private Dictionary<Pawn, RadioLinks> previousLinks = new();
@@ -131,10 +132,18 @@ public class DataLinkNetManager : MapComponent
         base.MapComponentTick();
         FlushTopology();
         if (Find.TickManager.TicksGame % LinkCheckInterval != 0) return;
+        if (DebugProfile != null && !Prefs.DevMode) DebugProfile = null;
+        if (DebugProfile == null) RebuildLinks();
+        else DebugProfile.Sample(this);
+    }
+
+    internal void RefreshNow()
+    {
+        FlushTopology();
         RebuildLinks();
     }
 
-    private void RebuildLinks()
+    internal void RebuildLinks()
     {
         (mechLinks, previousLinks) = (previousLinks, mechLinks);
         mechLinks.Clear();

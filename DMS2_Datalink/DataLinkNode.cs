@@ -47,6 +47,12 @@ public class CompProperties_CompDataTrader : CompProperties_DataLinkNode
 // 数据链路网络成员基类
 public class CompDataNode : ThingComp
 {
+    public override IEnumerable<Gizmo> CompGetGizmosExtra()
+    {
+        if (Prefs.DevMode && parent.GetComp<CompMaintenancePort>() == null &&
+            BuildingDebugWindow.CommandFor(parent) is { } command) yield return command;
+    }
+
     public DataLinkNetManager manager;
     public DataNet dataNet;  // 连接到的数据网络
     
@@ -129,8 +135,11 @@ public class CompDataTrader : CompDataNode
     public bool WallLatencyPenalty => ((CompProperties_CompDataTrader)props).WallLatencyPenalty;
     public int ActiveLinkCount = 0;
 
-    internal bool Covers(IntVec3 cell) =>
-        parent.Spawned && RadioRange > 0 && parent.Position.InHorDistOf(cell, RadioRange) && IsPowered;
+    internal bool Covers(IntVec3 cell)
+    {
+        int range = RadioRange;
+        return range > 0 && parent.Position.InHorDistOf(cell, range) && parent.Spawned && IsPowered;
+    }
 
     // 信号源和无线接入点是两类节点；维护柜只作为有线指挥信号源。
     public virtual bool IsSignalSource => Kind == DataLinkNodeKind.Console;

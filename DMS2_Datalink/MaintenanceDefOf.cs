@@ -8,10 +8,16 @@ public static class MaintenanceDefOf
 {
     public static ThingDef DMS2_MechMaintenanceCabinet;
     public static ThingDef DMS2_MechMaintenanceCabinetRow;
+    public static ThingDef DMS2_MechMaintenanceCabinetMediumRow;
+    public static ThingDef DMS2_MechMaintenanceCabinetLargeRow;
     public static ThingDef DMS2_MechMaintenanceCabinetMedium;
     public static ThingDef DMS2_MechMaintenanceCabinetLarge;
     public static ThingDef DMS2_CabinetFlyer;
     public static ThingDef DMS2_CabinetLauncher;
+    [MayRequireOdyssey] public static ThingDef DMS2_OrbitalDropModule;
+    [MayRequireOdyssey] public static ThingDef DMS2_OrbitalMechFlyer;
+    public static ThingDef Tungsteel;
+    [MayRequireOdyssey] public static JobDef DMS2_RefuelOrbitalDrop;
     public static EffecterDef JumpMechFlightEffect;
     public static SoundDef DropPod_Impact_Mechanoid;
     public static ThingDef DMS2_MaintenancePipe;

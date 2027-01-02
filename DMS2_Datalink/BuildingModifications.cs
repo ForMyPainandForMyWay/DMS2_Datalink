@@ -18,6 +18,7 @@ public sealed class BuildingModificationDef : Def
     public bool enablesDataLink;
     public bool enablesRepairs;
     public bool enablesLaunch;
+    public bool enablesOrbitalDrop;
     public bool enablesEco;
     public bool enablesPowerSaving;
     public bool enablesSolar;
@@ -94,6 +95,8 @@ public sealed class CompBuildingModifications : CompMaintenancePort
     internal bool HasOnlineAmmoSupply => HasAmmoFeeder && Powered && net?.HasOnlineTerminal == true;
     public bool HasDataLink => installed.Any(def => def?.enablesDataLink == true);
     public bool HasLauncher => installed.Any(def => def?.enablesLaunch == true);
+    public bool HasOrbitalDrop => installed.Any(def => def?.enablesOrbitalDrop == true);
+    public bool UsesLaunchFuel => HasLauncher || HasOrbitalDrop;
     public bool HasRepairModule => installed.Any(def => def?.enablesRepairs == true);
     public bool HasEcoModule => installed.Any(def => def?.enablesEco == true);
     public bool HasPowerSaving => installed.Any(def => def?.enablesPowerSaving == true);
@@ -122,8 +125,27 @@ public sealed class CompBuildingModifications : CompMaintenancePort
         .Where(Supports);
     public bool Installed(BuildingModificationDef def) => installed.Contains(def);
     public bool Desired(BuildingModificationDef def) => desired.Contains(def);
-    internal bool CanInstall(BuildingModificationDef def) => def.MissingResearch == null &&
-        (!def.enablesLaunch || CompCabinetLauncher.HasOpenSky(parent));
+    internal bool DebugSetInstalled(BuildingModificationDef def, bool install)
+    {
+        if (!Prefs.DevMode || !parent.Spawned || parent.Faction != Faction.OfPlayer || !Supports(def)) return false;
+        if (install && def.requiresCE && !CeAmmoAdapter.Available) return false;
+        // Finish first so the normal desired-state setter can keep an installed
+        // component even when its manufacturing research is still locked.
+        if (Installed(def) != install) FinishModification(def, install);
+        if (Installed(def) != install) return false;
+        SetDesired(def, install);
+        return Desired(def) == install;
+    }
+
+    internal string LocationRestriction(BuildingModificationDef def)
+    {
+        if (def.enablesLaunch && !CompCabinetLauncher.HasOpenSky(parent)) return "DMS2_LaunchRoofed";
+        if (def.enablesOrbitalDrop && !OrbitalDrop.InSpace(parent.Map)) return "DMS2_DropSpaceOnly";
+        return null;
+    }
+
+    internal bool CanInstall(BuildingModificationDef def) =>
+        def.MissingResearch == null && LocationRestriction(def) == null;
 
     public BuildingModificationDef PendingInstallFor(Thing item)
     {
@@ -183,7 +205,9 @@ public sealed class CompBuildingModifications : CompMaintenancePort
 
     public void FinishModification(BuildingModificationDef def, bool install)
     {
-        if (install && def.enablesLaunch && !CompCabinetLauncher.HasOpenSky(parent)) return;
+        if (install && LocationRestriction(def) != null) return;
+        bool affectsFuel = def.enablesLaunch || def.enablesOrbitalDrop;
+        bool hadTank = affectsFuel && UsesLaunchFuel;
         if (install) { if (!installed.Contains(def)) installed.Add(def); }
         else installed.Remove(def);
         if (def.enablesAmmoSupply)
@@ -191,7 +215,8 @@ public sealed class CompBuildingModifications : CompMaintenancePort
             CancelSupply();
             parent.Map?.GetComponent<MaintenanceNetManager>().MarkDirty();
         }
-        if (def.enablesLaunch) parent.GetComp<CompCabinetLauncher>()?.SetInstalled(install);
+        if (affectsFuel && hadTank != UsesLaunchFuel)
+            parent.GetComp<CompCabinetLauncher>()?.SetInstalled(UsesLaunchFuel);
         if (def.enablesDataLink)
             parent.TryGetComp<CompMaintenanceCabinetDataLink>()?.RefreshNetworkEligibility();
         if (def.enablesCamouflage) BuildingCamouflageUtility.NotifyChanged(this, install);
@@ -320,7 +345,7 @@ public sealed class ITab_BuildingModifications : ITab
             bool wanted = comp.Desired(def);
             bool installed = comp.Installed(def);
             bool requiresCE = def.requiresCE && !CeAmmoAdapter.Available;
-            bool roofed = def.enablesLaunch && !CompCabinetLauncher.HasOpenSky(comp.parent);
+            string restriction = comp.LocationRestriction(def);
             ResearchProjectDef missing = installed ? null : def.MissingResearch;
             string statusKey = installed
                 ? wanted ? "DMS2_ModuleInstalled" : "DMS2_ModulePendingRemoval"
@@ -328,7 +353,7 @@ public sealed class ITab_BuildingModifications : ITab
             if (requiresCE && !installed) statusKey = "DMS2_ModuleRequiresCE";
             TaggedString status = missing == null ? statusKey.Translate()
                 : "DMS2_ModuleRequiresResearch".Translate(missing.LabelCap);
-            if (roofed && (!installed || wanted)) status = "DMS2_LaunchRoofed".Translate();
+            if (restriction != null && (!installed || wanted)) status = restriction.Translate();
 
             Widgets.ThingIcon(new Rect(row.x + 5f, row.y + 4f, 38f, 38f), def.installationItem);
             Rect label = new(row.x + 50f, row.y + 3f, checkX - row.x - 56f, 23f);
@@ -339,11 +364,11 @@ public sealed class ITab_BuildingModifications : ITab
             Text.Font = GameFont.Small;
 
             Widgets.Checkbox(new Vector2(row.xMax - 34f, row.y + 11f), ref wanted,
-                disabled: (requiresCE || missing != null || (roofed && !installed)) && !wanted, paintable: true);
+                disabled: (requiresCE || missing != null || (restriction != null && !installed)) && !wanted, paintable: true);
             if (wanted != comp.Desired(def)) comp.SetDesired(def, wanted);
             string tip = $"{def.LabelCap}\n\n{def.description}";
             if (missing != null) tip += "\n\n" + "DMS2_ModuleRequiresResearch".Translate(missing.LabelCap);
-            if (roofed) tip += "\n\n" + "DMS2_LaunchRoofed".Translate();
+            if (restriction != null) tip += "\n\n" + restriction.Translate();
             if (requiresCE) tip += $"\n\n{"DMS2_ModuleRequiresCE".Translate()}";
             TooltipHandler.TipRegion(row, tip);
             y += RowHeight;

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_OrbitalDropModule.label>軌道空降組件</DMS2_OrbitalDropModule.label>
+    <DMS2_OrbitalDropModule.description>可安裝在太空中任意型號的機兵維護櫃上，無需露天。在世界地圖手動選擇已載入的地表地區，再在目標地圖選擇落點，即可將機兵從軌道投送至地面；未載入或空白地區會像運輸艙一樣提示「內容物會丟失」，不會空降。機兵噴射起降，世界地圖上可見運輸艙圖示沿航線移動，落地後自動徵召。每臺消耗櫃內 50 單位常規燃料和 10 單位防護材料。防護材料槽容量為 20，可混裝鎢鋼和鈾；普通彈射仍只消耗 20 單位常規燃料。拆下組件後餘量保留在原櫃。</DMS2_OrbitalDropModule.description>
+    <DMS2_OrbitalMechFlyer.label>軌道空降中的機兵</DMS2_OrbitalMechFlyer.label>
+</LanguageData>

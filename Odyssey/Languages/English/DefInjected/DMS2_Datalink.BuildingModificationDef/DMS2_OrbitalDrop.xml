@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_OrbitalDropModification.label>orbital drop module</DMS2_OrbitalDropModification.label>
+    <DMS2_OrbitalDropModification.description>Deploy one or more mechs from space to a loaded surface region. First choose a loaded region on the world map, then choose a landing spot on the target map; unloaded or empty regions warn that contents will be lost and cannot be targeted. Mechs take off and land using jets and are drafted on landing. Transport pod icons show their progress on the world map. Works under a roof and can be installed independently of the mech launch module. Both modules share a fuel tank. Each drop uses 50 fuel and 10 units of protective material from the cabinet. The separate protective material tank holds 20 units of tungsteel and uranium in any combination; ordinary launches still use 20 fuel. Removing the module leaves the contents in the cabinet.</DMS2_OrbitalDropModification.description>
+</LanguageData>

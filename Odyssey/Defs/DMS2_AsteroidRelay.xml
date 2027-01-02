@@ -23,8 +23,9 @@
         <graphicData>
             <texPath>Things/Building/DMSDataLink/AsteroidRelay</texPath>
             <graphicClass>Graphic_Single</graphicClass>
-            <drawSize>(5,5)</drawSize>
-            <drawOffset>(0,0,0.40)</drawOffset>
+            <!-- 640px 画布，底座宽 434px，前沿对齐 4×4 占地南边界。 -->
+            <drawSize>(5.90,5.90)</drawSize>
+            <drawOffset>(0,0,0.720)</drawOffset>
         </graphicData>
         <size>(4,4)</size>
         <tickerType>Normal</tickerType>

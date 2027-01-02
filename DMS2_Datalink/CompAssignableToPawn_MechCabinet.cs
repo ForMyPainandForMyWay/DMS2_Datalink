@@ -90,6 +90,8 @@ public sealed class CompAssignableToPawn_MechCabinet : CompAssignableToPawn
         yield return command;
     }
 
-    protected override string GetAssignmentGizmoDesc() => "DMS2_AssignGizmoDesc".Translate();
+    protected override string GetAssignmentGizmoDesc() =>
+        (parent is Building_MechMaintenanceCabinet { Capacity: 2 }
+            ? "DMS2_DoubleAssignGizmoDesc" : "DMS2_AssignGizmoDesc").Translate();
     protected override bool CanSetUninstallAssignedPawn(Pawn pawn) => CanAssignTo(pawn).Accepted;
 }

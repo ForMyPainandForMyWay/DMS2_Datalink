@@ -58,6 +58,10 @@
     <DMS2_CargoTransfer>Withdraw / Deposit</DMS2_CargoTransfer>
     <DMS2_CargoTransferTip>Enter a negative number to withdraw ammo from the terminal, or a positive number to deposit ammo from the colony.</DMS2_CargoTransferTip>
     <DMS2_CargoEmpty>No ammo available to transfer.</DMS2_CargoEmpty>
+    <DMS2_CabinetRowBindingTitle>{0} bay assignments</DMS2_CabinetRowBindingTitle>
+    <DMS2_DoubleBaysFull>Both bays are assigned.</DMS2_DoubleBaysFull>
+    <DMS2_DoubleDeployAllDesc>Deploy and draft the automatroids in both bays at their respective interaction spots. They keep their cabinet assignments and Deployment Ready status.</DMS2_DoubleDeployAllDesc>
+    <DMS2_DoubleAssignGizmoDesc>Assign an automatroid to each of the two bays. Each automatroid can have only one maintenance cabinet.</DMS2_DoubleAssignGizmoDesc>
     <DMS2_CabinetBindingTitle>Triple automatroid maintenance cabinet: bay assignments</DMS2_CabinetBindingTitle>
     <DMS2_CabinetBindingHint>Each automatroid is bound to one bay. A newly assigned automatroid is placed in a free bay automatically.</DMS2_CabinetBindingHint>
     <DMS2_CabinetBindingRow>{0}: {1}</DMS2_CabinetBindingRow>

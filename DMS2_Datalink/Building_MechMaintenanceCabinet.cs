@@ -138,7 +138,7 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         foreach (Pawn pawn in assigned) Place(pawn);
     }
 
-    internal IntVec3 SpotAt(int index) => Capacity == 1 ? InteractionCell :
+    internal virtual IntVec3 SpotAt(int index) => Capacity == 1 ? InteractionCell :
         Position + BayOffset(index) + CabinetFacing.Opposite.FacingCell;
 
     // Only the assigned bay is exclusive. A builder can reserve the cabinet
@@ -201,6 +201,8 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         yield return MaintenanceDefOf.DMS2_MechMaintenanceCabinetRow;
         yield return MaintenanceDefOf.DMS2_MechMaintenanceCabinetMedium;
         yield return MaintenanceDefOf.DMS2_MechMaintenanceCabinetLarge;
+        yield return MaintenanceDefOf.DMS2_MechMaintenanceCabinetMediumRow;
+        yield return MaintenanceDefOf.DMS2_MechMaintenanceCabinetLargeRow;
     }
 
     internal bool Fits(Pawn pawn) => pawn.RaceProps.mechWeightClass is { } weight &&
@@ -602,7 +604,7 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         {
             groupable = false,
             defaultLabel = "DMS2_DeployAll".Translate(),
-            defaultDesc = "DMS2_DeployAllDesc".Translate(),
+            defaultDesc = (Capacity == 2 ? "DMS2_DoubleDeployAllDesc" : "DMS2_DeployAllDesc").Translate(),
             icon = DeployIcon.Texture,
             action = () => TryReleaseAll()
         };
@@ -744,8 +746,8 @@ public class Building_MechMaintenanceCabinet : Building, IThingHolder
         // The map mesh and placement ghost use the complete empty cabinet.
         // Only the near frame needs a second pass in front of the occupant.
         GraphicData data = def.graphicData;
-        frontFrame ??= GraphicDatabase.Get<Graphic_Multi>(data.texPath + "_Front",
-            ShaderDatabase.Cutout, data.drawSize, Color.white);
+        frontFrame ??= GraphicDatabase.Get(data.graphicClass, data.texPath + "_Front",
+            ShaderDatabase.Cutout, data.drawSize, Color.white, Color.white);
         drawLoc.y = AltitudeLayer.BuildingOnTop.AltitudeFor(0.5f);
         frontFrame.Draw(drawLoc + data.DrawOffsetForRot(facing), facing, this);
     }

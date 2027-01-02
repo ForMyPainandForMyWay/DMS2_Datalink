@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TieredCompilation>false</TieredCompilation>
+    <RimWorldManaged Condition="'$(RimWorldManaged)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS</RimWorldManaged>
+    <WorkshopRoot Condition="'$(WorkshopRoot)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/workshop/content/294100</WorkshopRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../DMS2_Datalink/DMS2_Datalink.csproj" />
+    <Reference Include="Assembly-CSharp" HintPath="$(RimWorldManaged)/Assembly-CSharp.dll" />
+    <Reference Include="UnityStubs" HintPath="$(RimWorldManaged)/UnityStubs.dll" />
+    <Reference Include="Waylith" HintPath="$(RimWorldManaged)/Waylith.dll" />
+    <Reference Include="Fortified" HintPath="$(WorkshopRoot)/3498575851/1.7/Assemblies/Fortified.dll" />
+    <Reference Include="DMS" HintPath="$(WorkshopRoot)/3819799478/1.7/Assemblies/DMS.dll" />
+    <Reference Include="0Harmony" HintPath="$(WorkshopRoot)/2009463077/1.7/Assemblies/0Harmony.dll" />
+  </ItemGroup>
+</Project>

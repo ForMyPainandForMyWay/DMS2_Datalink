@@ -22,7 +22,7 @@
     <DMS2_DataLink_OrbitalAntenna.description>向能夠轉發訊號的軌道設施發送資料鏈訊號，使訊號涵蓋目標地點，以跨越地理限制實現廣域訊號涵蓋。可透過徵調殖民艦隊的軌道中繼設施，或製作劫持工具駭入網路內液晶電視／Mega液晶電視所連接的古代衛星，取得軌道中繼支援。</DMS2_DataLink_OrbitalAntenna.description>
     <DMS2_DataLink_SatelliteHijacker.label>軌道衛星劫持器</DMS2_DataLink_SatelliteHijacker.label>
     <DMS2_DataLink_SatelliteHijacker.description>一件用於臨時徵調軌道衛星並將其用作資料鏈中繼設施的可攜式裝置。\n它會向為娛樂電視提供訊號的遙遠古代衛星發送偽裝資料封包，使衛星在殖民地與目標地圖之間開啟一條全雙工的虛擬電路通道。\n進而使配備大型上行天線並接入液晶電視（或 Mega液晶電視）的資料鏈路網路，能向目標地圖廣播無線訊號。\n\n然而，由於該衛星原本用於娛樂用途，因此訊號的延遲程度較高，且無法穿透山岩頂。</DMS2_DataLink_SatelliteHijacker.description>
-    <DMS2_DataLink_SatelliteHijacker.comps.0.useLabel>使用軌道衛星劫持器</DMS2_DataLink_SatelliteHijacker.comps.0.useLabel>
+    <DMS2_DataLink_SatelliteHijacker.comps.CompUsable.useLabel>使用軌道衛星劫持器</DMS2_DataLink_SatelliteHijacker.comps.CompUsable.useLabel>
     <DMS2_DataLink_AP_2G.label>無線接入點（2.4G）</DMS2_DataLink_AP_2G.label>
     <DMS2_DataLink_AP_2G.description>運作於 2.4GHz 的無線接入點（AP）。</DMS2_DataLink_AP_2G.description>
     <DMS2_AutoRepairModule.label>自動維修模組</DMS2_AutoRepairModule.label>
@@ -43,6 +43,10 @@
     <DMS2_MechMaintenanceCabinetMedium.description>一個配備充電保養機械與各類擴充模組介面的機兵維護櫃，僅限重型機兵使用。指定給一名機兵後，會為其提供基礎的充電與保養；自動維護模式下的機兵會在未徵召時返回自己的維護櫃。\n\n機兵在其中保養一天後會進入整裝待發狀態，可主動使用一次戰場投放，獲得短暫的部署增益。</DMS2_MechMaintenanceCabinetMedium.description>
     <DMS2_MechMaintenanceCabinetLarge.label>大型機兵維護櫃</DMS2_MechMaintenanceCabinetLarge.label>
     <DMS2_MechMaintenanceCabinetLarge.description>一個配備充電保養機械與各類擴充模組介面的機兵維護櫃，僅限超重型機兵使用。指定給一名機兵後，會為其提供基礎的充電與保養；自動維護模式下的機兵會在未徵召時返回自己的維護櫃。\n\n機兵在其中保養一天後會進入整裝待發狀態，可主動使用一次戰場投放，獲得短暫的部署增益。</DMS2_MechMaintenanceCabinetLarge.description>
+    <DMS2_MechMaintenanceCabinetMediumRow.label>中型三聯機兵維護櫃</DMS2_MechMaintenanceCabinetMediumRow.label>
+    <DMS2_MechMaintenanceCabinetMediumRow.description>可同時容納三台重型機兵。整櫃共用電源、改裝件和彈射燃料，每個機位可獨立指派、充電、保養和部署。</DMS2_MechMaintenanceCabinetMediumRow.description>
+    <DMS2_MechMaintenanceCabinetLargeRow.label>大型二聯機兵維護櫃</DMS2_MechMaintenanceCabinetLargeRow.label>
+    <DMS2_MechMaintenanceCabinetLargeRow.description>可同時容納兩台超重型機兵。整櫃共用電源、改裝件和彈射燃料，每個機位可獨立指派、充電、保養和部署。</DMS2_MechMaintenanceCabinetLargeRow.description>
     <DMS2_MechMaintenanceCabinetRow.label>三聯機兵維護櫃</DMS2_MechMaintenanceCabinetRow.label>
     <DMS2_MechMaintenanceCabinetRow.description>共用頂棚和底座的三機位機兵維護櫃，可同時容納三台輕型或中型機兵。整櫃共用電源和改裝件，各機位可分別指派、充電、保養和部署。</DMS2_MechMaintenanceCabinetRow.description>
     <DMS2_DataLink_AP_5G.label>無線接入點（5G）</DMS2_DataLink_AP_5G.label>

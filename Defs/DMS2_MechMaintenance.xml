@@ -147,38 +147,11 @@
         </statBases>
     </ThingDef>
 
-    <ThingDef ParentName="DMS2_CabinetBase">
-        <defName>DMS2_MechMaintenanceCabinetRow</defName>
-        <building>
-            <requiredMechWeightClasses><li>Light</li><li>Medium</li></requiredMechWeightClasses>
-        </building>
-        <label>三联机兵维护柜</label>
-        <description>共用顶棚和底座的三机位机兵维护柜，可同时容纳三台轻型或中型机兵。整柜共用电源和改装件，各机位可分别指派、充电、保养和部署</description>
-        <thingClass>DMS2_Datalink.Building_MaintenanceCabinetRow</thingClass>
-        <graphicData>
-            <texPath>Things/Building/DMSDataLink/MechMaintenanceCabinet_Row</texPath>
-            <drawRotated>false</drawRotated>
-            <drawSize>(4,4)</drawSize>
-        </graphicData>
-        <uiIconPath>UI/Icons/DMSDataLink/MechMaintenanceCabinetRow</uiIconPath>
-        <size>(1,3)</size>
+    <ThingDef Name="DMS2_CabinetRowBase" ParentName="DMS2_CabinetBase" Abstract="True">
         <defaultPlacingRot>West</defaultPlacingRot>
         <hasInteractionCell>false</hasInteractionCell>
         <interactionCellOffset>(-1,0,0)</interactionCellOffset>
-        <multipleInteractionCellOffsets>
-            <li>(-1,0,0)</li>
-            <li>(-1,0,1)</li>
-            <li>(-1,0,-1)</li>
-        </multipleInteractionCellOffsets>
-        <statBases>
-            <MaxHitPoints>900</MaxHitPoints>
-            <WorkToBuild>12000</WorkToBuild>
-            <Mass>120</Mass>
-        </statBases>
-        <costList>
-            <Steel>540</Steel>
-            <ComponentIndustrial>18</ComponentIndustrial>
-        </costList>
+        <graphicData><drawRotated>false</drawRotated></graphicData>
         <comps Inherit="False">
             <li Class="DMS2_Datalink.CompProperties_BuildingModifications" />
             <li Class="DMS2_Datalink.CompProperties_CabinetLauncher">
@@ -214,6 +187,128 @@
             </li>
         </comps>
         <placeWorkers Inherit="False"><li>DMS2_Datalink.PlaceWorker_MaintenanceCabinetRow</li></placeWorkers>
+    </ThingDef>
+
+    <ThingDef ParentName="DMS2_CabinetRowBase">
+        <defName>DMS2_MechMaintenanceCabinetRow</defName>
+        <building>
+            <requiredMechWeightClasses><li>Light</li><li>Medium</li></requiredMechWeightClasses>
+        </building>
+        <label>三联机兵维护柜</label>
+        <description>共用顶棚和底座的三机位机兵维护柜，可同时容纳三台轻型或中型机兵。整柜共用电源和改装件，各机位可分别指派、充电、保养和部署</description>
+        <thingClass>DMS2_Datalink.Building_MaintenanceCabinetRow</thingClass>
+        <graphicData>
+            <texPath>Things/Building/DMSDataLink/MechMaintenanceCabinet_Row</texPath>
+            <drawSize>(4,4)</drawSize>
+        </graphicData>
+        <uiIconPath>UI/Icons/DMSDataLink/MechMaintenanceCabinetRow</uiIconPath>
+        <size>(1,3)</size>
+        <multipleInteractionCellOffsets>
+            <li>(-1,0,0)</li>
+            <li>(-1,0,1)</li>
+            <li>(-1,0,-1)</li>
+        </multipleInteractionCellOffsets>
+        <statBases>
+            <MaxHitPoints>900</MaxHitPoints>
+            <WorkToBuild>12000</WorkToBuild>
+            <Mass>120</Mass>
+        </statBases>
+        <costList>
+            <Steel>540</Steel>
+            <ComponentIndustrial>18</ComponentIndustrial>
+        </costList>
+    </ThingDef>
+
+    <ThingDef ParentName="DMS2_CabinetRowBase">
+        <defName>DMS2_MechMaintenanceCabinetMediumRow</defName>
+        <label>中型三联机兵维护柜</label>
+        <description>可同时容纳三台重型机兵。整柜共用电源、改装件和弹射燃料，每个机位可独立指派、充电、保养和部署</description>
+        <thingClass>DMS2_Datalink.Building_MediumCabinetRow</thingClass>
+        <building><requiredMechWeightClasses><li>Heavy</li></requiredMechWeightClasses></building>
+        <size>(2,6)</size>
+        <graphicData>
+            <texPath>Things/Building/DMSDataLink/MechMaintenanceCabinet_MediumRow</texPath>
+            <drawSize>(8,8)</drawSize>
+            <drawOffset>(0,0,0.8)</drawOffset>
+        </graphicData>
+        <uiIconPath>UI/Icons/DMSDataLink/MechMaintenanceCabinetMediumRow</uiIconPath>
+        <multipleInteractionCellOffsets>
+            <li>(-1,0,2)</li>
+            <li>(-1,0,0)</li>
+            <li>(-1,0,-2)</li>
+        </multipleInteractionCellOffsets>
+        <statBases>
+            <MaxHitPoints>1800</MaxHitPoints>
+            <WorkToBuild>24000</WorkToBuild>
+            <Mass>240</Mass>
+        </statBases>
+        <costList>
+            <Steel>1080</Steel>
+            <ComponentIndustrial>36</ComponentIndustrial>
+        </costList>
+    </ThingDef>
+
+    <ThingDef ParentName="DMS2_CabinetRowBase">
+        <defName>DMS2_MechMaintenanceCabinetLargeRow</defName>
+        <label>大型二联机兵维护柜</label>
+        <description>可同时容纳两台超重型机兵。整柜共用电源、改装件和弹射燃料，每个机位可独立指派、充电、保养和部署</description>
+        <thingClass>DMS2_Datalink.Building_LargeCabinetRow</thingClass>
+        <building><requiredMechWeightClasses><li>UltraHeavy</li></requiredMechWeightClasses></building>
+        <size>(3,6)</size>
+        <graphicData>
+            <texPath>Things/Building/DMSDataLink/MechMaintenanceCabinet_LargeRow</texPath>
+            <drawSize>(8,8)</drawSize>
+            <drawOffset>(0,0,0.8)</drawOffset>
+        </graphicData>
+        <uiIconPath>UI/Icons/DMSDataLink/MechMaintenanceCabinetLargeRow</uiIconPath>
+        <interactionCellOffset>(-2,0,2)</interactionCellOffset>
+        <multipleInteractionCellOffsets>
+            <li>(-2,0,2)</li>
+            <li>(-2,0,-1)</li>
+        </multipleInteractionCellOffsets>
+        <statBases>
+            <MaxHitPoints>1800</MaxHitPoints>
+            <WorkToBuild>24000</WorkToBuild>
+            <Mass>240</Mass>
+        </statBases>
+        <costList>
+            <Steel>1080</Steel>
+            <ComponentIndustrial>36</ComponentIndustrial>
+        </costList>
+        <comps Inherit="False">
+            <li Class="DMS2_Datalink.CompProperties_BuildingModifications" />
+            <li Class="DMS2_Datalink.CompProperties_CabinetLauncher">
+                <fuelFilter>
+                    <thingDefs>
+                        <li>Chemfuel</li>
+                        <li MayRequire="Ludeon.RimWorld.Anomaly">Bioferrite</li>
+                    </thingDefs>
+                </fuelFilter>
+            </li>
+            <li Class="DMS2_Datalink.CompProperties_MaintenanceCabinetDataLink" />
+            <li Class="CompProperties_AssignableToPawn">
+                <compClass>DMS2_Datalink.CompAssignableToPawn_MechCabinet</compClass>
+                <maxAssignedPawnsCount>2</maxAssignedPawnsCount>
+                <drawAssignmentOverlay>true</drawAssignmentOverlay>
+                <drawUnownedAssignmentOverlay>true</drawUnownedAssignmentOverlay>
+            </li>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+                <basePowerConsumption>100</basePowerConsumption>
+                <shortCircuitInRain>false</shortCircuitInRain>
+            </li>
+            <li Class="CompProperties_Flickable" />
+            <li Class="CompProperties_Breakdownable" />
+            <li Class="CompProperties_WasteProducer">
+                <showContentsInInspectPane>false</showContentsInInspectPane>
+            </li>
+            <li Class="CompProperties_ThingContainer">
+                <compClass>DMS2_Datalink.CompCabinetWasteContainer</compClass>
+                <stackLimit>10</stackLimit>
+                <drawContainedThing>false</drawContainedThing>
+                <dropEffecterDef>MechChargerWasteRemoved</dropEffecterDef>
+            </li>
+        </comps>
     </ThingDef>
 
     <MechWorkModeDef>

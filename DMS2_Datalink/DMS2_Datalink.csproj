@@ -24,6 +24,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="NetworkChecks" />
         <Reference Include="Assembly-CSharp">
             <HintPath>$(RimWorldManaged)/Assembly-CSharp.dll</HintPath>
             <Private>false</Private>

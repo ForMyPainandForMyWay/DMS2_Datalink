@@ -13,6 +13,13 @@ public class CompProperties_MaintenancePort : CompProperties
 
 public class CompMaintenancePort : ThingComp
 {
+    public override IEnumerable<Gizmo> CompGetGizmosExtra()
+    {
+        // Terminals have both a native port and the generic retrofit component.
+        if (Prefs.DevMode && parent.GetComp<CompMaintenancePort>() == this &&
+            BuildingDebugWindow.CommandFor(parent) is { } command) yield return command;
+    }
+
     public MaintenanceNet net;
     public virtual bool Connects => true;
     public bool Powered => parent.Spawned && parent.Faction == Faction.OfPlayer &&
@@ -92,6 +99,10 @@ public sealed class MaintenanceNetManager : MapComponent
     public void Register(CompMaintenancePort port) { ports.Add(port); dirty = true; }
     public void Unregister(CompMaintenancePort port) { ports.Remove(port); dirty = true; }
     public void MarkDirty() => dirty = true;
+    internal void RefreshIfDirty()
+    {
+        if (dirty) Rebuild();
+    }
 
     public override void MapComponentUpdate()
     {
@@ -117,7 +128,7 @@ public sealed class MaintenanceNetManager : MapComponent
 
         if (active)
         {
-            if (dirty) Rebuild();
+            RefreshIfDirty();
             if (!OverlayActive || overlayDirty)
             {
                 map.mapDrawer.WholeMapChanged(MapMeshFlagDefOf.PowerGrid);
@@ -129,7 +140,7 @@ public sealed class MaintenanceNetManager : MapComponent
 
     public override void MapComponentTick()
     {
-        if (dirty) Rebuild();
+        RefreshIfDirty();
         int now = Find.TickManager.TicksGame;
         if (now % 30 != 0) return;
         foreach (MaintenanceNet network in networks)

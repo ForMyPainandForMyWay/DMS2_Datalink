@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS2_OrbitalDrop>Orbital drop</DMS2_OrbitalDrop>
+    <DMS2_OrbitalDropDesc>Choose a loaded surface region on the world map, then choose a landing spot on the target map to drop {0} from orbit. Unloaded or empty regions show "contents will be lost" and cannot be targeted. The mech uses its jets to take off and land. A transport pod icon shows its progress on the world map. The mech is drafted on landing. Costs {1} fuel and {2} units of protective material.</DMS2_OrbitalDropDesc>
+    <DMS2_BatchDrop>Drop all</DMS2_BatchDrop>
+    <DMS2_DropQueued>Queued {0} mechs for orbital drop. Skipped {1}.</DMS2_DropQueued>
+    <DMS2_DropInvalid>No available landing sites nearby or no mechs ready for orbital drop.</DMS2_DropInvalid>
+    <DMS2_BatchDropDesc>Choose a loaded surface region on the world map, then choose a rally point on the target map. Mechs land within 6 cells of that point, launching every 0.2 seconds. Unloaded or empty regions show "contents will be lost" and cannot be targeted. Mechs take off and land using jets. Transport pod icons show their progress on the world map. Each drop costs {0} fuel and {1} units of protective material from the cabinet. Unavailable bays are skipped.</DMS2_BatchDropDesc>
+    <DMS2_DropSpaceOnly>Orbital drops require a cabinet in space.</DMS2_DropSpaceOnly>
+    <DMS2_DropOffline>The orbital drop module is missing or the cabinet is offline.</DMS2_DropOffline>
+    <DMS2_DropSelectRegion>Choose a surface region on the world map. Right-click to cancel.</DMS2_DropSelectRegion>
+    <DMS2_DropTargetSurfaceOnly>Orbital drops can only target surface regions.</DMS2_DropTargetSurfaceOnly>
+    <DMS2_DropTargetInvalid>This region cannot receive an orbital drop.</DMS2_DropTargetInvalid>
+    <DMS2_DropDiverted>The destination map closed in flight. The mech has been diverted to an available map.</DMS2_DropDiverted>
+    <DMS2_DropMapMissing>Drop canceled because the surface map is no longer available.</DMS2_DropMapMissing>
+    <DMS2_DropSourceLost>The cabinet or mech is no longer available. The drop was canceled.</DMS2_DropSourceLost>
+    <DMS2_DropMetal>Load {0} units of protective material into the cabinet. Tungsteel and uranium can be mixed.</DMS2_DropMetal>
+    <DMS2_DropMetalTitle>Protective material</DMS2_DropMetalTitle>
+    <DMS2_DropMetalLevel>Protective material: {0} / {1}</DMS2_DropMetalLevel>
+    <DMS2_DropMetalTip>Material that protects mechs during atmospheric entry. Each drop uses {0} units; each tungsteel or uranium provides 1 unit, and they can be mixed freely. Drag to set the automatic loading target, currently {1}.</DMS2_DropMetalTip>
+    <DMS2_DropMetalAuto>Automatically load tungsteel or uranium</DMS2_DropMetalAuto>
+</LanguageData>

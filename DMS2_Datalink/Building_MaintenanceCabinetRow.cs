@@ -4,10 +4,11 @@ using Verse;
 
 namespace DMS2_Datalink;
 
-// A single building with three stable berths along its long axis.
-public sealed class Building_MaintenanceCabinetRow : Building_MechMaintenanceCabinet
+// The original three-bay cabinet has a shared, hand-drawn frame.
+public class Building_MaintenanceCabinetRow : Building_MechMaintenanceCabinet
 {
-    public Building_MaintenanceCabinetRow() : base(3) { }
+    public Building_MaintenanceCabinetRow() : this(3) { }
+    protected Building_MaintenanceCabinetRow(int capacity) : base(capacity) { }
 
     internal static Rot4 CabinetRotation(Rot4 rotation) => new Rot4((rotation.AsInt + 1) & 3);
     internal override Rot4 CabinetFacing => CabinetRotation(Rotation);
@@ -16,15 +17,18 @@ public sealed class Building_MaintenanceCabinetRow : Building_MechMaintenanceCab
         ? new IntVec3(index - 1, 0, 0)
         : new IntVec3(0, 0, 1 - index);
 
-    protected internal override Vector3 BayDrawCenter(int index, Vector3 drawLoc)
+    protected virtual Vector3 FrameOffset(int index)
     {
-        drawLoc = base.BayDrawCenter(index, drawLoc);
         // Match the painted guides at 256 px per cell. Doors stay on the grid.
         IntVec3 slot = BayOffset(index);
-        drawLoc.x += slot.x * (216f / 256f);
-        drawLoc.z += slot.z * (236f / 256f);
+        return new Vector3(slot.x * (216f / 256f), 0, slot.z * (236f / 256f));
+    }
+
+    protected internal override Vector3 BayDrawCenter(int index, Vector3 drawLoc)
+    {
+        drawLoc = base.BayDrawCenter(index, drawLoc) + FrameOffset(index);
         // In the side opening, nearer hulls cover the feet of taller mechs behind them.
-        drawLoc.y = AltitudeLayer.BuildingBelowTop.AltitudeFor((1 - slot.z) * 0.25f);
+        drawLoc.y = AltitudeLayer.BuildingBelowTop.AltitudeFor(Rotation.IsHorizontal ? 0.25f : index * 0.25f);
         return drawLoc;
     }
 
@@ -45,22 +49,51 @@ public sealed class Building_MaintenanceCabinetRow : Building_MechMaintenanceCab
     }
 }
 
+// In a six-cell row the true center lies between cells. Use the same local
+// door offsets as the placement ghost, and keep numbering left to right or back to front.
+public abstract class Building_WideCabinetRow : Building_MaintenanceCabinetRow
+{
+    protected Building_WideCabinetRow(int capacity) : base(capacity) { }
+
+    internal override IntVec3 SpotAt(int index)
+    {
+        int slot = Rotation == Rot4.East || Rotation == Rot4.South ? Capacity - 1 - index : index;
+        return ThingUtility.InteractionCell(def.multipleInteractionCellOffsets[slot], Position, Rotation);
+    }
+
+    internal override IntVec3 BayOffset(int index) =>
+        SpotAt(index) - Position + CabinetFacing.FacingCell * ((def.size.x + 1) / 2);
+
+    protected override Vector3 FrameOffset(int index)
+    {
+        // The shared frame has a painted pad at the center of each 2- or 3-cell bay.
+        float along = (index + 0.5f) * def.size.x - def.size.z * 0.5f;
+        return Rotation.IsHorizontal ? new Vector3(along, 0, 0) : new Vector3(0, 0, -along);
+    }
+}
+
+public sealed class Building_MediumCabinetRow : Building_WideCabinetRow
+{
+    public Building_MediumCabinetRow() : base(3) { }
+}
+
+public sealed class Building_LargeCabinetRow : Building_WideCabinetRow
+{
+    public Building_LargeCabinetRow() : base(2) { }
+}
+
 public sealed class PlaceWorker_MaintenanceCabinetRow : PlaceWorker
 {
     public override AcceptanceReport AllowsPlacing(BuildableDef checkingDef, IntVec3 loc, Rot4 rot,
         Map map, Thing thingToIgnore = null, Thing thing = null)
     {
-        Rot4 facing = Building_MaintenanceCabinetRow.CabinetRotation(rot);
-        var worker = new PlaceWorker_PreventInteractionSpotOverlap();
-        foreach (IntVec3 cell in GenAdj.OccupiedRect(loc, rot, checkingDef.Size))
+        if (checkingDef is not ThingDef def) return AcceptanceReport.WasAccepted;
+        foreach (IntVec3 offset in def.multipleInteractionCellOffsets)
         {
-            IntVec3 spot = cell + facing.Opposite.FacingCell;
+            IntVec3 spot = ThingUtility.InteractionCell(offset, loc, rot);
             if (!spot.InBounds(map) || !spot.Standable(map))
                 return "DMS2_CabinetInteractionSpots".Translate();
-            var report = worker.AllowsPlacing(MaintenanceDefOf.DMS2_MechMaintenanceCabinet,
-                cell, facing, map, thingToIgnore, thing);
-            if (!report.Accepted) return report;
         }
-        return AcceptanceReport.WasAccepted;
+        return new PlaceWorker_PreventInteractionSpotOverlap().AllowsPlacing(def, loc, rot, map, thingToIgnore, thing);
     }
 }
